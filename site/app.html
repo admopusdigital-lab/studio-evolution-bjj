@@ -1067,8 +1067,25 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     dock.inert = sheetOn || falhouOn || modalOn;
     top.inert = sheetOn || falhouOn || modalOn;
   }
-  function show(name) {
+  /* O voltar do celular (botão do Android, gesto de arrastar a borda): nas telas de dentro (aula, loja, ajustes, ao vivo,
+     avisos) ele volta para a tela de antes, em vez de sair do app. Entrar numa tela de dentro guarda um passo no histórico
+     do navegador; sair dela pelo próprio app desfaz esse passo. */
+  var PAI = { aula: "movimentos", loja: "inicio", conta: "perfil", aovivo: "inicio" }, semPop = false;
+  function deDentro(n) { return !!PAI[n] || n === "avisos"; }
+  function historico(de, para) {
+    try {
+      if (deDentro(para)) history[deDentro(de) ? "replaceState" : "pushState"]({ evoTela: para }, "");
+      else if (deDentro(de) && history.state && history.state.evoTela) { semPop = true; history.back(); }
+    } catch (e) {}
+  }
+  window.addEventListener("popstate", function () {
+    if (semPop) { semPop = false; return; }
+    if (PAI[current]) show(PAI[current], true);
+    else if (current === "avisos") show(before, true);
+  });
+  function show(name, peloVoltar) {
     if (name === current) return;
+    if (!peloVoltar) historico(current, name);
     var a = document.activeElement;
     var had = screenOf(current).contains(a) || $("#apSheet").contains(a);
     closeSheet(false);
@@ -2180,11 +2197,12 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var c = capa(aula);
     vt.style.setProperty("--capa", c ? 'url("' + c + '")' : "none");
     /* o vídeo fica com a altura que sobra da tela, medida de verdade: saem a faixa do relógio (entalhe) em cima, o voltar,
-       a barra de progresso, a do quiz e a faixa dos gestos embaixo. Assim o vídeo inteiro e o quiz cabem sem rolar */
+       a barra de progresso, a do quiz e a barra de baixo do app. Assim o vídeo inteiro e o quiz cabem sem rolar */
     var topo = parseFloat(getComputedStyle(tela).paddingTop) || 0, margem = parseFloat(getComputedStyle(vt).marginTop) || 0;
-    var gestos = parseFloat(ap.style.getPropertyValue("--sab")) || 0;
+    /* o espaço de baixo da tela já conta a barra do app e a faixa dos gestos: a barra de baixo continua à mão durante a aula */
+    var fundo = parseFloat(getComputedStyle(tela).paddingBottom) || 0;
     var barras = Math.max(43, $("#aPbar").offsetHeight + $("#aLock").offsetHeight);
-    var sobra = tela.clientHeight - topo - $(".ap-ahead", tela).offsetHeight - margem - barras - gestos - 4;
+    var sobra = tela.clientHeight - topo - $(".ap-ahead", tela).offsetHeight - margem - barras - fundo + 8;
     vt.style.setProperty("--palco", Math.max(200, Math.floor(Math.min(tela.clientWidth * 16 / 9, sobra))) + "px");
     ajustaYt();
   }

@@ -261,10 +261,18 @@ async function pagina(b, opcoes, papel) {
     confere('app: com vídeos em pé a biblioteca vira grade, com a capa em pé', await p.evaluate(() => document.querySelector('#apMovs').classList.contains('grade')) && (await p.$$('#apMovs .ap-mv')).length === 3 && /oardefault/.test(await p.getAttribute('#apMovs [data-mov="fpe1"] img', 'src')) && /mqdefault/.test(await p.getAttribute('#apMovs [data-mov="fdt1"] img', 'src')));
     confere('app: o app lembra o formato de cada vídeo neste aparelho', await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('evo-mov-formato') || '{}'); return f['youtube:FUMACApe001'] === 'v' && f['youtube:FUMACAdt001'] === 'h'; }));
     await p.click('#apMovs [data-mov="fpe1"]'); await anda(2500);
-    const cine = await p.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(), l = document.querySelector('#aLock').getBoundingClientRect(); return { on: document.querySelector('#ap').classList.contains('cine'), alto: y.height, largo: y.width, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility, topo: getComputedStyle(document.querySelector('.app-top')).visibility, quiz: l.bottom <= innerHeight, nome: document.querySelector('#aTopo').textContent }; });
-    confere('app: a aula de vídeo em pé ocupa a tela (o topo e a barra do app saem, o quiz continua à vista)', cine.on && cine.alto > 844 * 0.7 && cine.alto > cine.largo * 1.7 && cine.dock === 'hidden' && cine.topo === 'hidden' && cine.quiz && cine.nome === 'Raspagem de gancho', JSON.stringify(cine));
+    const cine = await p.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(), l = document.querySelector('#aLock').getBoundingClientRect(), d = document.querySelector('.ap-dock').getBoundingClientRect(); return { on: document.querySelector('#ap').classList.contains('cine'), alto: y.height, largo: y.width, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility, topo: getComputedStyle(document.querySelector('.app-top')).visibility, quiz: l.bottom <= d.top + 1, nome: document.querySelector('#aTopo').textContent }; });
+    confere('app: a aula de vídeo em pé ocupa a tela (o topo do app sai, a barra de baixo fica e o quiz termina acima dela)', cine.on && cine.alto > 844 * 0.6 && cine.alto > cine.largo * 1.7 && cine.dock === 'visible' && cine.topo === 'hidden' && cine.quiz && cine.nome === 'Raspagem de gancho', JSON.stringify(cine));
     await p.click('#apBack'); await anda(1500);
-    confere('app: ao voltar, o topo e a barra do app voltam', await p.evaluate(() => !document.querySelector('#ap').classList.contains('cine') && getComputedStyle(document.querySelector('.ap-dock')).visibility === 'visible' && document.querySelector('.ap-view.on').dataset.view === 'movimentos'));
+    confere('app: o voltar da aula devolve a lista e o topo do app', await p.evaluate(() => !document.querySelector('#ap').classList.contains('cine') && getComputedStyle(document.querySelector('.app-top')).visibility === 'visible' && document.querySelector('.ap-view.on').dataset.view === 'movimentos'));
+    /* da aula, a barra de baixo leva direto ao Início; e o voltar do celular (botão ou gesto) volta para a lista, sem sair do app */
+    await p.click('#apMovs [data-mov="fpe1"]'); await anda(2000);
+    await p.click('.ap-dock [data-go="inicio"]'); await anda(1200);
+    confere('app: da aula, a barra de baixo leva direto ao Início', await p.evaluate(() => document.querySelector('.ap-view.on').dataset.view === 'inicio' && !document.querySelector('#ap').classList.contains('cine')));
+    await p.click('.ap-dock [data-go="movimentos"]'); await anda(1200);
+    await p.click('#apMovs [data-mov="fpe1"]'); await anda(2000);
+    await p.goBack(); await anda(1200);
+    confere('app: o voltar do celular sai da aula para a lista, sem sair do app', /\/app/.test(p.url()) && await p.evaluate(() => document.querySelector('.ap-view.on').dataset.view === 'movimentos'));
     await p.click('#apMovs [data-mov="fdt1"]'); await anda(2500);
     const deit = await p.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(); return { on: document.querySelector('#ap').classList.contains('cine'), alto: y.height, largo: y.width, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility }; });
     confere('app: vídeo deitado continua no topo da aula, como antes', !deit.on && deit.largo > deit.alto * 1.6 && deit.dock === 'visible', JSON.stringify(deit));
@@ -283,11 +291,11 @@ async function pagina(b, opcoes, papel) {
       await q.click('.ap-dock [data-go="movimentos"]'); await q.waitForTimeout(2000);
       await q.click('#apMovs [data-mov="fpe1"]'); await q.waitForTimeout(2500);
       const m = await q.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(), l = document.querySelector('#aLock').getBoundingClientRect(), a = document.querySelector('.ap-ahead').getBoundingClientRect();
-        return { voltar: a.top, topo: y.top, fim: y.bottom, quiz: l.bottom, largo: y.width, alto: y.height, tela: innerHeight }; });
+        return { voltar: a.top, topo: y.top, fim: y.bottom, quiz: l.bottom, largo: y.width, alto: y.height, tela: innerHeight, barra: document.querySelector('.ap-dock').getBoundingClientRect().top }; });
       /* o player do YouTube (um quadro de outra página) fica em tamanho real: o Safari do iPhone corta a lateral de um quadro dentro de área com zoom */
       const zy = await q.evaluate(() => { const y = document.querySelector('.ap-yt'), r = y.getBoundingClientRect(); return { total: parseFloat(getComputedStyle(y).zoom) * parseFloat(getComputedStyle(document.querySelector('#ap')).zoom), largo: parseFloat(y.style.width), naTela: r.width, esq: r.left, dir: r.right, tela: innerWidth }; });
       confere('app: o player do YouTube fica fora do zoom do app, com as medidas reais e dentro da largura da tela', Math.abs(zy.total - 1) < 0.01 && Math.abs(zy.largo - zy.naTela) < 2 && zy.esq >= -0.5 && zy.dir <= zy.tela + 0.5, JSON.stringify(zy));
-      confere('app: em celular com entalhe e barra de gestos, o vídeo em pé e o quiz cabem inteiros na tela', m.voltar >= 46 && m.quiz <= m.tela - 34 + 1 && m.alto > m.tela * 0.7 && Math.abs(m.alto / m.largo - 16 / 9) < 0.03, JSON.stringify(m));
+      confere('app: em celular com entalhe e barra de gestos, o vídeo em pé e o quiz cabem inteiros, acima da barra de baixo', m.voltar >= 46 && m.quiz <= m.barra + 1 && m.alto > m.tela * 0.6 && Math.abs(m.alto / m.largo - 16 / 9) < 0.03, JSON.stringify(m));
       await t.c.close();
     }
     simula.T.movimentos = antesMov; simula.T.estudos = antesEst;

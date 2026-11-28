@@ -1,7 +1,7 @@
 /* App · Movimentos com vídeo em pé (gravado para Shorts). Regras presas a #ap, carregadas depois de app-estado.css.
    1) a biblioteca vira grade de cartões em pé quando a maioria dos vídeos é em pé (.ap-movs.grade);
    2) "Continue assistindo" mostra a capa em pé ao lado do texto (#apCont.vert);
-   3) a aula de vídeo em pé ocupa a tela: o topo e a barra do app saem (#ap.cine) e o vídeo fica com a altura que sobra
+   3) a aula de vídeo em pé ocupa a tela: o topo do app sai (#ap.cine), a barra de baixo fica, e o vídeo fica com a altura que sobra
       (--palco, calculada no app). Vídeo deitado continua como antes, preso no topo. */
 
 /* ---------- 1) a grade ---------- */
@@ -41,15 +41,20 @@
 /* ---------- 3) a aula em tela de vídeo ---------- */
 #ap .ap-ahead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #ap .ap-ahead .ap-back { flex: none; }
+/* com o topo do app fora de cena, o voltar vira um botão bem visível */
+#ap.cine .ap-ahead { min-height: 40px; }
+#ap.cine .ap-ahead .ap-back { height: 36px; margin-left: -4px; padding: 0 13px 0 9px; border-radius: 999px; color: var(--ink); font-weight: 600;
+  background: color-mix(in oklch, var(--ink) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap.cine .ap-ahead .ap-back:active { scale: 0.96; }
 #ap .ap-ahead-t { display: none; min-width: 0; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px/1.2 var(--serif); color: var(--ink); }
 #ap.cine .ap-ahead-t { display: block; }
-/* o topo e a barra do app saem de cena (sem mexer nas transições que eles já têm) */
+/* só o topo do app sai de cena; a barra de baixo fica, para voltar ao Início ou trocar de aba a qualquer momento */
 #ap.cine .app-top { translate: 0 -110%; opacity: 0; visibility: hidden; }
-#ap.cine .ap-dock { translate: 0 140%; opacity: 0; visibility: hidden; pointer-events: none; }
 #ap.cine .ap-views { top: 0; }
 #ap.cine :is(.ap-off, .ap-toast) { top: calc(var(--sat) + 8px); }
-#ap.cine .ap-view[data-view="aula"] { padding-top: calc(var(--sat) + 4px); padding-bottom: calc(var(--sab) + 24px); -webkit-mask-image: none; mask-image: none; }
-#ap .ap-vtop.vert { position: relative; top: auto; margin-top: 4px; }
+#ap.cine .ap-view[data-view="aula"] { padding-top: calc(var(--sat) + 4px); -webkit-mask-image: none; mask-image: none; }
+/* depois do vídeo e do quiz vem um respiro do tamanho da barra de baixo: o texto da aula não fica atrás dela na primeira tela */
+#ap .ap-vtop.vert { position: relative; top: auto; margin-top: 4px; margin-bottom: calc(var(--dock-b) + var(--dock-h) - 6px); }
 #ap .ap-vtop.vert .ap-player { position: relative; display: grid; justify-content: center; overflow: hidden; background: #000; }
 /* quando o vídeo não ocupa a largura toda, a própria capa desfocada preenche as laterais */
 #ap .ap-vtop.vert .ap-player::before { content: ""; position: absolute; inset: -24px; background: var(--capa, none) center / cover no-repeat; filter: blur(22px) brightness(0.45) saturate(1.1); }
