@@ -121,3 +121,10 @@ O recado guardado fica em `avisos` (um por aluno, já com o nome). O aluno e o r
 - **Erros:** o aluno só vê as mensagens escritas para ele (as do banco com código `P0…`, como "A turma já está cheia"). Qualquer outro erro vira uma frase simples.
 - **Primeiros passos:** o cartão do Início aparece para quem ainda não tem aula registrada (nem aulas de antes do app) e some depois da primeira aula ou com os três passos feitos.
 - **Ajustes:** a conta (avisos, tema, senha, privacidade, sair, excluir) fica na engrenagem do Perfil.
+
+## Movimentos com vídeo em pé (gravado para Shorts)
+
+- **O professor não escolhe o formato.** Cola o link do YouTube (o de Shorts também vale) e o sistema descobre sozinho se o vídeo é em pé. O formulário avisa: "em pé (Shorts): no app ele abre em tela cheia".
+- **No app:** com a maioria dos vídeos em pé, a biblioteca vira uma grade de cartões em pé. A aula de vídeo em pé ocupa a tela (o topo e a barra do app saem) e o quiz fica logo abaixo. Vídeo deitado continua como antes, preso no topo da aula.
+- **Como descobre:** pela capa do YouTube na proporção original (`oardefault.jpg`), que só vem em pé nos Shorts. O resultado fica guardado em cada aparelho (`evo-mov-formato`); nada vai para o banco.
+- **Se um vídeo em pé aparecer deitado:** confira se ele foi publicado no YouTube como Short (até 3 minutos, em pé). Vídeo em pé que o YouTube não trata como Short pode não ter a capa em pé.

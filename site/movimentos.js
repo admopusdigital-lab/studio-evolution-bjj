@@ -91,6 +91,35 @@
     return false;
   }
   function videoTexto(v) { return !v ? "" : v.tipo === "youtube" ? "https://youtu.be/" + v.ref : v.ref; }
+
+  /* ---------- formato do vídeo: em pé (Shorts) ou deitado ----------
+     Não fica no banco: cada aparelho descobre e lembra. No YouTube, a capa "oardefault" vem na proporção original do
+     vídeo (em pé nos Shorts) e não existe nos vídeos deitados antigos. Arquivo de vídeo: pelas medidas, ao carregar.
+     Enquanto não sabe, o app trata link do YouTube como vídeo em pé, que é como o Studio grava. */
+  var FMT_K = "evo-mov-formato", FMT = {}, sondas = {};
+  try { FMT = JSON.parse(localStorage.getItem(FMT_K) || "{}") || {}; } catch (e) { FMT = {}; }
+  function chaveV(v) { return v ? v.tipo + ":" + v.ref : ""; }
+  function formato(v) { return (v && FMT[chaveV(v)]) || null; }                    /* "v", "h" ou null (ainda não sabe) */
+  function emPe(v) { var f = formato(v); return !!v && (f ? f === "v" : v.tipo === "youtube"); }
+  function lembra(v, f) {
+    if (!v || (f !== "v" && f !== "h") || FMT[chaveV(v)] === f) return;
+    FMT[chaveV(v)] = f;
+    try { localStorage.setItem(FMT_K, JSON.stringify(FMT)); } catch (e) {}
+  }
+  function capaEmPe(v) { return v && v.tipo === "youtube" ? "https://i.ytimg.com/vi/" + v.ref + "/oardefault.jpg" : ""; }
+  function imagem(src) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+  /* devolve "v", "h" ou null (sem rede: não dá para saber agora, e nada é lembrado) */
+  function sondar(v) {
+    if (!v) return Promise.resolve(null);
+    if (formato(v) || v.tipo !== "youtube") return Promise.resolve(formato(v));
+    var k = chaveV(v);
+    if (!sondas[k]) sondas[k] = imagem(capaEmPe(v)).then(function (im) {
+      if (im) return im.naturalHeight > im.naturalWidth ? "v" : "h";
+      /* sem a capa na proporção original: se a capa comum existe, o vídeo é deitado; se nem ela, é a rede */
+      return imagem("https://i.ytimg.com/vi/" + v.ref + "/hqdefault.jpg").then(function (c) { return c ? "h" : null; });
+    }).then(function (f) { if (f) lembra(v, f); else delete sondas[k]; return f; });
+    return sondas[k];
+  }
   function duracao(seg) { seg = Math.max(0, Math.round(seg || 0)); return Math.floor(seg / 60) + ":" + ("0" + (seg % 60)).slice(-2); }
 
   /* ---------- modo Supabase: as linhas das tabelas viram os mesmos objetos da demonstração ---------- */
@@ -109,6 +138,7 @@
   var Mov = {
     real: REAL, FAIXAS: FAIXAS, CATS: CATS, ORDEM: ORDEM,
     youtube: youtube, video: video, videoTexto: videoTexto, duracao: duracao,
+    formato: formato, emPe: emPe, lembraFormato: lembra, capaEmPe: capaEmPe, sondar: sondar,
 
     /* opts.faixa: só uma faixa; opts.todos: inclui os rascunhos (painel do professor) */
     lista: function (opts) {

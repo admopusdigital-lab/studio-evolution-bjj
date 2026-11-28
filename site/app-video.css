@@ -1,0 +1,62 @@
+/* App · Movimentos com vídeo em pé (gravado para Shorts). Regras presas a #ap, carregadas depois de app-estado.css.
+   1) a biblioteca vira grade de cartões em pé quando a maioria dos vídeos é em pé (.ap-movs.grade);
+   2) "Continue assistindo" mostra a capa em pé ao lado do texto (#apCont.vert);
+   3) a aula de vídeo em pé ocupa a tela: o topo e a barra do app saem (#ap.cine) e o vídeo fica com a altura que sobra
+      (--palco, calculada no app). Vídeo deitado continua como antes, preso no topo. */
+
+/* ---------- 1) a grade ---------- */
+#ap .ap-mv .pl { display: none; }
+#ap .ap-movs.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+#ap .ap-movs.grade > li { display: block; padding: 0; border: 0; min-width: 0; }
+#ap .ap-movs.grade > li.ap-vazio { grid-column: 1 / -1; }
+#ap .ap-movs.grade .ap-mv { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: oklch(0.13 0.006 75);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 18px 28px -22px oklch(0 0 0 / 0.8); }
+#ap .ap-movs.grade .ap-mv:active { scale: 0.975; }
+#ap .ap-movs.grade .ap-mv .th { position: absolute; inset: 0; aspect-ratio: auto; background: none; }
+#ap .ap-movs.grade .ap-mv .th img { width: 100%; height: 100%; object-fit: cover; }
+#ap .ap-movs.grade .ap-mv .th .ic { width: 26px; height: 26px; margin-bottom: 44px; color: oklch(1 0 0 / 0.42); }
+/* a legenda sobre a capa: sempre clara, com fundo próprio, nos dois temas */
+#ap .ap-movs.grade .ap-mv .tx { position: absolute; left: 0; right: 0; bottom: 0; display: block; padding: 34px 11px 11px; text-align: left;
+  background: linear-gradient(0deg, oklch(0 0 0 / 0.9) 0%, oklch(0 0 0 / 0.72) 46%, oklch(0 0 0 / 0) 100%); }
+#ap .ap-movs.grade .ap-mv b { font-size: 14.5px; line-height: 1.14; color: oklch(0.985 0.003 90); text-wrap: balance; overflow-wrap: anywhere; }
+#ap .ap-movs.grade .ap-mv small { margin-top: 3px; font-size: 10.5px; color: oklch(1 0 0 / 0.8); }
+#ap .ap-movs.grade .ap-mv .pill-s { margin-top: 7px; background: oklch(1 0 0 / 0.16); color: oklch(0.985 0.003 90); box-shadow: none; border: 0; }
+#ap .ap-movs.grade .ap-mv .pill-s.gold { background: var(--gold); color: #1a1408; }
+#ap .ap-movs.grade .ap-mv .pill-s.in { background: oklch(0.72 0.15 155); color: #06140c; }
+#ap .ap-movs.grade .ap-mv .pl { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: oklch(0 0 0 / 0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: oklch(0.985 0.003 90); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.2); }
+#ap .ap-movs.grade .ap-mv .pl svg { width: 10px; height: 10px; margin-left: 1px; fill: currentColor; }
+#ap .ap-movs.grade .ap-mv.sem { background: repeating-linear-gradient(135deg, oklch(0.16 0.006 75) 0 10px, oklch(0.14 0.006 75) 10px 20px); }
+
+/* ---------- 2) continue assistindo ---------- */
+#ap #apCont.vert { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; }
+#ap #apCont.vert[hidden] { display: none; }
+#ap #apCont.vert > .ap-lb { grid-column: 1 / -1; }
+#ap #apCont.vert .ap-cover { grid-row: span 2; aspect-ratio: 9 / 16; border-radius: 16px; box-shadow: 0 18px 28px -22px oklch(0 0 0 / 0.8); }
+#ap #apCont.vert .ap-cover .play { left: 8px; bottom: 12px; width: 32px; height: 32px; }
+#ap #apCont.vert .ap-cover .dur { right: 8px; bottom: 14px; }
+#ap #apCont.vert .ap-ttl { align-self: end; margin-top: 0; font-size: 19px; line-height: 1.12; text-wrap: balance; }
+#ap #apCont.vert #apProgTxt { align-self: start; margin-top: 6px; }
+
+/* ---------- 3) a aula em tela de vídeo ---------- */
+#ap .ap-ahead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#ap .ap-ahead .ap-back { flex: none; }
+#ap .ap-ahead-t { display: none; min-width: 0; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px/1.2 var(--serif); color: var(--ink); }
+#ap.cine .ap-ahead-t { display: block; }
+/* o topo e a barra do app saem de cena (sem mexer nas transições que eles já têm) */
+#ap.cine .app-top { translate: 0 -110%; opacity: 0; visibility: hidden; }
+#ap.cine .ap-dock { translate: 0 140%; opacity: 0; visibility: hidden; pointer-events: none; }
+#ap.cine .ap-views { top: 0; }
+#ap.cine :is(.ap-off, .ap-toast) { top: calc(var(--sat) + 8px); }
+#ap.cine .ap-view[data-view="aula"] { padding-top: calc(var(--sat) + 4px); padding-bottom: calc(var(--sab) + 24px); -webkit-mask-image: none; mask-image: none; }
+#ap .ap-vtop.vert { position: relative; top: auto; margin-top: 4px; }
+#ap .ap-vtop.vert .ap-player { position: relative; display: grid; justify-content: center; overflow: hidden; background: #000; }
+/* quando o vídeo não ocupa a largura toda, a própria capa desfocada preenche as laterais */
+#ap .ap-vtop.vert .ap-player::before { content: ""; position: absolute; inset: -24px; background: var(--capa, none) center / cover no-repeat; filter: blur(22px) brightness(0.45) saturate(1.1); }
+#ap .ap-vtop.vert .ap-player > * { position: relative; }
+#ap .ap-vtop.vert :is(.ap-yt, video) { height: var(--palco, 420px); width: auto; max-width: 100%; max-height: none; aspect-ratio: 9 / 16; }
+#ap .ap-vtop.vert .ap-rec { align-self: center; min-height: 0; background: none; color: oklch(1 0 0 / 0.86); }
+#ap .ap-vtop.vert .ap-rec b { color: oklch(0.985 0.003 90); }
+#ap .ap-vtop.vert .ap-player:has(.ap-rec) { min-height: 220px; }
+/* "Quero aprender" vem depois da biblioteca */
+#ap .ap-movs + .ap-quero { margin-top: 22px; }

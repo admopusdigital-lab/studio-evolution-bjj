@@ -629,6 +629,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 <!-- material e profundidade do app (vidro, bordas que dissolvem, a cor da faixa): depois de tudo -->
 <link rel="stylesheet" href="app-material.css">
 <link rel="stylesheet" href="app-estado.css">
+<link rel="stylesheet" href="app-video.css">
 </head>
 <body class="app-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -860,6 +861,15 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           <p class="ap-mut" id="apSemD"></p>
           <ul class="ap-sem-l" id="apSemL"></ul>
         </div>
+        <div id="apCont" hidden>
+          <p class="ap-lb gold" style="margin-top:16px">Continue assistindo</p>
+          <button class="ap-cover" type="button" id="apPlay"><img id="apContImg" src="img/takes/guarda.jpg" alt=""><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tri"/></svg></span><span class="dur" id="apContDur"></span><span class="pg"><span id="apProg"></span></span></button>
+          <p class="ap-ttl" id="apContT"></p>
+          <p class="ap-mut" id="apProgTxt" style="margin-top:2px"></p>
+        </div>
+        <div class="ap-cats" id="apCats" role="group" aria-label="Mostrar por tipo"></div>
+        <ul class="ap-list ap-movs" id="apMovs"></ul>
+        <!-- o pedido ao professor fica depois dos vídeos: a biblioteca vem primeiro -->
         <div class="ap-card ap-quero" id="apQuero" hidden>
           <p class="ap-lb gold">Quero aprender</p>
           <p class="ap-mut">Conte ao professor que técnica você quer treinar.</p>
@@ -870,19 +880,11 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           </form>
           <ul class="ap-quero-l" id="apQueroL"></ul>
         </div>
-        <div id="apCont" hidden>
-          <p class="ap-lb gold" style="margin-top:16px">Continue assistindo</p>
-          <button class="ap-cover" type="button" id="apPlay"><img id="apContImg" src="img/takes/guarda.jpg" alt=""><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tri"/></svg></span><span class="dur" id="apContDur"></span><span class="pg"><span id="apProg"></span></span></button>
-          <p class="ap-ttl" id="apContT"></p>
-          <p class="ap-mut" id="apProgTxt" style="margin-top:2px"></p>
-        </div>
-        <div class="ap-cats" id="apCats" role="group" aria-label="Mostrar por tipo"></div>
-        <ul class="ap-list ap-movs" id="apMovs"></ul>
       </section>
 
       <!-- a aula: o vídeo (arquivo ou YouTube), os pontos-chave e o quiz, que abre aos 90% assistidos -->
       <section class="ap-view" data-view="aula" aria-label="Tela da aula">
-        <button class="ap-back" type="button" id="apBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Movimentos</button>
+        <div class="ap-ahead"><button class="ap-back" type="button" id="apBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Movimentos</button><span class="ap-ahead-t" id="aTopo" aria-hidden="true"></span></div>
         <div class="ap-vtop"><div class="ap-player" id="apPlayer"></div><div class="ap-pbar" id="aPbar"><span class="pg"><span id="aBar"></span></span></div><div class="ap-qbar" id="aLock"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><span class="ap-qbar-t" id="aQbT">O quiz abre aos 90% do vídeo</span><span class="ap-qbar-n" id="aQbN">0%</span></div></div>
         <p class="ap-mut ap-ex" id="aEx" hidden>Vídeo de exemplo, gravado no Studio. A aula desta técnica entra quando o professor publicar.</p>
         <p class="ap-lb gold" id="aCat" style="margin-top:14px"></p>
@@ -1078,6 +1080,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     gear.hidden = !(name === "perfil" || name === "conta");
     gear.setAttribute("aria-pressed", name === "conta" ? "true" : "false");
     syncInert();
+    cineAula();
     if (name === "inicio") paintBv();
     if (name === "avisos") {
       lerRecados();
@@ -2145,9 +2148,36 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   function capa(m) {
     if (m.video && m.video.poster) return m.video.poster;
-    if (m.video && m.video.tipo === "youtube") return "https://i.ytimg.com/vi/" + m.video.ref + "/mqdefault.jpg";
+    if (m.video && m.video.tipo === "youtube") return Mov.emPe(m.video) ? Mov.capaEmPe(m.video) : "https://i.ytimg.com/vi/" + m.video.ref + "/mqdefault.jpg";
     return "";
   }
+  /* vídeo em pé (gravado para Shorts): a biblioteca vira grade de cartões em pé e a aula ocupa a tela */
+  function emPe(m) { return !!(m && m.video && Mov.emPe(m.video)); }
+  var sondando = false;
+  function sondarLib() {
+    var l = MOVS.filter(function (m) { return m.video && !Mov.formato(m.video); });
+    if (!l.length || sondando) return;
+    sondando = true;
+    var antes = l.map(emPe);
+    Promise.all(l.map(function (m) { return Mov.sondar(m.video); })).then(function () {
+      sondando = false;
+      /* só repinta se algum vídeo era diferente do que o app supôs */
+      if (l.some(function (m, i) { return emPe(m) !== antes[i]; })) { paintLib(); if (aula) cineAula(); }
+    });
+  }
+  function cineAula() {
+    var tela = screenOf("aula"), vt = $(".ap-vtop", tela), on = current === "aula" && emPe(aula);
+    ap.classList.toggle("cine", on);
+    vt.classList.toggle("vert", on);
+    $("#aTopo").textContent = on ? aula.nome : "";
+    if (!on) { vt.style.removeProperty("--palco"); vt.style.removeProperty("--capa"); return; }
+    var c = capa(aula);
+    vt.style.setProperty("--capa", c ? 'url("' + c + '")' : "none");
+    /* o vídeo fica com a altura que sobra da tela: o resto é o voltar, a barra de progresso e a do quiz */
+    var sobra = tela.clientHeight - $(".ap-ahead", tela).offsetHeight - 66;
+    vt.style.setProperty("--palco", Math.max(200, Math.min(Math.round(tela.clientWidth * 16 / 9), sobra)) + "px");
+  }
+  window.addEventListener("resize", function () { if (current === "aula") cineAula(); });
   /* o próximo a estudar: depois deste na lista, com vídeo e ainda não estudado */
   function proximo(m) {
     var i = MOVS.indexOf(m), pend = function (x) { return x !== m && x.video && !estudado(x.id); };
@@ -2161,6 +2191,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var com = MOVS.filter(function (m) { return m.video && !estudado(m.id); });
     var cont = com.filter(function (m) { return pr(m.id).visto > 0; }).sort(function (a, b) { return String(pr(b.id).em).localeCompare(String(pr(a.id).em)); })[0] || com[0];
     $("#apCont").hidden = !cont;
+    $("#apCont").classList.toggle("vert", !!cont && emPe(cont));
     if (cont) {
       var v = pr(cont.id).visto, img = $("#apContImg"), c = capa(cont);
       $("#apPlay").dataset.mov = cont.id;
@@ -2178,15 +2209,20 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     if (catF !== "todos" && cats.indexOf(catF) < 0) catF = "todos";
     $("#apCats").innerHTML = ["todos"].concat(cats).map(function (k) { return '<button type="button" data-cat="' + k + '" aria-pressed="' + (k === catF) + '">' + (k === "todos" ? "Todos" : Mov.CATS[k]) + "</button>"; }).join("");
     $("#apCats").hidden = !MOVS.length;
+    /* a maioria dos vídeos em pé: grade de cartões em pé; senão, a lista de sempre */
+    var comV = MOVS.filter(function (m) { return m.video; }), nPe = comV.filter(emPe).length;
+    $("#apMovs").classList.toggle("grade", nPe > 0 && nPe * 2 >= comV.length);
     if (!MOVS.length) {
       $("#apMovs").innerHTML = '<li class="ap-vazio"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><b>Os vídeos da sua faixa chegam aqui</b><span>Quando o professor publicar os movimentos da ' + faixaTxt() + ", eles aparecem nesta tela, com quiz no fim de cada um.</span></li>";
       return;
     }
     $("#apMovs").innerHTML = MOVS.filter(function (m) { return catF === "todos" || m.cat === catF; }).map(function (m) {
       var c = capa(m);
-      return '<li><button class="ap-mv" type="button" data-mov="' + m.id + '"><span class="th">' + (c ? '<img src="' + c + '" alt="">' : '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>') +
+      return '<li><button class="ap-mv' + (m.video ? "" : " sem") + '" type="button" data-mov="' + m.id + '"><span class="th">' + (c ? '<img src="' + c + '" alt="" loading="lazy">' : '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>') +
+        (m.video ? '<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#i-tri"/></svg></span>' : "") +
         '</span><span class="tx"><b>' + esc(m.nome) + "</b><small>" + infoTxt(m) + "</small>" + pillHTML(m) + "</span></button></li>";
     }).join("");
+    sondarLib();
     /* capa que não carrega (YouTube fora do ar, link apagado): fica o ícone */
     $$("#apMovs img, #apContImg").forEach(function (im) { im.onerror = function () { im.hidden = true; }; });
   }
@@ -2235,6 +2271,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     $("#aPbar").hidden = !m.video;
     $("#aProg").hidden = !m.video;
     player(m);
+    /* confere o formato deste vídeo (em pé ou deitado) e acerta a tela se o palpite estava errado */
+    if (m.video) Mov.sondar(m.video).then(function (f) { if (f && aula === m && current === "aula") cineAula(); });
     estadoQuiz();
     var nx = proximo(m);
     $("#aNext").hidden = !nx;
@@ -2248,6 +2286,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var b = e.target.closest("[data-seg]");
     if (!b) return;
     var t = +b.dataset.seg, v = $("#aVid");
+    /* com o vídeo ocupando a tela, os capítulos ficam abaixo dele: o toque volta para o vídeo */
+    if (emPe(aula)) screenOf("aula").scrollTo({ top: 0, behavior: Site.reduce ? "auto" : "smooth" });
     if (v) { try { v.currentTime = t; v.play(); } catch (er) {} }
     else if (ytP && ytP.seekTo) { try { ytP.seekTo(t, true); ytP.playVideo(); } catch (er) {} }
     $$("#aPtsL [data-seg]").forEach(function (x) { x.removeAttribute("aria-current"); });
@@ -2265,7 +2305,12 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       (m.video.alt ? '<source src="' + m.video.alt + '" type="video/webm">' : "") + "</video>";
     var v = $("#aVid");
     v.addEventListener("loadedmetadata", function () {
-      if (v.videoWidth) v.style.aspectRatio = v.videoWidth + " / " + v.videoHeight;
+      if (v.videoWidth) {
+        v.style.aspectRatio = v.videoWidth + " / " + v.videoHeight;
+        /* arquivo de vídeo: as medidas dizem se é em pé; o app lembra para a próxima vez */
+        Mov.lembraFormato(m.video, v.videoHeight > v.videoWidth ? "v" : "h");
+        if (aula === m && current === "aula") cineAula();
+      }
       trkIni(v.duration);
       var p0 = pr(m.id).visto;
       if (p0 > 0 && p0 < 0.9) v.currentTime = p0 * v.duration;

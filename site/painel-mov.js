@@ -7,12 +7,19 @@
   /* ---------- Movimentos ---------- */
   var MV = [], mvF = "todas", mvEdit = null, mvEst = {}, mvForm = $("#mvForm"), mvAdd = $("#mvAdd");
   function mvFaixa(f) { return '<span class="fx"><i style="background:' + BC[f] + '"></i>Faixa ' + Mov.FAIXAS[f].toLowerCase() + "</span>"; }
-  function mvCapa(m) { return m.video && m.video.poster ? m.video.poster : m.video && m.video.tipo === "youtube" ? "https://i.ytimg.com/vi/" + m.video.ref + "/mqdefault.jpg" : ""; }
+  /* vídeo em pé (gravado para Shorts): a capa vem em pé e o cartão avisa; o formato não fica no banco (Mov.sondar descobre) */
+  function mvPe(m) { return !!(m.video && Mov.formato(m.video) === "v"); }
+  function mvCapa(m) { return m.video && m.video.poster ? m.video.poster : m.video && m.video.tipo === "youtube" ? (mvPe(m) ? Mov.capaEmPe(m.video) : "https://i.ytimg.com/vi/" + m.video.ref + "/mqdefault.jpg") : ""; }
   function mvCarregar() {
     return Mov.lista({ todos: true }).then(function (l) {
       MV = l;
       return Promise.all(l.map(function (m) { return Mov.estudaram(m.id).catch(function () { return []; }); }));
-    }).then(function (est) { mvEst = {}; est.forEach(function (n, i) { mvEst[MV[i].id] = n; }); mvPaint(); });
+    }).then(function (est) {
+      mvEst = {}; est.forEach(function (n, i) { mvEst[MV[i].id] = n; }); mvPaint();
+      /* descobre quais vídeos são em pé (uma vez por aparelho) e repinta se achar algum */
+      var novos = MV.filter(function (m) { return m.video && m.video.tipo === "youtube" && !Mov.formato(m.video); });
+      if (novos.length) Promise.all(novos.map(function (m) { return Mov.sondar(m.video); })).then(function (fs) { if (fs.indexOf("v") >= 0) mvPaint(); });
+    });
   }
   function mvPaint() {
     var pub = MV.filter(function (m) { return m.publicado; });
@@ -27,8 +34,8 @@
     /* um cartão por movimento: a capa do vídeo em cima (com a duração), o nome e os selos embaixo */
     function card(m) {
       var c = mvCapa(m), n = (mvEst[m.id] || []).length, dur = m.video && m.video.dur;
-      return '<li class="mv' + (m.publicado ? "" : " rasc") + '" data-id="' + m.id + '"><span class="mv-th"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>' + (c ? '<img src="' + c + '" alt="" loading="lazy">' : "") +
-        (dur ? '<span class="mv-dur">' + esc(dur) + "</span>" : "") + (!m.video ? '<span class="mv-sv">Esperando vídeo</span>' : "") + "</span>" +
+      return '<li class="mv' + (m.publicado ? "" : " rasc") + (mvPe(m) ? " pe" : "") + '" data-id="' + m.id + '"><span class="mv-th"' + (mvPe(m) && c ? ' style="--capa:url(&quot;' + c + '&quot;)"' : "") + '><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>' + (c ? '<img src="' + c + '" alt="" loading="lazy">' : "") +
+        (mvPe(m) ? '<span class="mv-pe">Em pé</span>' : "") + (dur ? '<span class="mv-dur">' + esc(dur) + "</span>" : "") + (!m.video ? '<span class="mv-sv">Esperando vídeo</span>' : "") + "</span>" +
         '<div class="mv-b"><b>' + esc(m.nome) + '</b><span class="mv-tags">' + (porFaixa ? "" : mvFaixa(m.faixa)) + '<span class="pill-s">' + Mov.CATS[m.cat] + "</span>" +
         '<span class="pill-s">' + (m.quiz.length ? "Quiz: " + m.quiz.length + (m.quiz.length === 1 ? " pergunta" : " perguntas") : "Sem quiz") + "</span>" +
         (m.publicado ? "" : '<span class="pill-s warn">Rascunho</span>') + "</span>" +
@@ -103,6 +110,11 @@
     el.textContent = v === false ? "Esse link não toca no app. Use um link do YouTube ou de um arquivo de vídeo (.mp4)."
       : !v ? "Sem vídeo: o movimento aparece no app como “em gravação”, e o quiz espera o vídeo."
       : v.tipo === "youtube" ? "YouTube · vídeo " + v.ref + ". Deixe o vídeo como Não listado no YouTube." : "Arquivo de vídeo.";
+    /* confere se o vídeo é em pé (Shorts) e avisa como ele abre no app */
+    if (v && v.tipo === "youtube") Mov.sondar(v).then(function (f) {
+      if (!f || $("#mfVideo").value.trim() !== t) return;
+      el.textContent = "YouTube · vídeo " + v.ref + (f === "v" ? " · em pé (Shorts): no app ele abre em tela cheia." : " · deitado: no app ele fica no topo da aula.") + " Deixe o vídeo como Não listado no YouTube.";
+    });
     return v;
   }
   $("#mfVideo").addEventListener("input", mfVinfo);

@@ -236,6 +236,42 @@ async function pagina(b, opcoes, papel) {
     confere('app (estados) sem erro de script', !erros.length, erros.join(' | '));
     await c.close();
   }
+
+  /* 4b) app do aluno: vídeo em pé (gravado para Shorts). O formato não fica no banco: o app descobre pela capa do YouTube */
+  {
+    const EM_PE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAAFklEQVR4nGOUk5FgwAGYcEmMyg0aOQCsogByqEIeBwAAAABJRU5ErkJggg==', 'base64'), DEITADA = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAAF0lEQVR4nGOUk5FgIAUwkaR6VAOtNAAAnd4AZH0Z3BAAAAAASUVORK5CYII=', 'base64');
+    const antesMov = simula.T.movimentos, antesEst = simula.T.estudos;
+    simula.T.movimentos = [
+      { id: 'fpe1', nome: 'Raspagem de gancho', faixa: 'azul', categoria: 'raspagem', video_tipo: 'youtube', video_ref: 'FUMACApe001', duracao: '0:58', publicado: true, ordem: 1, pontos: ['0:05 Pegada', '0:22 Gancho'], quiz: [] },
+      { id: 'fpe2', nome: 'Passagem toreando', faixa: 'azul', categoria: 'passagem', video_tipo: 'youtube', video_ref: 'FUMACApe002', duracao: '0:47', publicado: true, ordem: 2, pontos: ['Controle as calças'], quiz: [] },
+      { id: 'fdt1', nome: 'Aula antiga deitada', faixa: 'azul', categoria: 'fuga', video_tipo: 'youtube', video_ref: 'FUMACAdt001', duracao: '4:10', publicado: true, ordem: 3, pontos: ['Ponte'], quiz: [] }
+    ];
+    simula.T.estudos = [];
+    const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');
+    await p.clock.install({ time: new Date(hoje + 'T09:00:00-03:00') });
+    const anda = async ms => { for (let i = 0; i < Math.ceil(ms / 1000); i++) { await p.clock.runFor(1000); await p.waitForTimeout(200); } };
+    /* a capa na proporção original só existe (em pé) para os dois primeiros; o terceiro só tem a capa comum, deitada */
+    await p.route('https://i.ytimg.com/**', r => { const u = r.request().url(); const pe = /FUMACApe/.test(u);
+      if (/oardefault/.test(u)) return pe ? r.fulfill({ status: 200, contentType: 'image/png', body: EM_PE }) : r.fulfill({ status: 404, body: '' });
+      return r.fulfill({ status: 200, contentType: 'image/png', body: DEITADA }); });
+    await p.route('https://www.youtube.com/iframe_api', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: "window.YT={Player:function(id){var e=document.getElementById(id);e.style.cssText='width:100%;height:100%';this.getPlayerState=function(){return -1};this.getDuration=function(){return 58};this.getCurrentTime=function(){return 0};this.destroy=function(){};this.seekTo=function(){};this.playVideo=function(){}}};if(window.onYouTubeIframeAPIReady)window.onYouTubeIframeAPIReady();" }));
+    await p.goto(BASE + '/app', { waitUntil: 'load' }); await anda(6000);
+    if (await p.isVisible('#apRecado')) { await p.click('#apRecadoOk'); await anda(1000); }
+    await p.click('.ap-dock [data-go="movimentos"]'); await anda(2500);
+    confere('app: com vídeos em pé a biblioteca vira grade, com a capa em pé', await p.evaluate(() => document.querySelector('#apMovs').classList.contains('grade')) && (await p.$$('#apMovs .ap-mv')).length === 3 && /oardefault/.test(await p.getAttribute('#apMovs [data-mov="fpe1"] img', 'src')) && /mqdefault/.test(await p.getAttribute('#apMovs [data-mov="fdt1"] img', 'src')));
+    confere('app: o app lembra o formato de cada vídeo neste aparelho', await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('evo-mov-formato') || '{}'); return f['youtube:FUMACApe001'] === 'v' && f['youtube:FUMACAdt001'] === 'h'; }));
+    await p.click('#apMovs [data-mov="fpe1"]'); await anda(2500);
+    const cine = await p.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(), l = document.querySelector('#aLock').getBoundingClientRect(); return { on: document.querySelector('#ap').classList.contains('cine'), alto: y.height, largo: y.width, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility, topo: getComputedStyle(document.querySelector('.app-top')).visibility, quiz: l.bottom <= innerHeight, nome: document.querySelector('#aTopo').textContent }; });
+    confere('app: a aula de vídeo em pé ocupa a tela (o topo e a barra do app saem, o quiz continua à vista)', cine.on && cine.alto > 844 * 0.7 && cine.alto > cine.largo * 1.7 && cine.dock === 'hidden' && cine.topo === 'hidden' && cine.quiz && cine.nome === 'Raspagem de gancho', JSON.stringify(cine));
+    await p.click('#apBack'); await anda(1500);
+    confere('app: ao voltar, o topo e a barra do app voltam', await p.evaluate(() => !document.querySelector('#ap').classList.contains('cine') && getComputedStyle(document.querySelector('.ap-dock')).visibility === 'visible' && document.querySelector('.ap-view.on').dataset.view === 'movimentos'));
+    await p.click('#apMovs [data-mov="fdt1"]'); await anda(2500);
+    const deit = await p.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(); return { on: document.querySelector('#ap').classList.contains('cine'), alto: y.height, largo: y.width, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility }; });
+    confere('app: vídeo deitado continua no topo da aula, como antes', !deit.on && deit.largo > deit.alto * 1.6 && deit.dock === 'visible', JSON.stringify(deit));
+    confere('app (vídeo em pé) sem erro de script', !erros.length, erros.join(' | '));
+    simula.T.movimentos = antesMov; simula.T.estudos = antesEst;
+    await c.close();
+  }
   {
     const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');
     await p.route('https://nkscqdhczfeykrtexyzs.supabase.co/rest/v1/rpc/camera_ao_vivo', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ nome: 'Tatame 1', ao_vivo: true, pausada: false, turma: 'Kids 1', assistir_url: 'https://customer-teste.cloudflarestream.com/abc/webRTC/play', marca: true, abre5: true, turmas: { kids1: true, kids2: true, adulto: false } }) }));
