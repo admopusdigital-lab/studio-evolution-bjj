@@ -2173,11 +2173,18 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     if (!on) { vt.style.removeProperty("--palco"); vt.style.removeProperty("--capa"); return; }
     var c = capa(aula);
     vt.style.setProperty("--capa", c ? 'url("' + c + '")' : "none");
-    /* o vídeo fica com a altura que sobra da tela: o resto é o voltar, a barra de progresso e a do quiz */
-    var sobra = tela.clientHeight - $(".ap-ahead", tela).offsetHeight - 66;
-    vt.style.setProperty("--palco", Math.max(200, Math.min(Math.round(tela.clientWidth * 16 / 9), sobra)) + "px");
+    /* o vídeo fica com a altura que sobra da tela, medida de verdade: saem a faixa do relógio (entalhe) em cima, o voltar,
+       a barra de progresso, a do quiz e a faixa dos gestos embaixo. Assim o vídeo inteiro e o quiz cabem sem rolar */
+    var topo = parseFloat(getComputedStyle(tela).paddingTop) || 0, margem = parseFloat(getComputedStyle(vt).marginTop) || 0;
+    var gestos = parseFloat(ap.style.getPropertyValue("--sab")) || 0;
+    var barras = Math.max(43, $("#aPbar").offsetHeight + $("#aLock").offsetHeight);
+    var sobra = tela.clientHeight - topo - $(".ap-ahead", tela).offsetHeight - margem - barras - gestos - 4;
+    vt.style.setProperty("--palco", Math.max(200, Math.floor(Math.min(tela.clientWidth * 16 / 9, sobra))) + "px");
   }
-  window.addEventListener("resize", function () { if (current === "aula") cineAula(); });
+  /* a tela muda de tamanho (girar, barra do navegador que some): a conta é refeita */
+  function reCine() { if (current === "aula") { cineAula(); later(cineAula, 350); } }
+  window.addEventListener("resize", reCine);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", reCine);
   /* o próximo a estudar: depois deste na lista, com vídeo e ainda não estudado */
   function proximo(m) {
     var i = MOVS.indexOf(m), pend = function (x) { return x !== m && x.video && !estudado(x.id); };
@@ -2273,6 +2280,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     player(m);
     /* confere o formato deste vídeo (em pé ou deitado) e acerta a tela se o palpite estava errado */
     if (m.video) Mov.sondar(m.video).then(function (f) { if (f && aula === m && current === "aula") cineAula(); });
+    /* depois que a tela assenta (letras carregadas, barra do quiz pintada), confere a altura de novo */
+    later(function () { if (aula === m && current === "aula") cineAula(); }, 400);
     estadoQuiz();
     var nx = proximo(m);
     $("#aNext").hidden = !nx;

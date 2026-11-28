@@ -269,8 +269,25 @@ async function pagina(b, opcoes, papel) {
     const deit = await p.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(); return { on: document.querySelector('#ap').classList.contains('cine'), alto: y.height, largo: y.width, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility }; });
     confere('app: vídeo deitado continua no topo da aula, como antes', !deit.on && deit.largo > deit.alto * 1.6 && deit.dock === 'visible', JSON.stringify(deit));
     confere('app (vídeo em pé) sem erro de script', !erros.length, erros.join(' | '));
-    simula.T.movimentos = antesMov; simula.T.estudos = antesEst;
     await c.close();
+    /* celular com entalhe e barra de gestos (áreas seguras de um iPhone): o vídeo inteiro e a barra do quiz cabem na tela,
+       abaixo do relógio e acima da faixa dos gestos. Sem descontar essas faixas, o fim do vídeo ficava cortado */
+    {
+      const t = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno'), q = t.p;
+      const cdp = await t.c.newCDPSession(q);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } });
+      await q.route('https://i.ytimg.com/**', r => /oardefault/.test(r.request().url()) && /FUMACApe/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'image/png', body: EM_PE }) : r.fulfill({ status: 404, body: '' }));
+      await q.route('https://www.youtube.com/iframe_api', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: "window.YT={Player:function(id){var e=document.getElementById(id);e.style.cssText='width:100%;height:100%';this.getPlayerState=function(){return -1};this.getDuration=function(){return 58};this.getCurrentTime=function(){return 0};this.destroy=function(){};this.seekTo=function(){};this.playVideo=function(){}}};if(window.onYouTubeIframeAPIReady)window.onYouTubeIframeAPIReady();" }));
+      await q.goto(BASE + '/app', { waitUntil: 'load' }); await q.waitForTimeout(4500);
+      if (await q.isVisible('#apRecado')) { await q.click('#apRecadoOk'); await q.waitForTimeout(800); }
+      await q.click('.ap-dock [data-go="movimentos"]'); await q.waitForTimeout(2000);
+      await q.click('#apMovs [data-mov="fpe1"]'); await q.waitForTimeout(2500);
+      const m = await q.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(), l = document.querySelector('#aLock').getBoundingClientRect(), a = document.querySelector('.ap-ahead').getBoundingClientRect();
+        return { voltar: a.top, topo: y.top, fim: y.bottom, quiz: l.bottom, largo: y.width, alto: y.height, tela: innerHeight }; });
+      confere('app: em celular com entalhe e barra de gestos, o vídeo em pé e o quiz cabem inteiros na tela', m.voltar >= 46 && m.quiz <= m.tela - 34 + 1 && m.alto > m.tela * 0.7 && Math.abs(m.alto / m.largo - 16 / 9) < 0.03, JSON.stringify(m));
+      await t.c.close();
+    }
+    simula.T.movimentos = antesMov; simula.T.estudos = antesEst;
   }
   {
     const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');
