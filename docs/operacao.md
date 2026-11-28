@@ -65,6 +65,8 @@ Se algo falhar:
 
 ### Piloto no app (algumas pessoas assistem)
 
+**A tela Ao vivo (desde 28/11):** o cartão "Câmera do tatame" no Início abre a tela Ao vivo, que é uma tela do app, com a barra de baixo. No ar: o vídeo com o nome da câmera, a hora, o nome de quem assiste atravessado, o tempo de aula e o aviso de privacidade. Fechada: quando a câmera abre, quanto falta e as próximas transmissões. O botão de virar a tela deita o vídeo no celular inteiro. Ainda não existem: troca entre câmeras (há uma só) e lembrete automático da transmissão.
+
 No painel, em Câmeras, bloco "Piloto no app": escolher o aluno e clicar em Liberar no app. Só aparece na lista quem já tem acesso ao app. Vale para a conta do próprio aluno e para a do responsável dele.
 
 Quem foi liberado vê o cartão "Câmera do tatame" no Início do app: fora do ar, com a próxima transmissão; no ar, com o botão Assistir ao vivo. O vídeo toca sem som, com o nome de quem assiste por cima. Quem não foi liberado não vê nada. Para tirar alguém, clicar em Tirar na mesma lista.

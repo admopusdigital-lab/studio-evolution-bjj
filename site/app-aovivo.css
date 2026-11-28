@@ -1,0 +1,79 @@
+/* App · tela Ao vivo (a câmera do tatame). A tela é montada por app-aovivo.js dentro de #ap, com a barra de baixo.
+   A caixa do vídeo (.ap-vv-v) tem regras sem #ap na frente de propósito: no iPhone, ao virar a tela, ela sai da área
+   ampliada do app e vai para a página (classe .solta), e precisa levar o próprio estilo. */
+
+/* ---------- cabeçalho ---------- */
+#ap .ap-vv-h { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+#ap .ap-vv-h .ap-hi { margin: 0; outline: none; text-transform: none; }
+#ap .ap-vv-pill { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 9px; font: 700 10.5px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+  background: color-mix(in oklch, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 24%, transparent); }
+#ap .ap-vv-pill[hidden] { display: none; }
+#ap .ap-vv-pill i { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.6 0.23 27); box-shadow: 0 0 0 0 oklch(0.6 0.23 27 / 0.55); animation: ap-vv-pulso 1800ms ease-out infinite; }
+@keyframes ap-vv-pulso { 0% { box-shadow: 0 0 0 0 oklch(0.6 0.23 27 / 0.55); } 70%, 100% { box-shadow: 0 0 0 7px oklch(0.6 0.23 27 / 0); } }
+#ap .ap-vv-sub { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+
+/* ---------- no ar: o vídeo ---------- */
+#ap .ap-vv-lugar { position: relative; margin: 14px -6px 0; aspect-ratio: 16 / 9; border-radius: 20px; background: #0c0b0a; }
+@supports not (aspect-ratio: 1) { #ap .ap-vv-lugar { height: 0; padding-top: 56.25%; } }
+/* no lugar, a caixa preenche o espaço por posição (não depende de altura em porcentagem) */
+#ap .ap-vv-lugar > .ap-vv-v { position: absolute; inset: 0; width: auto; height: auto; }
+.ap-vv-v { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #0c0b0a;
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.14), 0 22px 34px -24px oklch(0 0 0 / 0.85); }
+.ap-vv-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ap-vv-tag { position: absolute; left: 9px; top: 9px; padding: 5px 9px; border-radius: 8px; background: oklch(0.14 0.005 75 / 0.74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #fff; font: 600 11.5px/1 var(--sans, system-ui, sans-serif); pointer-events: none; }
+.ap-vv-tag.rel { left: auto; right: 9px; font-variant-numeric: tabular-nums; }
+.ap-vv-tag:empty { display: none; }
+/* o nome de quem assiste, atravessado sobre o vídeo */
+.ap-vv-marca { position: absolute; left: 50%; top: 50%; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: translate(-50%, -50%) rotate(-22deg);
+  font: 700 19px/1.2 var(--sans, system-ui, sans-serif); letter-spacing: 0.01em; color: oklch(1 0 0 / 0.34); text-shadow: 0 1px 2px oklch(0 0 0 / 0.35); pointer-events: none; }
+.ap-vv-marca[hidden] { display: none; }
+.ap-vv-msg { position: relative; margin: 0; padding: 10px 14px; border-radius: 12px; background: oklch(0.12 0.005 75 / 0.72); text-align: center; font: 500 12.5px/1.4 var(--sans, system-ui, sans-serif); color: #e9e3d8; }
+.ap-vv-msg[hidden], .ap-vv-msg:empty { display: none; }
+.ap-vv-ctl { position: absolute; right: 9px; bottom: 9px; display: flex; gap: 7px; }
+.ap-vv-b { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: oklch(0.14 0.005 75 / 0.74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; }
+button.ap-vv-b { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button.ap-vv-b:active { scale: 0.94; }
+.ap-vv-b .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ap-vv-volta { position: absolute; left: 50%; top: 12px; translate: -50% 0; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: oklch(0 0 0 / 0.62); color: #fff; font: 600 13px/1 var(--sans, system-ui, sans-serif); cursor: pointer; }
+.ap-vv-volta[hidden] { display: none; }
+.ap-vv-v:fullscreen { width: 100vw; height: 100vh; border-radius: 0; }
+/* fora da área ampliada do app (iPhone, vídeo deitado): ocupa o celular inteiro, girada */
+.ap-vv-v.solta { position: fixed; z-index: 96; left: 50%; top: 50%; width: 100vh; width: 100dvh; height: 100vw; border-radius: 0; box-shadow: none; transform: translate(-50%, -50%) rotate(90deg); }
+.ap-vv-v.solta .ap-vv-tag { left: 16px; top: 16px; font-size: 14px; padding: 7px 11px; }
+.ap-vv-v.solta .ap-vv-tag.rel { left: auto; right: 16px; }
+.ap-vv-v.solta .ap-vv-marca { font-size: 26px; }
+.ap-vv-v.solta .ap-vv-ctl { right: 16px; bottom: 16px; }
+.ap-vv-v.solta .ap-vv-ctl button { display: none; }
+.ap-vv-v.solta .ap-vv-volta { top: 16px; min-height: 44px; }
+
+#ap .ap-vv-tempo { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#ap .ap-vv-tempo[hidden], #ap .ap-vv-bar[hidden] { display: none; }
+#ap .ap-vv-bar { height: 6px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in oklch, var(--ink) 13%, transparent); }
+#ap .ap-vv-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #f2cf7a, var(--gold)); transition: width 900ms var(--ease); }
+
+/* ---------- fechada ---------- */
+#ap .ap-vv-lock { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 164px; margin-top: 16px; padding: 22px 18px; border-radius: 22px; text-align: center;
+  background: var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); box-shadow: inset 0 1px 0 color-mix(in oklch, var(--ink) 8%, transparent), 0 18px 30px -26px oklch(0 0 0 / 0.8); }
+#ap .ap-vv-lock .ic { width: 34px; height: 34px; color: var(--ink-3); stroke-width: 1.5; }
+#ap .ap-vv-lock p { font-size: 14px; line-height: 1.35; color: var(--ink-2); text-wrap: balance; }
+#ap .ap-vv-quando { margin-top: 18px; text-align: center; font: 400 30px/1 var(--serif); letter-spacing: -0.02em; }
+#ap .ap-vv-em { margin-top: 5px; text-align: center; font: 600 15.5px/1.2 var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#ap :is(.ap-vv-quando, .ap-vv-em)[hidden], #ap #apVvProxW[hidden] { display: none; }
+#ap .ap-vv-lb { margin-top: 20px; }
+#ap .ap-vv-prox { list-style: none; margin: 8px 0 0; padding: 2px 14px; border-radius: 18px; background: var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); }
+#ap .ap-vv-prox li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 46px; padding: 6px 0; }
+#ap .ap-vv-prox li + li { border-top: 1px solid color-mix(in oklch, var(--ink) 9%, transparent); }
+#ap .ap-vv-prox b { font: 400 14.5px/1.15 var(--serif); white-space: nowrap; }
+#ap .ap-vv-prox span { padding-left: 12px; border-left: 1px solid color-mix(in oklch, var(--ink) 16%, transparent); font-size: 12.5px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+#ap .ap-vv-nota { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--ink-2); }
+
+/* ---------- privacidade ---------- */
+#ap .ap-vv-priv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 16px; padding: 13px 14px; border-radius: 16px;
+  background: var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); }
+#ap .ap-vv-priv > span { align-self: stretch; display: grid; place-items: center; padding: 0 14px 0 2px; border-right: 1px solid color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-vv-priv .ic { width: 22px; height: 22px; color: var(--gold-text); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+#ap .ap-vv-priv p { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+
+@media (prefers-reduced-motion: reduce) { #ap .ap-vv-pill i { animation: none; } #ap .ap-vv-bar i { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .ap-vv-tag, .ap-vv-b { -webkit-backdrop-filter: none; backdrop-filter: none; background: oklch(0.14 0.005 75 / 0.9); } }

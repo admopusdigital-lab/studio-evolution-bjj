@@ -630,6 +630,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 <link rel="stylesheet" href="app-material.css">
 <link rel="stylesheet" href="app-estado.css">
 <link rel="stylesheet" href="app-video.css">
+<link rel="stylesheet" href="app-aovivo.css">
 </head>
 <body class="app-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -985,6 +986,9 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         </div>
       </section>
 
+      <!-- Ao vivo (piloto das câmeras): app-aovivo.js monta a tela para quem o professor liberou -->
+      <section class="ap-view" data-view="aovivo" aria-label="Tela Ao vivo"></section>
+
       <!-- Avisos (o sino no topo): a lista do que o Studio mandou -->
       <!-- Loja: os itens do estoque; o aluno escolhe o tamanho e pede, o professor confirma no tatame -->
       <section class="ap-view" data-view="loja" aria-label="Tela Loja">
@@ -1073,7 +1077,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     current = name;
     views.forEach(function (v) { v.classList.toggle("on", v.dataset.view === name); });
     $$("[data-belt]", screenOf(name)).forEach(beltPlay);
-    var tab = name === "aula" ? "movimentos" : name === "loja" ? "inicio" : name === "conta" ? "perfil" : name;
+    var tab = name === "aula" ? "movimentos" : name === "loja" ? "inicio" : name === "conta" ? "perfil" : name === "aovivo" ? "" : name;
     dockBtns.forEach(function (b) { b.setAttribute("aria-current", b.dataset.go === tab ? "true" : "false"); });
     bell.setAttribute("aria-pressed", name === "avisos" ? "true" : "false");
     /* a engrenagem dos Ajustes só aparece no Perfil */
@@ -1081,6 +1085,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     gear.setAttribute("aria-pressed", name === "conta" ? "true" : "false");
     syncInert();
     cineAula();
+    /* quem mora fora deste script (a tela Ao vivo) fica sabendo qual tela abriu */
+    try { document.dispatchEvent(new CustomEvent("evo-tela", { detail: name })); } catch (e) {}
     if (name === "inicio") paintBv();
     if (name === "avisos") {
       lerRecados();
@@ -3326,6 +3332,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     livre: function () { return ap.classList.contains("pronto") && recEl.hidden && !porCima(); },
     nome: function () { return ALUNO && ALUNO.nome ? ALUNO.nome.split(" ")[0] : (ses && ses.nome ? ses.nome.split(" ")[0] : ""); },
     aula: function () { return AULA && AULA.data && !semAula ? Site.hora(AULA.hora) : ""; },
+    /* quem é da conta (o aluno e os dependentes): primeiro nome, turma e artigo, para a tela Ao vivo dizer de quem é a aula */
+    familia: function () { return FAMILIA.map(function (a) { return { nome: a.nome.split(" ")[0], turma: a.turma, artigo: a.artigo || "" }; }); },
     toast: toast, ir: show
   };
   if (demo) {

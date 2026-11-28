@@ -298,7 +298,30 @@ async function pagina(b, opcoes, papel) {
     await p.goto(BASE + '/app', { waitUntil: 'load' });
     await p.waitForTimeout(3500);
     confere('app: quem o professor liberou vê a câmera no ar com o botão Assistir', await p.isVisible('#apCam') && /Kids 1 no ar agora/.test(await p.textContent('#apCamT')) && await p.isVisible('#apCamVer'));
+    /* a tela Ao vivo é uma tela do app (com a barra de baixo): no ar, mostra o vídeo com a câmera, a hora, o nome de quem assiste e a privacidade */
+    await p.route('**/webRTC/play', r => r.fulfill({ status: 404, body: '' }));
+    if (await p.isVisible('#apRecado')) { await p.click('#apRecadoOk'); await p.waitForTimeout(600); }
+    await p.click('#apCamVer'); await p.waitForTimeout(1800);
+    const vv = await p.evaluate(() => { const g = id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent ? e.textContent.trim() : null; }; return { tela: document.querySelector('.ap-view.on').dataset.view, pill: g('apVvPill'), sub: g('apVvSub'), cam: g('apVvCam'), rel: g('apVvRel'), marca: g('apVvMarca'), cheia: !!document.getElementById('apVvCheia'), priv: document.querySelector('.ap-vv-priv').textContent, dock: getComputedStyle(document.querySelector('.ap-dock')).visibility, aba: document.querySelectorAll('.ap-dock [aria-current="true"]').length, fechada: document.getElementById('apVvOff').hidden }; });
+    confere('app: a tela Ao vivo abre dentro do app, com a câmera, a hora, o nome de quem assiste e a barra de baixo', vv.tela === 'aovivo' && vv.pill === 'Ao vivo' && /^Kids 1/.test(vv.sub) && vv.cam === 'Tatame 1' && /^\d\d:\d\d$/.test(vv.rel) && !!vv.marca && vv.cheia && vv.fechada && vv.dock === 'visible' && vv.aba === 0, JSON.stringify(vv));
+    confere('app: a tela Ao vivo diz quem vê a câmera e que nada é gravado', /Só quem o professor liberou/.test(vv.priv) && /Nada é gravado/.test(vv.priv));
+    await p.click('.ap-dock [data-go="inicio"]'); await p.waitForTimeout(900);
+    confere('app: sair da tela Ao vivo pela barra volta ao Início', await p.evaluate(() => document.querySelector('.ap-view.on').dataset.view === 'inicio'));
     confere('app com a câmera sem erro de script', !erros.length, erros.join(' | '));
+    await c.close();
+  }
+  /* a câmera fechada: a tela diz quando abre, quanto falta e as próximas transmissões */
+  {
+    const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');
+    await p.route('https://nkscqdhczfeykrtexyzs.supabase.co/rest/v1/rpc/camera_ao_vivo', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ nome: 'Tatame 1', ao_vivo: false, pausada: false, turma: null, assistir_url: null, marca: true, abre5: true, turmas: { kids1: true, kids2: true, adulto: true } }) }));
+    await p.goto(BASE + '/app', { waitUntil: 'load' });
+    await p.waitForTimeout(3500);
+    if (await p.isVisible('#apRecado')) { await p.click('#apRecadoOk'); await p.waitForTimeout(600); }
+    const botao = (await p.textContent('#apCamVerT')).trim();
+    await p.click('#apCamVer'); await p.waitForTimeout(1500);
+    const f = await p.evaluate(() => { const g = id => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent ? e.textContent.trim() : null; }; return { tela: document.querySelector('.ap-view.on').dataset.view, lock: g('apVvLockT'), quando: g('apVvQ'), em: g('apVvEm'), prox: document.querySelectorAll('#apVvProx li').length, pill: g('apVvPill'), noAr: document.getElementById('apVvOn').hidden }; });
+    confere('app: com a câmera fechada, a tela diz quando abre, quanto falta e as próximas transmissões', botao === 'Ver a câmera' && f.tela === 'aovivo' && /^A câmera abre na aula/.test(f.lock || '') && /^(Hoje|Amanhã|Domingo|Segunda|Terça|Quarta|Quinta|Sexta|Sábado), \d+h/.test(f.quando || '') && /^em \d/.test(f.em || '') && f.prox >= 1 && f.prox <= 3 && !f.pill && f.noAr, JSON.stringify(f));
+    confere('app com a câmera fechada sem erro de script', !erros.length, erros.join(' | '));
     await c.close();
   }
 
