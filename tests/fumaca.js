@@ -284,6 +284,9 @@ async function pagina(b, opcoes, papel) {
       await q.click('#apMovs [data-mov="fpe1"]'); await q.waitForTimeout(2500);
       const m = await q.evaluate(() => { const y = document.querySelector('.ap-yt').getBoundingClientRect(), l = document.querySelector('#aLock').getBoundingClientRect(), a = document.querySelector('.ap-ahead').getBoundingClientRect();
         return { voltar: a.top, topo: y.top, fim: y.bottom, quiz: l.bottom, largo: y.width, alto: y.height, tela: innerHeight }; });
+      /* o player do YouTube (um quadro de outra página) fica em tamanho real: o Safari do iPhone corta a lateral de um quadro dentro de área com zoom */
+      const zy = await q.evaluate(() => { const y = document.querySelector('.ap-yt'), r = y.getBoundingClientRect(); return { total: parseFloat(getComputedStyle(y).zoom) * parseFloat(getComputedStyle(document.querySelector('#ap')).zoom), largo: parseFloat(y.style.width), naTela: r.width, esq: r.left, dir: r.right, tela: innerWidth }; });
+      confere('app: o player do YouTube fica fora do zoom do app, com as medidas reais e dentro da largura da tela', Math.abs(zy.total - 1) < 0.01 && Math.abs(zy.largo - zy.naTela) < 2 && zy.esq >= -0.5 && zy.dir <= zy.tela + 0.5, JSON.stringify(zy));
       confere('app: em celular com entalhe e barra de gestos, o vídeo em pé e o quiz cabem inteiros na tela', m.voltar >= 46 && m.quiz <= m.tela - 34 + 1 && m.alto > m.tela * 0.7 && Math.abs(m.alto / m.largo - 16 / 9) < 0.03, JSON.stringify(m));
       await t.c.close();
     }

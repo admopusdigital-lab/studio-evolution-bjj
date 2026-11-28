@@ -2170,7 +2170,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     ap.classList.toggle("cine", on);
     vt.classList.toggle("vert", on);
     $("#aTopo").textContent = on ? aula.nome : "";
-    if (!on) { vt.style.removeProperty("--palco"); vt.style.removeProperty("--capa"); return; }
+    if (!on) { vt.style.removeProperty("--palco"); vt.style.removeProperty("--capa"); ajustaYt(); return; }
     var c = capa(aula);
     vt.style.setProperty("--capa", c ? 'url("' + c + '")' : "none");
     /* o vídeo fica com a altura que sobra da tela, medida de verdade: saem a faixa do relógio (entalhe) em cima, o voltar,
@@ -2180,6 +2180,22 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var barras = Math.max(43, $("#aPbar").offsetHeight + $("#aLock").offsetHeight);
     var sobra = tela.clientHeight - topo - $(".ap-ahead", tela).offsetHeight - margem - barras - gestos - 4;
     vt.style.setProperty("--palco", Math.max(200, Math.floor(Math.min(tela.clientWidth * 16 / 9, sobra))) + "px");
+    ajustaYt();
+  }
+  /* O player do YouTube é um quadro de outra página (iframe) e o app inteiro é ampliado por zoom. O Safari do iPhone corta
+     a lateral direita e o fim de um quadro que está dentro de uma área com zoom. Por isso a caixa do player recebe o zoom
+     inverso (fica em tamanho real) e as medidas em px reais: o quadro deixa de depender de como cada navegador trata o zoom */
+  function ajustaYt() {
+    var caixa = $("#apPlayer"), y = $(".ap-yt", caixa);
+    if (!y) return;
+    var z = parseFloat(ap.style.getPropertyValue("--z")) || 1, vt = caixa.closest(".ap-vtop"), W = caixa.clientWidth, w, h;
+    if (!W) return;
+    if (vt.classList.contains("vert")) { h = parseFloat(vt.style.getPropertyValue("--palco")) || 420; w = Math.min(W, h * 9 / 16); }
+    else { w = W; h = W * 9 / 16; }
+    y.style.zoom = (1 / z).toFixed(5);
+    y.style.width = Math.round(w * z) + "px";
+    y.style.height = Math.round(h * z) + "px";
+    y.style.maxWidth = "none"; y.style.aspectRatio = "auto";
   }
   /* a tela muda de tamanho (girar, barra do navegador que some): a conta é refeita */
   function reCine() { if (current === "aula") { cineAula(); later(cineAula, 350); } }
@@ -2348,6 +2364,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   function youtube(m, box) {
     box.innerHTML = '<div class="ap-yt"><div id="aYt"></div></div>';
+    ajustaYt();
     ytLoad().then(function () {
       if (aula !== m) return;
       ytP = new YT.Player("aYt", { host: "https://www.youtube-nocookie.com", videoId: m.video.ref, playerVars: { playsinline: 1, rel: 0 },

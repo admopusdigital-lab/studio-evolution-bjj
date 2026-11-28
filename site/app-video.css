@@ -54,6 +54,9 @@
 /* quando o vídeo não ocupa a largura toda, a própria capa desfocada preenche as laterais */
 #ap .ap-vtop.vert .ap-player::before { content: ""; position: absolute; inset: -24px; background: var(--capa, none) center / cover no-repeat; filter: blur(22px) brightness(0.45) saturate(1.1); }
 #ap .ap-vtop.vert .ap-player > * { position: relative; }
+/* a caixa do player do YouTube tem as medidas postas pelo app (em tamanho real, fora do zoom): centrada, sem depender da proporção */
+#ap .ap-vtop.vert .ap-yt { margin-inline: auto; }
+#ap .ap-yt { overflow: hidden; }
 #ap .ap-vtop.vert :is(.ap-yt, video) { height: var(--palco, 420px); width: auto; max-width: 100%; max-height: none; aspect-ratio: 9 / 16; }
 #ap .ap-vtop.vert .ap-rec { align-self: center; min-height: 0; background: none; color: oklch(1 0 0 / 0.86); }
 #ap .ap-vtop.vert .ap-rec b { color: oklch(0.985 0.003 90); }
