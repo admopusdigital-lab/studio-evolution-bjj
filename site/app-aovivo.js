@@ -125,8 +125,26 @@
       "</div>";
     $("apVvCheia").addEventListener("click", deitar);
     $("apVvVolta").addEventListener("click", levantar);
+    /* a imagem chegou, ou mudou de formato (o celular-câmera foi virado): a caixa acompanha */
+    ["loadedmetadata", "resize"].forEach(function (ev) { $("apVvVideo").addEventListener(ev, forma); });
+    window.addEventListener("resize", forma);
     document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && deitada === "tela") levantar(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && deitada) levantar(); });
+  }
+  /* A caixa do vídeo toma a forma da imagem que chega, e a imagem aparece sempre inteira (nunca cortada):
+     deitada (o normal, com o celular-câmera deitado) ocupa a largura; em pé, fica com a altura que cabe na tela, centrada */
+  function forma() {
+    var v = $("apVvVideo"), l = $("apVvLugar");
+    if (!v || !l) return;
+    var w = v.videoWidth, h = v.videoHeight;
+    l.style.width = ""; l.style.height = ""; l.classList.remove("empe");
+    if (!w || !h) return;                                   /* sem imagem ainda: a caixa fica 16:9 */
+    var W = l.clientWidth, r = Math.max(0.45, Math.min(2.4, w / h));
+    if (!W) return;
+    if (r >= 1) { l.style.height = Math.round(W / r) + "px"; return; }
+    var H = Math.min(Math.round(W / r), Math.round(tela.clientHeight * 0.6));
+    l.classList.add("empe");
+    l.style.height = H + "px"; l.style.width = Math.round(H * r) + "px";
   }
   function pinta() {
     if (!montada) return;
@@ -225,7 +243,7 @@
     if (aberta) return;
     if (!D) { if (window.EvoApp && EvoApp.ir) EvoApp.ir("inicio"); return; }
     monta(); aberta = true; eraNoAr = !!D.ao_vivo;
-    pinta(); tela.scrollTop = 0;
+    pinta(); forma(); tela.scrollTop = 0;
     var t = $("apVvT"); if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
     if (D.ao_vivo) { acorda(); conectar(); }
     clearInterval(relT); relT = setInterval(pinta, 15000);

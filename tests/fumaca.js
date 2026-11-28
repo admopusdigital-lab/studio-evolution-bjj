@@ -310,6 +310,23 @@ async function pagina(b, opcoes, papel) {
     confere('app com a câmera sem erro de script', !erros.length, erros.join(' | '));
     await c.close();
   }
+  /* o vídeo ao vivo aparece inteiro: a caixa toma a forma da imagem que chega (deitada 16:9, deitada 4:3 ou em pé) e nunca corta */
+  for (const [rotulo, lw, lh] of [['deitada 16:9', 1280, 720], ['deitada 4:3', 960, 720], ['em pé 9:16', 720, 1280]]) {
+    const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');
+    /* no lugar da câmera, um vídeo de verdade do tamanho pedido (desenhado na hora) */
+    await p.addInitScript(([w, h]) => { let v; Object.defineProperty(window, 'Vivo', { configurable: true, get() { return v; }, set(x) { x.assistir = (url, video) => {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); const pinta = () => { g.fillStyle = '#345'; g.fillRect(0, 0, w, h); }; pinta(); setInterval(pinta, 200);
+      video.srcObject = cv.captureStream(10); return video.play().then(() => ({ parar() { video.srcObject = null; } })); }; v = x; } }); }, [lw, lh]);
+    await p.route('https://nkscqdhczfeykrtexyzs.supabase.co/rest/v1/rpc/camera_ao_vivo', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ nome: 'Tatame 1', ao_vivo: true, pausada: false, turma: 'Kids 1', assistir_url: 'https://customer-teste.cloudflarestream.com/abc/webRTC/play', marca: true, abre5: true, turmas: { kids1: true } }) }));
+    await p.goto(BASE + '/app', { waitUntil: 'load' });
+    await p.waitForTimeout(3500);
+    if (await p.isVisible('#apRecado')) { await p.click('#apRecadoOk'); await p.waitForTimeout(600); }
+    await p.click('#apCamVer'); await p.waitForTimeout(2500);
+    const f = await p.evaluate(() => { const v = document.getElementById('apVvVideo'), r = v.getBoundingClientRect(); return { fluxo: v.videoWidth / v.videoHeight, caixa: r.width / r.height, ajuste: getComputedStyle(v).objectFit, esq: r.left, dir: r.right, fim: r.bottom, larg: innerWidth, alt: innerHeight }; });
+    confere('app: a caixa do vídeo ao vivo toma a forma da imagem ' + rotulo + ' e mostra a imagem inteira', Math.abs(f.fluxo - lw / lh) < 0.01 && Math.abs(f.caixa - f.fluxo) < 0.03 && f.ajuste === 'contain' && f.esq >= -0.5 && f.dir <= f.larg + 0.5 && f.fim <= f.alt, JSON.stringify(f));
+    confere('app (ao vivo ' + rotulo + ') sem erro de script', !erros.length, erros.join(' | '));
+    await c.close();
+  }
   /* a câmera fechada: a tela diz quando abre, quanto falta e as próximas transmissões */
   {
     const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');

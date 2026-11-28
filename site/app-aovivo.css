@@ -15,6 +15,9 @@
 /* ---------- no ar: o vídeo ---------- */
 #ap .ap-vv-lugar { position: relative; margin: 14px -6px 0; aspect-ratio: 16 / 9; border-radius: 20px; background: #0c0b0a; }
 @supports not (aspect-ratio: 1) { #ap .ap-vv-lugar { height: 0; padding-top: 56.25%; } }
+/* a altura (e, com a imagem em pé, a largura) vem do app, pela forma da imagem que chega; em pé, a caixa fica centrada */
+#ap .ap-vv-lugar[style*="height"] { aspect-ratio: auto; }
+#ap .ap-vv-lugar.empe { margin-inline: auto; }
 /* no lugar, a caixa preenche o espaço por posição (não depende de altura em porcentagem) */
 #ap .ap-vv-lugar > .ap-vv-v { position: absolute; inset: 0; width: auto; height: auto; }
 .ap-vv-v { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #0c0b0a;
