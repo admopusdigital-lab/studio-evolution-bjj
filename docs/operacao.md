@@ -85,6 +85,14 @@ No Perfil do app, o aluno tem "Excluir minha conta": digita EXCLUIR e o login de
 
 Para ativar: no Supabase, Edge Functions, Deploy a new function, nome `excluir-conta`, colar `supabase/functions/excluir-conta/index.ts` e, em Advanced settings, desligar Verify JWT. Enquanto a função não existir, o app avisa que a exclusão ainda não foi ativada.
 
+A Play Store pede também um link web para o mesmo pedido: é a página `site/excluir-conta.html` (`/excluir-conta`), que explica o caminho pelo app, o pedido pelo WhatsApp para quem está sem acesso, o que é apagado e o que continua com o Studio. Se a regra da exclusão mudar, mude a página junto.
+
+## App Android na Play Store
+
+O passo a passo completo (conta no Google Play, pacote pelo PWABuilder, ficha da loja, formulários e prompts para o Cowork) está em `docs/android.md`; as imagens da ficha, em `docs/loja-android/`.
+
+O arquivo `site/.well-known/assetlinks.json` liga o site ao app Android. Ele leva o nome do pacote e os códigos públicos (SHA-256) das duas chaves: a que o PWABuilder gerou e a da Assinatura de apps do Google Play. Com ele errado ou vazio, o app abre com a barra do navegador. A chave de assinatura em si (`signing.keystore` e as senhas) nunca entra neste repositório.
+
 ## Notificações push (avisos no celular do aluno)
 
 - **Aluno:** ao abrir o app, quem ainda não tem os avisos ativos vê o pedido "Ative os avisos" ("Agora não" adia por 3 dias; o prazo é `DIAS` em `site/app-push.js`). Também dá para ativar em Perfil, engrenagem (Ajustes), "Avisos neste aparelho". No iPhone só funciona com o app na Tela de Início (Safari, Compartilhar, Adicionar à Tela de Início). "Enviar um teste" mostra o aviso chegando.

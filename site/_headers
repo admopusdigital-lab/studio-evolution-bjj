@@ -13,6 +13,11 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
 
+# vínculo do site com o app Android (Play Store): o Android confere este arquivo para abrir o app sem a barra do navegador
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: no-cache
+
 # o service worker do app precisa ser conferido sempre, para a versão nova chegar
 /sw.js
   Cache-Control: no-cache

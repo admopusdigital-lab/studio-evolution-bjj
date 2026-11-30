@@ -45,7 +45,7 @@ async function pagina(b, opcoes, papel) {
 
   /* 1) páginas públicas, no celular e no computador */
   for (const [nome, vp, mob] of [['celular', { width: 390, height: 844 }, true], ['computador', { width: 1440, height: 900 }, false]]) {
-    for (const pg of ['', 'aulas', 'agendamento', 'perguntas', 'contato', 'privacidade']) {
+    for (const pg of ['', 'aulas', 'agendamento', 'perguntas', 'contato', 'privacidade', 'excluir-conta']) {
       const { c, p, erros } = await pagina(b, { viewport: vp, isMobile: mob, hasTouch: mob });
       const r = await p.goto(BASE + '/' + pg, { waitUntil: 'load' });
       await p.waitForTimeout(1500);
@@ -53,10 +53,23 @@ async function pagina(b, opcoes, papel) {
       confere(`site ${pg || 'início'} (${nome}) abre`, r && r.ok());
       confere(`site ${pg || 'início'} (${nome}) sem erro de script`, !erros.length, erros.join(' | '));
       confere(`site ${pg || 'início'} (${nome}) sem rolagem para o lado`, larg);
-      if (pg !== 'privacidade') confere(`site ${pg || 'início'} (${nome}) tem descrição e imagem de compartilhamento`,
+      if (pg !== 'privacidade' && pg !== 'excluir-conta') confere(`site ${pg || 'início'} (${nome}) tem descrição e imagem de compartilhamento`,
         await p.evaluate(() => !!document.querySelector('meta[name="description"]') && !!document.querySelector('meta[property="og:image"]')));
       await c.close();
     }
+  }
+
+  /* 1b) o que a Play Store pede do site: a página pública para excluir a conta e o arquivo de vínculo do app Android */
+  {
+    const { c, p } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await p.goto(BASE + '/excluir-conta', { waitUntil: 'load' });
+    const ex = await p.evaluate(() => { const t = document.querySelector('main').innerText; return { app: /app Studio Evolution BJJ/.test(t), passos: document.querySelectorAll('main ol li').length, palavra: /EXCLUIR/.test(t), apagado: !!document.querySelector('#apagado'), guardado: !!document.querySelector('#guardado'), zap: !!document.querySelector('main a[href^="https://wa.me/"]'), priv: !!document.querySelector('main a[href="privacidade.html"]') }; });
+    confere('site: a página Excluir a conta nomeia o app, dá o passo a passo, o que é apagado, o que fica e o contato', ex.app && ex.passos === 4 && ex.palavra && ex.apagado && ex.guardado && ex.zap && ex.priv, JSON.stringify(ex));
+    await p.goto(BASE + '/privacidade', { waitUntil: 'load' });
+    confere('site: a Privacidade leva à página de excluir a conta', await p.evaluate(() => !!document.querySelector('main a[href="excluir-conta.html"]')));
+    const elo = await p.evaluate(async () => { const r = await fetch('/.well-known/assetlinks.json'); let j = null; try { j = await r.json(); } catch (e) {} return { ok: r.ok, lista: Array.isArray(j), certos: Array.isArray(j) && j.every(x => x && x.target && x.target.namespace === 'android_app' && /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(x.target.package_name) && Array.isArray(x.target.sha256_cert_fingerprints) && x.target.sha256_cert_fingerprints.every(f => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f))) }; });
+    confere('site: o arquivo de vínculo do app Android existe e está bem formado', elo.ok && elo.lista && elo.certos, JSON.stringify(elo));
+    await c.close();
   }
 
   /* 2) agendamento: os quatro passos e o pedido com WhatsApp */
