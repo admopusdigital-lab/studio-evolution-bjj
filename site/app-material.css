@@ -49,12 +49,12 @@
 }
 
 /* ---------- o fundo: a luz da faixa, o ouro da marca, o ideograma e um grão fino ---------- */
-/* a primeira mancha de luz é da faixa do aluno; a segunda continua dourada */
+/* a luz do alto é dourada (a marca); a cor da faixa do aluno fica embaixo, de leve */
 #ap .ap-views::before {
   background:
-    radial-gradient(48% 42% at 16% 14%, color-mix(in oklch, var(--faixa-luz) var(--m-luz-1), transparent), transparent 70%),
-    radial-gradient(42% 36% at 90% 50%, color-mix(in oklch, var(--gold) var(--m-luz-2), transparent), transparent 70%),
-    radial-gradient(55% 32% at 35% 96%, color-mix(in oklch, var(--faixa-luz) var(--m-luz-3), transparent), transparent 70%);
+    radial-gradient(60% 34% at 40% 4%, color-mix(in oklch, var(--gold) var(--m-luz-1), transparent), transparent 70%),
+    radial-gradient(42% 36% at 92% 50%, color-mix(in oklch, var(--gold) var(--m-luz-3), transparent), transparent 70%),
+    radial-gradient(60% 30% at 40% 100%, color-mix(in oklch, var(--faixa-luz) var(--m-luz-3), transparent), transparent 70%);
 }
 /* 柔 ("ju", o "suave" do jiu-jitsu), em contorno, como no site: um detalhe para quem repara, na beirada, atrás dos cartões */
 #ap .ap-views::after {
@@ -69,6 +69,9 @@
 /* grão: tira o degrau dos degradês no escuro e dá ao vidro o que "morder". Fica no fundo de tudo, parado
    (sem modo de mistura: uma camada misturando por cima do conteúdo custaria quadros na rolagem) */
 #ap { background-image: var(--m-grao-img); background-size: 180px 180px; }
+/* o app recorta o que passa da borda sem virar área de rolagem: assim nada (um "rolar até o elemento" do navegador ou de
+   um teste) desloca a moldura inteira; quem rola é só cada tela por dentro */
+@supports (overflow: clip) { #ap { overflow: clip; } }
 
 /* ---------- bordas que dissolvem: o conteúdo some suave no topo e amacia por baixo da barra ---------- */
 @property --m-topo { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -169,3 +172,182 @@ html.ap-vivo-on #ap { scale: 0.955; filter: brightness(0.72); }
   #ap .ap-view, #ap .ap-view.on { transition: opacity 160ms ease-out, visibility 0s; }
   #ap .ap-btn:not(.ghost):not(.ok):not(.off):active { transform: none; }
 }
+
+/* ================= telas redesenhadas: Agendar, Loja, Perfil, Avisos e a presença registrada =================
+   Tudo preso a #ap e com as cores dos tokens (Black e Claro). Rótulos de abertura em dourado, números grandes em
+   letra de display, cartões de vidro (--vc) e o ouro só no que é ação, estado ativo ou número que importa. */
+
+/* rótulo com um fio dourado até a borda (Linha do tempo, Hoje, Ontem) */
+#ap .ap-lb-fio { display: flex; align-items: center; gap: 12px; }
+#ap .ap-lb-fio::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in oklch, var(--gold) 55%, transparent), color-mix(in oklch, var(--gold) 12%, transparent)); }
+/* o sino com a lista aberta: moeda de ouro com o ícone escuro */
+#ap .app-bell[aria-pressed="true"] { background: radial-gradient(circle at 35% 28%, #fff1b3, #e2b65a 45%, #a87a26); color: #1a1408; }
+
+/* ---------- Agendar: os dias (janela de 48 h), as aulas do dia, o tatame com quem vai ---------- */
+#ap .ap-aulas-w { margin-top: 16px; }
+#ap .ap-dias { display: flex; gap: 8px; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none; }
+#ap .ap-dias::-webkit-scrollbar { display: none; }
+#ap .ap-dias button { position: relative; flex: 1 0 auto; min-width: 66px; min-height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--vc-borda, var(--rule)); background: var(--vc-brilho), var(--vc, var(--paper-2)); color: var(--ink); font: 600 14px/1 var(--sans);
+  box-shadow: inset 0 0.5px 0 var(--vc-luz, transparent), 0 6px 14px -10px oklch(0 0 0 / 0.6); transition: background-color 200ms, color 200ms; }
+#ap .ap-dias button[aria-pressed="true"] { border-color: transparent; background: linear-gradient(180deg, #f6d27a, #d9a94a); color: #1a1408; font-weight: 700;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55), 0 8px 18px -10px color-mix(in oklch, var(--gold) 80%, transparent); }
+/* um dia com vaga marcada: o ponto verde */
+#ap .ap-dias button.mk::after { content: ""; position: absolute; top: 5px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--paper); }
+#ap .ap-aulas { gap: 8px; margin-top: 10px; padding: 2px 2px 6px; }
+#ap .ap-aulas button { flex: 1 0 84px; min-width: 84px; gap: 3px; padding: 12px 10px 11px 12px; border-radius: 16px; }
+#ap .ap-aulas button b { font-size: 20px; }
+#ap .ap-aulas button span { font-size: 12.5px; color: var(--ink-2); }
+#ap .ap-aulas button[aria-pressed="true"] { background: var(--vc-brilho), var(--vc, var(--paper-2)); box-shadow: inset 0 0 0 1px var(--gold), 0 10px 22px -14px color-mix(in oklch, var(--gold) 80%, transparent); }
+#ap .ap-aulas button.mk::after { top: 9px; right: 9px; width: 18px; height: 18px; font-size: 11px; }
+/* o cartão das vagas: o tatame de dez lugares à esquerda, o número grande à direita */
+#ap .ap-go { margin-top: 14px; }
+#ap .ap-go-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 14px; }
+#ap .ap-mat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px; border-radius: 12px;
+  background: color-mix(in oklch, var(--ink) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 13%, transparent); }
+#ap .ap-mat i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; font: 700 9.5px/1 var(--sans); font-style: normal; letter-spacing: 0.02em; color: #2a1d06;
+  background: color-mix(in oklch, var(--ink) 3%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-mat i.on { background: linear-gradient(180deg, #f6d27a, #d9a94a); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55), 0 3px 6px -3px oklch(0 0 0 / 0.5); }
+#ap .ap-mat i.me { box-shadow: inset 0 0 0 2px #2a1d06, inset 0 1px 0 oklch(1 0 0 / 0.55); }
+#ap .ap-go-n { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding-left: 14px; border-left: 1px solid color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-go-n b { font-size: 56px; line-height: 0.82; color: var(--gold-text); text-shadow: 0 2px 0 color-mix(in oklch, var(--gold) 40%, #000), 0 10px 18px oklch(0 0 0 / 0.35); }
+:root:not([data-look="black"]) #ap .ap-go-n b { text-shadow: none; }
+#ap .ap-go-n span { max-width: 12ch; padding: 0; font: 500 13px/1.25 var(--sans); color: var(--ink-2); }
+#ap .ap-go .ap-btnrow { gap: 10px; margin-top: 16px; }
+#ap :is(.ap-go, .ap-hero) .ap-btnrow .ap-link { font-size: 12px; }
+#ap :is(.ap-go, .ap-hero) .ap-btn.ok .ic { width: 13px; height: 13px; }
+/* "Vaga confirmada" (no Início e na Agenda): uma pílula verde com o ✓, e "Liberar a vaga" ao lado */
+#ap :is(.ap-go, .ap-hero) .ap-btn.ok { gap: 5px; padding: 0 8px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; background: color-mix(in oklch, var(--ok) 16%, transparent); color: var(--ok);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 50%, transparent); }
+#ap .ap-go-nota { margin-top: 12px; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+/* quem vai: o rosto (iniciais) com aro, o nome, a faixa desenhada com os graus e o status */
+#ap .ap-who-h { margin-top: 24px; }
+#ap .ap-who { margin-top: 8px; }
+#ap .ap-who li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-top-color: color-mix(in oklch, var(--ink) 9%, transparent); }
+#ap .ap-who .av { width: 40px; height: 40px; font: 400 12.5px/1 var(--serif); color: var(--ink); background: var(--paper); box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--ink) 26%, transparent); }
+#ap .ap-who li b { font: 400 15px/1.2 var(--serif); }
+#ap .ap-who li small { gap: 6px; margin-top: 5px; font-size: 12px; color: var(--ink-2); }
+#ap .ap-who li small .mfx { width: 34px; height: 8px; }
+#ap .ap-who .pill-s { padding: 7px 10px; font-size: 11.5px; }
+
+/* ---------- Loja: o produto em destaque, os outros em duas colunas, os tamanhos e os pedidos ---------- */
+#ap .ap-shop-list { gap: 10px; margin-top: 16px; }
+#ap .ap-pc { padding: 0; overflow: hidden; border-radius: 18px; background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule));
+  box-shadow: inset 0 1px 0 var(--vc-luz, transparent), 0 20px 36px -26px oklch(0 0 0 / 0.85); }
+#ap .ap-pc .ap-prod { aspect-ratio: 1 / 0.86; border-radius: 0; box-shadow: none; }
+#ap .ap-pc > div { flex: none; display: block; padding: 0; }
+#ap .ap-pc .inf { padding: 11px 12px 0; }
+#ap .ap-pc .ac { margin-top: auto; padding: 0 7px 9px; }
+#ap .ap-pc.dest .ac .ap-sz button { flex: 1 0 auto; }
+#ap .ap-pc h3 { font: 400 15px/1.12 var(--serif); }
+#ap .ap-pc .cor { margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+#ap .ap-pc .pr { margin-top: 6px; font: 400 20px/1 var(--serif); color: var(--gold-text); }
+#ap .ap-pc .ds { margin-top: 6px; }
+/* o destaque ocupa as duas colunas: a foto à esquerda, o nome, o preço, os tamanhos e o pedido à direita */
+#ap .ap-pc.dest { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "prod inf" "ac ac"; }
+#ap .ap-pc.dest .ap-prod { grid-area: prod; aspect-ratio: auto; height: 100%; min-height: 150px; }
+#ap .ap-pc.dest .inf { grid-area: inf; align-self: center; padding: 12px 14px 8px 14px; }
+#ap .ap-pc.dest .ac { grid-area: ac; padding: 2px 12px 12px; }
+#ap .ap-pc.dest h3 { font-size: 17px; line-height: 1.08; }
+#ap .ap-pc.dest .pr { margin-top: 8px; font-size: 27px; }
+#ap .ap-prod svg { width: 50%; height: 50%; margin-top: 0; }
+/* tamanhos: todos aparecem; o esgotado fica riscado e apagado, o último da prateleira avisa "última" */
+#ap .ap-sz { gap: 4px; margin-top: 0; padding-top: 12px; }
+#ap .ap-sz button { position: relative; display: grid; place-content: center; flex: 1 1 0; min-width: 34px; height: 38px; padding: 0 5px; border-radius: 10px; cursor: pointer;
+  border: 1px solid color-mix(in oklch, var(--ink) 24%, transparent); background: color-mix(in oklch, var(--ink) 4%, transparent); color: var(--ink); font: 700 13px/1 var(--sans); }
+#ap .ap-sz button[aria-pressed="true"] { border-color: transparent; background: linear-gradient(180deg, #f6d27a, #d9a94a); color: #1a1408; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5); }
+#ap .ap-sz button.fora { opacity: 0.42; cursor: not-allowed; }
+#ap .ap-sz button.fora s { text-decoration-thickness: 1.5px; }
+#ap .ap-sz button small { display: block; margin-top: 2px; font: 700 9px/1 var(--sans); color: var(--alerta); }
+#ap .ap-sz button[aria-pressed="true"] small { color: #6a3500; }
+#ap .ap-sz:has(small) button { height: 44px; }
+#ap .ap-pc .ap-btn { min-height: 44px; margin-top: 12px; font-weight: 700; }
+#ap .ap-pc .ap-btn.loading { opacity: 0.6; pointer-events: none; }
+/* sem tamanho escolhido, o botão espera em contorno (não um dourado apagado) */
+#ap .ap-pc .ap-btn[aria-disabled="true"]:not(.ok) { opacity: 1; background: transparent; color: var(--ink-2); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 26%, transparent); }
+/* seus pedidos: um cartão, cada pedido numa linha com o status em etiqueta */
+#ap .ap-shop-ped { margin-top: 14px; padding: 14px 14px 8px; border-radius: 16px; background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); }
+#ap .ap-shop-ped[hidden] { display: none; }
+#ap .ap-shop-ped ul { margin-top: 4px; }
+#ap .ap-shop-ped li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 6px 0; border-top: 1px solid color-mix(in oklch, var(--ink) 9%, transparent); font-size: 13px; line-height: 1.35; color: var(--ink); }
+#ap .ap-shop-ped li > span:first-child { min-width: 0; }
+#ap .ap-shop-ped li:first-child { border-top: 0; }
+#ap .ap-shop-ped .st { flex: none; padding: 6px 9px; border-radius: 999px; background: color-mix(in oklch, var(--ink) 9%, transparent); color: var(--ink-2); font: 700 11px/1 var(--sans); }
+#ap .ap-shop-ped .st.esp { background: var(--gold); color: #1a1408; }
+#ap .ap-shop-ped .st.ok { background: color-mix(in oklch, var(--ok) 16%, transparent); color: var(--ok); }
+
+/* ---------- Perfil: o passaporte com o aro de ouro, os números e a linha do tempo ---------- */
+#ap .ap-pass { box-shadow: 0 24px 44px -28px oklch(0 0 0 / 0.9), inset 0 0 0 1px color-mix(in oklch, var(--gold) 62%, transparent), inset 0 1px 0 color-mix(in oklch, #fff1b3 45%, transparent); }
+#ap .ap-pass-k { font-size: 8.5px; letter-spacing: 0.12em; white-space: nowrap; }
+#ap .ap-pass .ap-hi { font-size: 27px; line-height: 0.98; letter-spacing: 0; text-transform: uppercase; overflow-wrap: anywhere; }
+#ap .ap-pass .ap-pf-sub { margin-top: 10px; font-size: 12.5px; }
+#ap .ap-pass .ap-fxrow > span:first-child { font-size: 18px; text-transform: uppercase; }
+#ap .ap-pass-foot { font-size: 8px; letter-spacing: 0.06em; white-space: nowrap; }
+#ap .ap-pass-foot span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#ap .ap-pass-foot span:last-child { flex: none; }
+#ap .ap-story-btn { min-height: 46px; margin-top: 14px; border-radius: 999px; font-weight: 600; font-size: 14px; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 40%, transparent); }
+#ap .ap-trio b { font-size: 30px; }
+#ap .ap-trio b small { font-size: 16px; }
+#ap .ap-trio span small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+#ap .ap-tl-w { margin-top: 24px; }
+#ap .ap-tl { margin-top: 14px; }
+#ap .ap-tl li { grid-template-columns: 14px 72px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-bottom: 16px; }
+/* postar um marco nos Stories: um botão redondo com o ícone, no fim da linha */
+#ap .ap-tl-st { justify-content: center; width: 36px; height: 36px; min-height: 0; margin: -9px 0 0; padding: 0; border-radius: 50%; }
+#ap .ap-tl-st .ic { width: 15px; height: 15px; }
+#ap .ap-tl li::before { left: 6px; top: 14px; bottom: -3px; width: 2px; background: color-mix(in oklch, var(--gold) 50%, transparent); }
+#ap .ap-tl .mk { width: 14px; height: 14px; margin-top: 1px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b3, #e2b65a 55%, #a87a26); box-shadow: 0 0 0 3px color-mix(in oklch, var(--gold) 18%, transparent); }
+#ap .ap-tl li.marco .mk::after { display: none; }
+#ap .ap-tl li.inicio .mk { box-shadow: 0 0 0 3px color-mix(in oklch, var(--gold) 18%, transparent); }
+#ap .ap-tl time { padding-top: 1px; font: 700 11px/1.35 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-text); }
+#ap .ap-tl b { margin-top: 0; font: 500 14px/1.3 var(--sans); color: var(--ink); }
+#ap .ap-tl small { margin-top: 3px; }
+
+/* ---------- Avisos: separados por dia, o recado novo com o ponto dourado, os lidos mais apagados ---------- */
+#ap .app-notes { gap: 10px; margin-top: 14px; }
+#ap .ap-nt-g { margin-top: 10px; }
+#ap .ap-nt-g:first-child { margin-top: 2px; }
+#ap .app-notes .ap-note { grid-template-columns: 36px minmax(0, 1fr); gap: 11px; padding: 14px 13px 14px 11px; border-radius: 20px; color: var(--ink);
+  background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); border-top-color: color-mix(in oklch, var(--gold) 28%, var(--vc-borda, var(--rule)));
+  box-shadow: inset 0 1px 0 var(--vc-luz, transparent), 0 20px 36px -26px oklch(0 0 0 / 0.85); }
+/* o ícone do app ("EVO" em ouro) num círculo, no lugar do quadradinho */
+#ap .app-notes .ap-note .ico { width: 36px; height: 36px; border-radius: 50%; background: #0b0a09 url("img/app/icone-192.png") center / cover; box-shadow: 0 0 0 1px oklch(1 0 0 / 0.12); }
+#ap .app-notes .ap-note .ico span { display: none; }
+#ap .app-notes .ap-note .hd { align-items: baseline; font: 700 10px/1.25 var(--sans); letter-spacing: 0.14em; color: var(--gold-text); opacity: 1; }
+#ap .app-notes .ap-note .hd span + span { flex: none; text-transform: none; letter-spacing: 0.02em; font-weight: 500; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+#ap .app-notes .ap-note b { margin-top: 5px; font: 400 15px/1.2 var(--serif); letter-spacing: -0.01em; }
+#ap .app-notes .ap-note .tx { margin-top: 4px; font-size: 13px; line-height: 1.42; color: var(--ink-2); opacity: 1; }
+#ap .app-notes .ap-note-a { gap: 8px; margin-top: 12px; }
+#ap .app-notes .ap-na { min-height: 40px; padding: 0 14px; font-size: 13px; border-color: color-mix(in oklch, var(--ink) 38%, transparent); }
+#ap .app-notes .ap-na.pri { border-color: transparent; background: linear-gradient(180deg, #f6d27a, #d9a94a); color: #1a1408; font-weight: 700; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 8px 18px -10px color-mix(in oklch, var(--gold) 70%, transparent); }
+/* um aviso já lido: sem o ouro do botão principal */
+#ap .app-notes .ap-note.lida .ap-na.pri { background: none; color: var(--ink); border-color: color-mix(in oklch, var(--ink) 38%, transparent); box-shadow: none; font-weight: 600; }
+
+/* ---------- presença registrada: a marca no alto, o check com brilho e partículas, os dois cartões e o botão embaixo ---------- */
+#ap .ap-ok { place-items: stretch center; background: radial-gradient(90% 50% at 50% 24%, color-mix(in oklch, var(--gold) 26%, transparent), transparent 72%), var(--paper); }
+#ap .ap-ok-in { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#ap .ap-ok-logo { width: 132px; margin: 8px 0 22px; }
+#ap .ap-ok-ck { position: relative; width: 92px; height: 92px; margin: 0 0 22px; background: radial-gradient(circle at 38% 30%, #fff1b3, #f0c862 40%, #d9a84a 76%, #b98b35);
+  box-shadow: 0 0 0 9px color-mix(in oklch, var(--gold) 18%, transparent), 0 0 0 10px color-mix(in oklch, var(--gold) 34%, transparent), 0 0 70px 20px color-mix(in oklch, var(--gold) 34%, transparent); }
+/* um halo dourado macio e partículas em volta (desenho, sem imagem) */
+#ap .ap-ok-ck::before { content: ""; position: absolute; inset: -40px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--gold) 28%, transparent), color-mix(in oklch, var(--gold) 8%, transparent) 70%, transparent); }
+#ap .ap-ok-ck::after { content: ""; position: absolute; inset: -56px -62px -30px; pointer-events: none;
+  background: radial-gradient(circle, #ffe7a3 0 1.6px, transparent 2.2px) 12% 18% / 9px 9px no-repeat, radial-gradient(circle, #ffe7a3 0 1.2px, transparent 1.8px) 86% 26% / 9px 9px no-repeat,
+    radial-gradient(circle, #ffe7a3 0 1.8px, transparent 2.4px) 92% 62% / 9px 9px no-repeat, radial-gradient(circle, #ffe7a3 0 1.2px, transparent 1.8px) 6% 66% / 9px 9px no-repeat,
+    radial-gradient(circle, #ffe7a3 0 1.4px, transparent 2px) 72% 92% / 9px 9px no-repeat, radial-gradient(circle, #ffe7a3 0 1.2px, transparent 1.8px) 24% 90% / 9px 9px no-repeat,
+    radial-gradient(circle, #ffe7a3 0 1px, transparent 1.6px) 50% 2% / 9px 9px no-repeat, radial-gradient(circle, #ffe7a3 0 1.3px, transparent 1.9px) 98% 42% / 9px 9px no-repeat; opacity: 0.85; }
+#ap .ap-ok-t { font-size: 35px; line-height: 1; }
+#ap .ap-ok-s { font-size: 15px; color: var(--ink-2); }
+#ap .ap-ok-g { gap: 10px; margin: 18px 0 12px; }
+#ap .ap-ok-c { gap: 10px; padding: 16px 12px 16px; border-radius: 18px; background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule));
+  border-top-color: color-mix(in oklch, var(--gold) 45%, var(--vc-borda, var(--rule))); box-shadow: inset 0 1px 0 var(--vc-luz, transparent), 0 22px 40px -28px oklch(0 0 0 / 0.85); }
+#ap .ap-ok-c b { font-size: 30px; white-space: nowrap; }
+#ap .ap-ok-c .ap-lb { letter-spacing: 0.1em; white-space: nowrap; }
+#ap .ap-ok-c .ap-goal { gap: 6px; }
+#ap .ap-ok-c .ap-goal i { width: 24px; height: 7px; border-radius: 4px; background: color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-ok-c .ap-goal i.on { background: linear-gradient(180deg, #f6d27a, #d9a94a); }
+#ap .ap-ok-c > span:last-child { font-size: 13px; }
+#ap .ap-ok-c .ap-belt { max-width: 150px; margin-top: 6px; }
+#ap .ap-ok-bar { height: 7px; border-radius: 4px; background: color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-ok .ap-btn { margin-top: auto; min-height: 52px; font-size: 16px; font-weight: 700; }

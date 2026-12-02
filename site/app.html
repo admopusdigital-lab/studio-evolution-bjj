@@ -172,7 +172,6 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 .ap-aulas button span { font-size: 11.5px; color: var(--ink-2); }
 .ap-aulas button[aria-pressed="true"] { border-color: var(--gold); background: color-mix(in oklch, var(--gold) 12%, transparent); }
 .ap-aulas button.mk::after { content: "✓"; position: absolute; top: 7px; right: 8px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--ok, oklch(0.7 0.15 150)); color: #fff; font: 700 10px/1 var(--sans); }
-.ap-aulas-t { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
 
 /* ---------- acabamento do app no celular: cartões arredondados com profundidade, semana em pílulas,
    rótulos menos espaçados, botões macios e listas alinhadas ---------- */
@@ -656,6 +655,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
     <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/></symbol>
     <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-semrede" viewBox="0 0 24 24"><path d="M3 9.2a13.5 13.5 0 0 1 4.6-2.9M11 5.5a13.5 13.5 0 0 1 10 3.7M6.4 12.8a8.6 8.6 0 0 1 3.5-2M14.5 11a8.6 8.6 0 0 1 3.1 1.8M9.6 16.2a4 4 0 0 1 4.8 0M12 19.6v.1M4 3.5l16 17"/></symbol>
   </defs>
 </svg>
@@ -711,13 +711,14 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     <!-- presença confirmada: tela cheia logo depois de registrar (código ou QR), com a meta da semana e o caminho do grau -->
     <div class="ap-ok" id="apOk" role="dialog" aria-modal="true" aria-labelledby="apOkT" aria-describedby="apOkS" hidden>
       <div class="ap-ok-in">
+        <span class="logo ap-ok-logo" role="img" aria-label="Studio Evolution BJJ"></span>
         <span class="ap-ok-ck" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15.5 27l7 7 14-15"/></svg></span>
         <p class="ap-lb gold">Presença registrada</p>
         <h2 class="ap-ok-t" id="apOkT">Bom treino!</h2>
         <p class="ap-ok-s" id="apOkS"></p>
         <div class="ap-ok-g">
-          <div class="ap-ok-c"><p class="ap-lb">Semana</p><b id="apOkMeta">1 de 3</b><div class="ap-goal" id="apOkDots"></div><span id="apOkMetaT"></span></div>
-          <div class="ap-ok-c"><p class="ap-lb">Próximo grau</p><span class="ap-belt b3d" data-belt></span><span class="ap-ok-bar"><i id="apOkBar"></i></span><span id="apOkGrau"></span></div>
+          <div class="ap-ok-c"><p class="ap-lb gold">Semana</p><b id="apOkMeta">1 de 3</b><div class="ap-goal" id="apOkDots"></div><span id="apOkMetaT"></span></div>
+          <div class="ap-ok-c"><p class="ap-lb gold">Próximo grau</p><span class="ap-belt b3d" data-belt></span><span class="ap-ok-bar"><i id="apOkBar"></i></span><span id="apOkGrau"></span></div>
         </div>
         <button class="ap-btn" type="button" id="apOkX">Continuar</button>
       </div>
@@ -729,7 +730,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           <div class="c hero"><i class="w40"></i><i class="g"></i><i class="w80"></i><i class="fino"></i><i class="w60"></i><i class="b"></i></div>
           <div class="duo"><div class="c"><i class="w60"></i><i class="fino"></i><i class="w80"></i></div><div class="c"><i class="w80"></i><i class="w40"></i></div></div>
           <i class="sec"></i><div class="row"><div class="c tk"></div><div class="c tk"></div><div class="c tk"></div></div></div>
-        <p class="ap-lb" id="apDate">Quinta, 15 de outubro</p>
+        <p class="ap-lb gold" id="apDate">Quinta, 15 de outubro</p>
         <p class="ap-hi" id="apHello">Boa noite, Marina.</p>
         <div class="ap-fam" data-fam hidden role="group" aria-label="Quem vai treinar"></div>
         <!-- primeiros passos: só para quem ainda não tem aula registrada -->
@@ -747,8 +748,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         <div class="ap-card ap-hero" id="apHero">
           <p class="ap-lb gold">Sua aula de hoje</p>
           <div class="ap-big"><b>19h</b><span>Adulto</span></div>
-          <p class="ap-sub" id="apVagas">Começa em 48 min · 7 de 10 vagas ocupadas</p>
-          <div class="ap-dots" id="apDots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+          <p class="ap-sub" id="apVagas">Começa em 48 min</p>
+          <div class="ap-vg" id="apVg"><div class="ap-dots" id="apDots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><span class="ap-vg-n" id="apVagasN">7 de 10 vagas</span></div>
           <button class="ap-strip" type="button" id="apStrip"><span class="ap-faces" id="apStripFaces" aria-hidden="true"></span><span class="tx" id="apStripTx">Veja quem vai</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></button>
           <div class="ap-btnrow" id="apBtnRow">
             <button class="ap-btn pulse" type="button" id="apConfirm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Marcar esta aula</span></button>
@@ -763,41 +764,50 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         <div class="ap-duo">
           <button class="ap-card ap-fx" type="button" id="apFx" aria-label="Sua faixa: azul, 2 graus. Ver no Perfil">
             <span class="ap-lb gold">Sua faixa</span>
-            <span class="ap-fx-r"><b class="ap-fx-n">Azul</b><span class="ap-fx-g" aria-hidden="true"></span><span class="ap-fx-go" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></span>
+            <span class="ap-belt b3d ap-fx-belt" data-belt aria-hidden="true"></span>
+            <span class="ap-fx-r"><b class="ap-fx-n">Azul</b><span class="ap-fx-gr">· 2 graus</span><span class="ap-fx-g" aria-hidden="true"></span></span>
             <span class="ap-fx-bar" aria-hidden="true"><i></i></span>
-            <span class="ap-fx-c">21 de 50 aulas para o próximo grau</span>
+            <span class="ap-fx-c">21 de 50 aulas</span>
           </button>
           <button class="ap-card ap-goalc" type="button" id="apGoalC" aria-expanded="false" aria-controls="apGoalMais">
             <span class="ap-lb gold">Meta da semana</span>
             <span class="ap-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b3"/><stop offset=".55" stop-color="#e2b65a"/><stop offset="1" stop-color="#a87a26"/></linearGradient></defs>
-            <circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="apRingFg" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/></svg><span class="ap-ring-n"><b id="apRingN">0</b></span></span>
-            <span class="ap-goal-t" aria-hidden="true">de <em id="apRingG">3</em><small>treinos</small></span>
-            <span class="ap-goal-ab">Ver a semana<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span>
-            <span class="sr-only" id="apGoalT"><span id="apWeek">0 de 3</span> treinos na semana. Abre a semana e o ajuste da meta</span>
+            <circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="apRingFg" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/></svg><span class="ap-ring-n"><b><span id="apRingN">0</span> de <em id="apRingG">3</em></b><small>treinos</small></span></span>
+            <span class="sr-only" id="apGoalT"><span id="apWeek">0 de 3</span> treinos na semana. Abre a semana, o ajuste da meta e o ranking</span>
           </button>
         </div>
-        <div class="ap-card ap-goalm" id="apGoalMais" hidden>
-          <div class="ap-goalm-h"><p class="ap-goal-s" id="apGoalS">Faltam 3 para bater a meta</p>
-            <div class="ap-step" role="group" aria-label="Mudar a meta da semana">
-              <button type="button" id="apGoalMenos" aria-label="Diminuir a meta"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
-              <span id="apGoalV">3 treinos</span>
-              <button type="button" id="apGoal" aria-label="Aumentar a meta"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus2"/></svg></button>
-            </div></div>
-          <div class="ap-wk"><div><span>Seg</span><b>12</b><i><span class="sr-only">, treinou</span></i></div><div><span>Ter</span><b>13</b></div><div><span>Qua</span><b>14</b><i><span class="sr-only">, treinou</span></i></div><div><span>Qui</span><b>15</b></div><div class="today"><span>Sex</span><b>16</b><span class="sr-only">, hoje</span><i id="apToday" hidden><span class="sr-only">, treinou</span></i></div></div>
+        <!-- a semana (um toque no anel abre): a meta com o ajuste, os dias e o ranking de frequência -->
+        <div class="ap-meta" id="apGoalMais" hidden>
+          <p class="ap-lb gold">Sua semana</p>
+          <p class="ap-meta-t">Meta da semana</p>
+          <div class="ap-card ap-goalm">
+            <div class="ap-goalm-top">
+              <span class="ap-ring ap-ring-lg" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gRing2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b3"/><stop offset=".55" stop-color="#e2b65a"/><stop offset="1" stop-color="#a87a26"/></linearGradient></defs>
+              <circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="apRingFg2" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" style="stroke:url(#gRing2)"/></svg><span class="ap-ring-n"><b><span id="apRingN2">0</span> de <em id="apRingG2">3</em></b><small>treinos</small></span></span>
+              <div class="ap-goalm-h"><p class="ap-goal-s" id="apGoalS">Faltam 3 para bater a meta</p>
+                <div class="ap-step" role="group" aria-label="Mudar a meta da semana">
+                  <button type="button" id="apGoalMenos" aria-label="Diminuir a meta"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+                  <span id="apGoalV">3 treinos</span>
+                  <button type="button" id="apGoal" aria-label="Aumentar a meta"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus2"/></svg></button>
+                </div></div>
+            </div>
+            <div class="ap-wk"><div><span>Seg</span><b>12</b><i><span class="sr-only">, treinou</span></i></div><div><span>Ter</span><b>13</b></div><div><span>Qua</span><b>14</b><i><span class="sr-only">, treinou</span></i></div><div><span>Qui</span><b>15</b></div><div class="today"><span>Sex</span><b>16</b><span class="sr-only">, hoje</span><i id="apToday" hidden><span class="sr-only">, treinou</span></i></div></div>
+          </div>
+          <!-- ranking de frequência: os que mais treinaram (Adulto e Kids separados): os três primeiros no pódio, depois a lista -->
+          <div class="ap-rank" id="apRank">
+            <div class="ap-rk-h"><div><p class="ap-lb gold">Ranking de frequência</p><p class="ap-rk-t" id="apRkT">Quem mais treinou no mês</p></div>
+              <div class="ap-rk-per" role="group" aria-label="Período do ranking"><button type="button" data-d="mes" aria-pressed="true">Mês</button><button type="button" data-d="ano" aria-pressed="false">Ano</button></div></div>
+            <ol class="ap-pod" id="apRkPod" aria-label="Os três primeiros"></ol>
+            <ol class="ap-rk" id="apRkL"></ol>
+            <p class="ap-rk-eu" id="apRkEu" hidden></p>
+            <button class="ap-link" type="button" id="apRkMais" hidden>Ver o top 10</button>
+          </div>
         </div>
         <!-- marcar aula: as aulas das próximas 48 h em "ingressos"; um toque marca a vaga -->
         <div class="ap-sec-h"><p class="ap-lb">Marcar aula</p><span class="ap-sec-s">próximas 48 horas</span></div>
         <div class="ap-tix" id="apTix" role="list" aria-label="Aulas que dá para marcar"></div>
         <div class="ap-row" style="margin-top:10px" hidden><span>Próximo treino</span><span class="r" id="apNext">segunda, 19 de outubro, 19h</span></div>
-        <button class="ap-row ap-rowbtn" type="button" id="apFee" aria-expanded="false" aria-controls="apSheet"><span>Mensalidade de outubro</span><span class="r"><span class="ok">Em dia</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
-        <!-- ranking de frequência: os que mais treinaram (Adulto e Kids separados) -->
-        <div class="ap-card ap-rank" id="apRank">
-          <div class="ap-rk-h"><div><p class="ap-lb gold">Ranking de frequência</p><p class="ap-rk-t" id="apRkT">Quem mais treinou no mês</p></div>
-            <div class="ap-rk-per" role="group" aria-label="Período do ranking"><button type="button" data-d="mes" aria-pressed="true">Mês</button><button type="button" data-d="ano" aria-pressed="false">Ano</button></div></div>
-          <ol class="ap-rk" id="apRkL"></ol>
-          <p class="ap-rk-eu" id="apRkEu" hidden></p>
-          <button class="ap-link" type="button" id="apRkMais" hidden>Ver o top 10</button>
-        </div>
+        <button class="ap-row ap-rowbtn ap-fee" type="button" id="apFee" aria-expanded="false" aria-controls="apSheet"><svg class="ap-fee-i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg><span class="ap-fee-t">Mensalidade de outubro</span><span class="r"><span class="ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Em dia</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
         <!-- loja do Studio: só aparece quando o professor tem itens no estoque -->
         <div class="ap-card ap-shopc" id="apShop" hidden>
           <div class="ap-rk-h"><div><p class="ap-lb gold">Loja do Studio</p><p class="ap-rk-t">Kimonos e rashguards no tatame</p></div><button class="ap-link" type="button" id="apShopAll">Ver tudo</button></div>
@@ -808,17 +818,21 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       <!-- Presença: quem vai na aula de hoje, confirmar ou liberar a vaga e, no tatame, o código da aula -->
       <section class="ap-view" data-view="presenca" aria-label="Tela Presença">
         <div class="ap-esq" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l1 w60"></i><div class="row"><div class="c ch"></div><div class="c ch"></div><div class="c ch"></div></div><div class="c go"><i class="g"></i><i class="fino"></i><i class="b"></i></div><i class="sec"></i><div class="c"><i class="w60"></i></div></div>
-        <p class="ap-lb">Agendar e presença</p>
+        <p class="ap-lb gold">Agendar e presença</p>
         <div class="ap-fam" data-fam hidden role="group" aria-label="Quem vai treinar"></div>
         <p class="ap-hi" id="apPrH">Aula das 19h</p>
         <p class="ap-mut" style="margin-top:4px" id="apPrSub">Adulto · quinta, 15 de outubro</p>
+        <!-- os dias que dá para marcar (a janela de 48 horas) e, embaixo, as aulas do dia escolhido -->
         <div class="ap-aulas-w" id="apAulasW" hidden>
-          <div class="ap-aulas" id="apAulas" role="group" aria-label="Aulas das próximas 48 horas"></div>
-          <p class="ap-aulas-t">Marque com até 48 horas de antecedência. Dá para treinar mais de uma vez no mesmo dia.</p>
+          <div class="ap-dias" id="apDias" role="group" aria-label="Dias com aula para marcar"></div>
+          <div class="ap-aulas" id="apAulas" role="group" aria-label="Aulas do dia"></div>
         </div>
         <div class="ap-card ap-go">
-          <div class="ap-go-n"><b id="apGoN">7</b><span id="apGoT">de 10 vagas confirmadas</span></div>
-          <div class="ap-dots" id="apGoDots" aria-hidden="true"></div>
+          <div class="ap-go-top">
+            <!-- o tatame visto de cima: dez lugares, com as iniciais de quem confirmou -->
+            <div class="ap-mat" id="apGoDots" aria-hidden="true"></div>
+            <div class="ap-go-n"><b id="apGoN">7</b><span id="apGoT">de 10 vagas confirmadas</span></div>
+          </div>
           <div class="ap-btnrow" id="apGoRow">
             <button class="ap-btn pulse" type="button" id="apGoBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Vou treinar</span></button>
             <button class="ap-link" type="button" id="apGoRel" hidden>Liberar a vaga</button>
@@ -827,11 +841,12 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
             <p id="apGoAskT">Liberar sua vaga das 19h?</p>
             <div class="ap-btnrow"><button class="ap-btn" type="button" id="apGoYes">Liberar</button><button class="ap-btn ghost" type="button" id="apGoNo">Manter</button></div>
           </div>
+          <p class="ap-go-nota">Marque com até 48 horas de antecedência. Dá para treinar mais de uma vez no mesmo dia.</p>
         </div>
-        <div class="ap-who-h"><p class="ap-lb">Quem vai</p><span id="apWhoArr"></span></div>
+        <div class="ap-who-h"><p class="ap-lb gold">Quem vai</p><span id="apWhoArr"></span></div>
         <ul class="ap-who" id="apWho" aria-label="Quem confirmou a aula"></ul>
         <p class="ap-who-none" id="apWhoNone" hidden>Ninguém confirmou ainda. Que tal ser o primeiro?</p>
-        <p class="ap-lb ap-arr-h">Chegou no tatame?</p>
+        <p class="ap-lb gold ap-arr-h">Chegou no tatame?</p>
         <ol class="ap-steps">
           <li class="now" id="apStep2"><span class="ap-mk">1</span><div><p class="ap-st" id="apStep2h">Digite o código da aula</p><p id="apCodeHelp">3 letras e 3 números, mostrados na TV do tatame.</p>
             <div id="apCodeWrap" style="overflow:hidden">
@@ -854,19 +869,21 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       <!-- Movimentos: a biblioteca da faixa do aluno (movimentos.js). Cada movimento abre a tela da aula -->
       <section class="ap-view" data-view="movimentos" aria-label="Tela Movimentos">
         <div class="ap-esq" aria-hidden="true"><i class="l1"></i><i class="l2"></i><div class="c alt"><i class="w40"></i><i class="w60"></i><i class="w80"></i></div><div class="c alt"><i class="w40"></i><i class="w80"></i><i class="b"></i></div></div>
-        <p class="ap-lb" id="apMovLb">Faixa azul</p>
+        <p class="ap-lb gold" id="apMovLb">Faixa azul</p>
         <p class="ap-hi">Movimentos</p>
         <!-- técnicas da semana (o professor marca no painel) e o que o aluno quer aprender -->
         <div class="ap-card ap-sem" id="apSem" hidden>
-          <div class="ap-sem-h"><p class="ap-lb gold">Nesta semana no tatame</p><span class="ap-sem-n" id="apSemN"></span></div>
-          <p class="ap-mut" id="apSemD"></p>
+          <p class="ap-lb gold">Nesta semana no tatame</p>
+          <p class="ap-mut ap-sem-d"><span id="apSemD"></span><span class="ap-sem-n" id="apSemN"></span></p>
           <ul class="ap-sem-l" id="apSemL"></ul>
         </div>
-        <div id="apCont" hidden>
-          <p class="ap-lb gold" style="margin-top:16px">Continue assistindo</p>
-          <button class="ap-cover" type="button" id="apPlay"><img id="apContImg" src="img/takes/guarda.jpg" alt=""><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tri"/></svg></span><span class="dur" id="apContDur"></span><span class="pg"><span id="apProg"></span></span></button>
+        <!-- continue assistindo: a capa pequena ao lado do nome, a barra do quanto foi visto e o que falta para o quiz -->
+        <div class="ap-card ap-cont" id="apCont" hidden>
+          <p class="ap-lb gold">Continue assistindo</p>
+          <button class="ap-cover" type="button" id="apPlay"><img id="apContImg" src="img/takes/guarda.jpg" alt=""><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tri"/></svg></span><span class="dur" id="apContDur"></span></button>
           <p class="ap-ttl" id="apContT"></p>
-          <p class="ap-mut" id="apProgTxt" style="margin-top:2px"></p>
+          <span class="ap-cont-bar" aria-hidden="true"><span id="apProg"></span></span>
+          <p class="ap-mut" id="apProgTxt"></p>
         </div>
         <div class="ap-cats" id="apCats" role="group" aria-label="Mostrar por tipo"></div>
         <ul class="ap-list ap-movs" id="apMovs"></ul>
@@ -885,13 +902,17 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 
       <!-- a aula: o vídeo (arquivo ou YouTube), os pontos-chave e o quiz, que abre aos 90% assistidos -->
       <section class="ap-view" data-view="aula" aria-label="Tela da aula">
-        <div class="ap-ahead"><button class="ap-back" type="button" id="apBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Movimentos</button><span class="ap-ahead-t" id="aTopo" aria-hidden="true"></span></div>
+        <div class="ap-ahead"><button class="ap-back ap-back-r" type="button" id="apBack"><span class="ci" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></span>Movimentos</button><span class="ap-ahead-t" id="aTopo" aria-hidden="true"></span></div>
         <div class="ap-vtop"><div class="ap-player" id="apPlayer"></div><div class="ap-pbar" id="aPbar"><span class="pg"><span id="aBar"></span></span></div><div class="ap-qbar" id="aLock"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><span class="ap-qbar-t" id="aQbT">O quiz abre aos 90% do vídeo</span><span class="ap-qbar-n" id="aQbN">0%</span></div></div>
         <p class="ap-mut ap-ex" id="aEx" hidden>Vídeo de exemplo, gravado no Studio. A aula desta técnica entra quando o professor publicar.</p>
-        <p class="ap-lb gold" id="aCat" style="margin-top:14px"></p>
+        <p class="ap-lb gold" id="aCat"></p>
         <p class="ap-hi" id="aNome"></p>
         <p class="ap-mut ap-prog" id="aProg"></p>
-        <div id="aPts"><p class="ap-lb" style="margin-top:18px" id="aPtsH">Pontos-chave</p><ol class="ap-pts" id="aPtsL"></ol></div>
+        <div class="ap-aula-acts" id="aActs" hidden>
+          <button class="ap-btn" type="button" id="aAprendi" aria-pressed="false" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Aprendi</span></button>
+          <button class="ap-btn ghost" type="button" id="aQuero" aria-pressed="false" hidden><span>Quero aprender</span></button>
+        </div>
+        <div id="aPts"><p class="ap-lb gold" id="aPtsH">Pontos-chave</p><ol class="ap-pts" id="aPtsL"></ol></div>
         <div class="ap-quiz" id="apQuiz" hidden>
           <p class="ap-lb gold" id="apQn">Pergunta 1 de 2</p>
           <p class="q" id="apQt"></p>
@@ -912,11 +933,11 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           <div class="ap-pf-t">
             <p class="ap-lb sr-only">Seu passaporte no tatame</p>
             <p class="ap-hi">Marina Alves</p>
-            <p class="ap-mut" style="margin-top:4px">Aluna desde março de 2025 · Adulto 19h</p>
           </div>
           <button class="ap-foto" type="button" id="apFotoBtn" aria-label="Colocar sua foto"><span class="av" id="apFotoAv">MA</span><span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
           <input type="file" accept="image/*" id="apFotoIn" hidden>
         </div>
+        <p class="ap-mut ap-pf-sub" id="apPfSub">Aluna desde março de 2025 · Adulto 19h</p>
         <span class="ap-belt b3d lg" data-belt></span>
         <div class="ap-row ap-fxrow" style="border-top:0;padding-bottom:0"><span>Faixa azul</span><span class="r">2 de 4 graus</span></div>
         <div class="ap-degs"><i class="on"></i><i class="on"></i><i></i><i></i></div>
@@ -925,17 +946,18 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         <button class="ap-btn ghost ap-story-btn" type="button" data-story="passaporte"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><span>Postar nos Stories</span></button>
         <p class="ap-novo" id="apNovo" hidden><span aria-hidden="true"><svg class="ic" focusable="false"><use href="#i-belt"/></svg></span><span><b>Seu passaporte começa na primeira aula</b>Cada treino registrado conta para o próximo grau e aparece aqui.</span></p>
         <!-- "aulas desde o último grau" conta as presenças registradas: a de hoje leva 21 a 22 (register) -->
-        <div class="ap-trio"><div><b id="apSince">21</b><span>aulas desde o último grau</span></div><div><b id="apStreak">6</b><span id="apStreakT">semanas seguidas · recorde 9</span></div><div><b id="apMov2">5<small> de 12</small></b><span>movimentos da faixa</span></div></div>
+        <div class="ap-trio"><div><b id="apSince">21</b><span>aulas desde o último grau</span></div><div><b id="apStreak">6</b><span id="apStreakT">semanas seguidas<small>recorde 9</small></span></div><div><b id="apMov2">5<small> de 12</small></b><span>movimentos da faixa</span></div></div>
+        <!-- a linha do tempo logo abaixo dos números: graus, marcos e o começo no Studio -->
+        <div class="ap-tl-w" id="apTlW" hidden>
+          <p class="ap-lb gold ap-lb-fio">Sua história no Studio</p>
+          <ol class="ap-tl" id="apTl"></ol>
+        </div>
         <!-- os últimos 30 dias em calendário (segunda a sábado): dourado quando veio, dois pontos quando fez duas aulas -->
         <div class="ap-cal-w" id="apCalW" hidden>
           <div class="ap-cal-h"><p class="ap-lb gold">Últimos 30 dias</p><span id="apCalN"></span></div>
           <p class="ap-cal-p" id="apCalP"></p>
           <div class="ap-cal" id="apCal" role="img"></div>
           <div class="ap-cal-leg"><span><i></i>não veio</span><span><i class="l1"></i>1 aula</span><span><i class="l2"></i>2 aulas</span></div>
-        </div>
-        <div class="ap-tl-w" id="apTlW" hidden>
-          <p class="ap-lb gold">Sua história no Studio</p>
-          <ol class="ap-tl" id="apTl"></ol>
         </div>
         <button class="ap-row pulse" type="button" id="apCompBtn" aria-expanded="false" aria-controls="apComp" style="width:100%;margin-top:12px;border-left:0;border-right:0;border-bottom:0;background:none;color:inherit;font:inherit;cursor:pointer"><span>Competências da faixa</span><span class="r">3 de 8<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
         <!-- as 8 da faixa azul: 3 conquistadas e 5 a conquistar (as três últimas são exemplo) -->
@@ -955,8 +977,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 
       <!-- Ajustes (a engrenagem no topo do Perfil): avisos, tema, senha, privacidade, sair e excluir a conta -->
       <section class="ap-view" data-view="conta" aria-label="Tela Ajustes">
-        <button class="ap-back" type="button" id="apContaBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Perfil</button>
-        <p class="ap-lb">Ajustes</p>
+        <button class="ap-back ap-back-p" type="button" id="apContaBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Perfil</button>
+        <p class="ap-lb gold">Ajustes</p>
         <p class="ap-hi">Sua conta</p>
         <div class="app-conta">
           <p class="ap-lb">Conta</p>
@@ -992,8 +1014,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       <!-- Avisos (o sino no topo): a lista do que o Studio mandou -->
       <!-- Loja: os itens do estoque; o aluno escolhe o tamanho e pede, o professor confirma no tatame -->
       <section class="ap-view" data-view="loja" aria-label="Tela Loja">
-        <button class="ap-back" type="button" id="apShopBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Início</button>
-        <p class="ap-lb">Loja do Studio</p>
+        <button class="ap-back ap-back-p" type="button" id="apShopBack"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Início</button>
+        <p class="ap-lb gold">Loja do Studio</p>
         <p class="ap-hi">Vista a Evolution.</p>
         <p class="ap-mut" style="margin-top:4px">Escolha o tamanho e peça. O professor separa e você paga no Studio.</p>
         <div class="ap-shop-list" id="apShopList"></div>
@@ -1001,7 +1023,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       </section>
 
       <section class="ap-view" data-view="avisos" aria-label="Tela Avisos">
-        <p class="ap-lb">Avisos</p>
+        <p class="ap-lb gold">Avisos</p>
         <p class="ap-hi">Para você</p>
         <div class="ap-notes app-notes"></div>
         <p class="ap-mut" style="margin-top:14px">Os avisos aparecem aqui sempre que você abre o app.</p>
@@ -1219,15 +1241,27 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   function chaveAula(a) { return a.data + "|" + a.hora; }
   function diaCurto(a) { return a.k === 0 ? "Hoje" : a.k === 1 ? "Amanhã" : Site.DIAS[a.dia.getDay()].slice(0, 3); }
+  /* Agendar: em cima, os dias que dá para marcar (só os da janela de 48 h); embaixo, as aulas do dia escolhido.
+     O dia escolhido é sempre o da aula do cartão: tocar num dia leva o cartão para uma aula daquele dia */
   function paintAulas() {
     paintTix();
     var w = $("#apAulasW");
     if (demo || semAula || !AULAS.length) { w.hidden = true; return; }
     w.hidden = false;
+    var dias = [], visto = {};
+    AULAS.forEach(function (a) { if (!visto[a.data]) { visto[a.data] = 1; dias.push(a); } });
+    var dia = AULA && visto[AULA.data] ? AULA.data : dias[0].data;
+    $("#apDias").innerHTML = dias.map(function (a) {
+      var sel = a.data === dia, mk = AULAS.some(function (x) { return x.data === a.data && MINHAS[chaveAula(x)]; });
+      var nome = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(a.dia);
+      return '<button type="button" data-dia="' + a.data + '" aria-pressed="' + sel + '"' + (mk ? ' class="mk"' : "") + ' aria-label="' + nome + (mk ? ", com vaga marcada" : "") + '">' +
+        Site.DIAS[a.dia.getDay()].slice(0, 3) + " " + a.dia.getDate() + "</button>";
+    }).join("");
     $("#apAulas").innerHTML = AULAS.map(function (a, i) {
+      if (a.data !== dia) return "";
       var sel = chaveAula(a) === chaveAula(AULA), mk = MINHAS[chaveAula(a)];
       return '<button type="button" data-i="' + i + '" aria-pressed="' + sel + '"' + (mk ? ' class="mk"' : "") + ' aria-label="' + diaCurto(a) + ", " + Site.hora(a.hora) + ", " + a.turma + (mk ? ", vaga marcada" : "") + '">' +
-        "<small>" + diaCurto(a) + "</small><b>" + Site.hora(a.hora) + "</b><span>" + a.turma + "</span></button>";
+        "<b>" + Site.hora(a.hora) + "</b><span>" + a.turma + "</span></button>";
     }).join("");
   }
   /* Início: as aulas das próximas 48 h como ingressos. Um toque em "Marcar" reserva a vaga direto;
@@ -1235,6 +1269,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   var tixBusy = false;
   function paintTix() {
     var box = $("#apTix");
+    paintFamCards();
     var outras = AULAS.filter(function (a) { return !AULA || chaveAula(a) !== chaveAula(AULA); });
     if (!outras.length) { box.innerHTML = '<p class="ap-tix-none">Sem outras aulas da sua turma nas próximas 48 horas.</p>'; return; }
     box.innerHTML = AULAS.map(function (a, i) {
@@ -1253,6 +1288,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       paintAula(); paintAulas(); paintSpot();
       if (!demo) atualizarQuem();
     }
+    /* na conta da família o Início não tem o cartão da aula: a aula abre na Agenda */
+    if (FAMILIA.length > 1) return show("presenca");
     var h = $("#apHero");
     var v = h.closest(".ap-view");
     if (v) v.scrollTo({ top: Math.max(0, h.offsetTop - 12), behavior: Site.reduce ? "auto" : "smooth" });
@@ -1277,15 +1314,28 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       if (k === chaveAula(AULA)) atualizarQuem();
     }).catch(function () { tixBusy = false; b.classList.remove("loading"); avisaErro("Sem conexão. Tente de novo."); });
   });
+  /* a aula escolhida (num dia ou num horário) vai para o cartão; o foco volta para o botão tocado, que foi refeito */
+  function escolheAula(a, foco) {
+    AULA = a; registered = false; confirmed = !!MINHAS[chaveAula(a)]; quem = [];
+    askRelease(false);
+    paintAula(); paintAulas(); paintSpot();
+    atualizarQuem();
+    if (foco) Site.focusSoft($(foco), { preventScroll: true });
+  }
   $("#apAulas").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-i]");
     if (!b || busy) return;
     var a = AULAS[+b.dataset.i];
     if (!a || chaveAula(a) === chaveAula(AULA)) return;
-    AULA = a; registered = false; confirmed = false; quem = [];
-    askRelease(false);
-    paintAula(); paintAulas(); paintSpot();
-    atualizarQuem();
+    escolheAula(a, '#apAulas [data-i="' + b.dataset.i + '"]');
+  });
+  $("#apDias").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-dia]");
+    if (!b || busy) return;
+    /* no dia tocado, a aula que já tem a vaga marcada; senão, a primeira do dia */
+    var l = AULAS.filter(function (a) { return a.data === b.dataset.dia; }), a = l.filter(function (x) { return MINHAS[chaveAula(x)]; })[0] || l[0];
+    if (!a || chaveAula(a) === chaveAula(AULA)) return;
+    escolheAula(a, '#apDias [data-dia="' + a.data + '"]');
   });
   if (demo) AULAS = aulas48("adulto");
   function quemDemo() {
@@ -1311,6 +1361,11 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   function dots(el, n, mine) {
     el.innerHTML = Array.apply(null, Array(10)).map(function (_, i) { return "<i" + (i < n ? ' class="' + (mine && i === n - 1 ? "on me" : "on") + '"' : "") + "></i>"; }).join("");
+  }
+  /* o tatame da Agenda: dez lugares; cada vaga confirmada leva as iniciais de quem vai (o seu lugar em destaque) */
+  function tatame(el) {
+    var l = quem.filter(function (q) { return q.conf; }).slice(0, 10);
+    el.innerHTML = Array.apply(null, Array(10)).map(function (_, i) { var q = l[i]; return q ? '<i class="on' + (q.eu ? " me" : "") + '">' + esc(ini(q.nome)) + "</i>" : "<i></i>"; }).join("");
   }
   function quando() {
     if (semAula) return "Sem aula marcada para a sua turma";
@@ -1350,9 +1405,10 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     if (demo) quem = quemDemo();
     var mine = confirmed || registered, n = ocupadas(), cheia = n >= 10 && !confirmed;
     dots($("#apDots"), n, confirmed);
-    dots($("#apGoDots"), n, confirmed);
-    $("#apVagas").textContent = registered ? "Presença registrada às " + regAt + " · aula às " + Site.hora(AULA.hora)
-      : quando() + (semAula ? "" : " · " + n + " de 10 vagas ocupadas");
+    tatame($("#apGoDots"));
+    $("#apVagas").textContent = registered ? "Presença registrada às " + regAt + " · aula às " + Site.hora(AULA.hora) : quando();
+    $("#apVagasN").textContent = n + " de 10 vagas";
+    $("#apVg").hidden = semAula;
     [confBtn, goBtn].forEach(function (b) { paintBtn(b, mine); });
     if (cheia && !registered) [confBtn, goBtn].forEach(function (b) { $("span", b).textContent = "Turma cheia"; b.setAttribute("aria-disabled", "true"); b.classList.remove("pulse"); });
     relBtn.hidden = goRel.hidden = !confirmed || registered;
@@ -1368,11 +1424,12 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     $$("li", lista).forEach(function (li) { antes[li.dataset.k] = 1; });
     lista.innerHTML = quem.map(function (q) {
       var k = q.nome + "|" + q.eu, st = q.chegou ? '<span class="pill-s in">Chegou ' + q.chegou + "</span>" : q.conf ? '<span class="pill-s">Confirmou</span>' : "";
-      return '<li data-k="' + esc(k) + '"' + (q.eu ? ' class="me' + (antes[k] ? "" : " new") + '"' : antes[k] || !Object.keys(antes).length ? "" : ' class="new"') + '><span class="av"' + Fotos.attr(q.foto) + '>' + ini(q.nome) + "</span><div><b>" + esc(q.eu ? "Você" : q.nome) + "</b><small>" +
-        '<i class="belt-s" style="' + Site.faixaCss(q.faixa) + '"></i>' + Site.faixaNome(q.faixa) + " · " + grausTx(q.graus) + "</small></div>" + st + "</li>";
+      return '<li data-k="' + esc(k) + '"' + (q.eu ? ' class="me' + (antes[k] ? "" : " new") + '"' : antes[k] || !Object.keys(antes).length ? "" : ' class="new"') + '><span class="av"' + Fotos.attr(q.foto) + '>' + ini(q.nome) + "</span><div><b>" + esc(q.nome) + "</b><small>" +
+        Site.miniFaixa(q.faixa, q.graus) + Site.faixaNome(q.faixa) + " · " + grausTx(q.graus) + "</small></div>" + st + "</li>";
     }).join("");
     $("#apWhoNone").hidden = !!quem.length || semAula;
     if (!registered) $("#apStep2").className = semAula ? "" : "now";
+    paintFamCards();
   }
 
   /* confirmar: na demonstração, na hora; no modo Supabase, reservar() guarda a vaga (até 10 por aula) */
@@ -1509,6 +1566,32 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     return l.filter(function (g) { return g.disp.length; });
   }
   function nomeG(g) { return g.nome + (g.cor ? " " + g.cor.toLowerCase() : ""); }
+  /* tamanhos na ordem de vestir (P, M, G...; A1, A2...), não na ordem alfabética do banco */
+  var ORD_TAM = { PP: 1, P: 2, M: 3, G: 4, GG: 5, XG: 6, EG: 6, XGG: 7, EGG: 7 };
+  function ordTam(a, b) {
+    var x = String(a.tamanho || "").toUpperCase(), y = String(b.tamanho || "").toUpperCase();
+    if (ORD_TAM[x] && ORD_TAM[y]) return ORD_TAM[x] - ORD_TAM[y];
+    return x.localeCompare(y, "pt-BR", { numeric: true });
+  }
+  function tamanhos(g, sel) {
+    return g.itens.slice().sort(ordTam).map(function (p) {
+      if (!(p.quantidade > 0)) return '<button type="button" class="fora" disabled><s>' + esc(p.tamanho) + '</s><span class="sr-only"> esgotado</span></button>';
+      return '<button type="button" data-sz="' + p.id + '" aria-pressed="' + (sel === p.id) + '">' + esc(p.tamanho) + (Number(p.quantidade) === 1 ? "<small>última</small>" : "") + "</button>";
+    }).join("");
+  }
+  function cartaoLoja(g, i, dest) {
+    /* o tamanho escolhido acabou: a escolha sai (não trava a loja) */
+    if (ESCOLHA[g.k] && !g.disp.some(function (p) { return p.id === ESCOLHA[g.k]; })) delete ESCOLHA[g.k];
+    var sel = ESCOLHA[g.k], tam = sel ? g.disp.filter(function (p) { return p.id === sel; })[0].tamanho : "";
+    var preco = (g.disp.some(function (p) { return Number(p.preco) !== g.min; }) ? "a partir de " : "") + brl(g.min);
+    /* o botão de pedir: sempre no destaque; nos outros, aparece quando um tamanho é escolhido */
+    var btn = dest || sel ? '<button class="ap-btn" type="button" data-pedir' + (sel ? "" : ' aria-disabled="true"') + "><span>" + (sel ? "Pedir " + esc(tam) : "Escolha o tamanho") + "</span></button>" : "";
+    /* foto, os dados (nome, cor, preço) e as ações (tamanhos e pedido): no destaque, as ações ocupam a largura toda embaixo */
+    return '<article class="ap-pc' + (dest ? " dest" : "") + '" data-g="' + i + '"><span class="ap-prod' + (g.foto ? " com-foto" : "") + '">' + prodImg(g) + '</span><div class="inf">' +
+      "<h3>" + esc(dest && g.cor ? g.nome : nomeG(g)) + "</h3>" + (dest && g.cor ? '<p class="cor">' + esc(g.cor.toLowerCase()) + "</p>" : "") + '<p class="pr">' + preco + "</p>" +
+      (g.desc ? '<p class="ds">' + esc(g.desc) + "</p>" : "") + '</div><div class="ac">' +
+      '<div class="ap-sz" role="group" aria-label="Tamanho de ' + esc(nomeG(g)) + '">' + tamanhos(g, sel) + "</div>" + btn + "</div></article>";
+  }
   function paintLoja() {
     var gs = grupos(), box = $("#apShop");
     box.hidden = !gs.length;
@@ -1516,20 +1599,15 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     $("#apShopRow").innerHTML = gs.map(function (g, i) {
       return '<button class="ap-shop-t" type="button" data-shop="' + i + '"><span class="ap-prod"><span class="tag">' + CAT_P[g.cat] + "</span>" + prodImg(g) + "</span><b>" + esc(nomeG(g)) + "</b><span>" + brl(g.min) + "</span></button>";
     }).join("");
-    $("#apShopList").innerHTML = gs.map(function (g, i) {
-      /* o tamanho escolhido acabou: a escolha sai (não trava a loja) */
-      if (ESCOLHA[g.k] && !g.disp.some(function (p) { return p.id === ESCOLHA[g.k]; })) delete ESCOLHA[g.k];
-      var sel = ESCOLHA[g.k];
-      return '<article class="ap-pc" data-g="' + i + '"><span class="ap-prod"><span class="tag">' + CAT_P[g.cat] + "</span>" + prodImg(g) + "</span><div><h3>" + esc(nomeG(g)) + '</h3><p class="pr">' + (g.disp.some(function (p) { return Number(p.preco) !== g.min; }) ? "a partir de " : "") + brl(g.min) + "</p>" + (g.desc ? '<p class="ds">' + esc(g.desc) + "</p>" : "") +
-        '<div class="ap-sz" role="group" aria-label="Tamanho">' + g.disp.map(function (p) { return '<button type="button" data-sz="' + p.id + '" aria-pressed="' + (sel === p.id) + '">' + esc(p.tamanho) + "</button>"; }).join("") +
-        (g.disp.length < g.itens.length ? "<small>outros tamanhos esgotados</small>" : "") + "</div>" +
-        '<button class="ap-btn" type="button" data-pedir' + (sel ? "" : ' aria-disabled="true"') + '><span>' + (sel ? "Pedir " + esc(g.disp.filter(function (p) { return p.id === sel; })[0].tamanho) : "Escolha o tamanho") + "</span></button></div></article>";
-    }).join("");
+    /* o destaque é o item de maior preço (o kimono, quando há); os outros vêm em duas colunas */
+    var dest = 0;
+    gs.forEach(function (g, i) { if (g.min > gs[dest].min) dest = i; });
+    $("#apShopList").innerHTML = cartaoLoja(gs[dest], dest, true) + gs.map(function (g, i) { return i === dest ? "" : cartaoLoja(g, i, false); }).join("");
     var ped = $("#apShopPed");
     ped.hidden = !MEUSPED.length;
-    ped.innerHTML = MEUSPED.length ? '<p class="ap-lb">Seus pedidos</p><ul>' + MEUSPED.map(function (x) {
+    ped.innerHTML = MEUSPED.length ? '<p class="ap-lb gold">Seus pedidos</p><ul>' + MEUSPED.map(function (x) {
       var p = LOJA.filter(function (q) { return q.id === x.produto; })[0];
-      return "<li><span>" + esc(p ? p.nome + " · " + p.tamanho : "Item da loja") + '</span><span class="' + (x.status === "vendido" ? "ok" : "") + '">' + (x.status === "novo" ? "Esperando o professor" : x.status === "vendido" ? "Entregue" : "Cancelado") + "</span></li>";
+      return "<li><span>" + esc(p ? p.nome + " · " + p.tamanho : "Item da loja") + '</span><span class="st' + (x.status === "vendido" ? " ok" : x.status === "novo" ? " esp" : "") + '">' + (x.status === "novo" ? "Esperando o professor" : x.status === "vendido" ? "Entregue" : "Cancelado") + "</span></li>";
     }).join("") + "</ul>" : "";
   }
   function carregarLoja() {
@@ -1566,21 +1644,77 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 
   /* plano família: os botões "quem vai treinar" (Início e Agendar) e o "registrar a presença de" do check-in */
   function faixaMini(x) { return '<i class="belt-s" style="' + Site.faixaCss(x.faixa) + ';width:16px;height:5px"></i>'; }
+  /* a cor da faixa no aro da foto (ranking e família) */
+  function corAnel(f) { return Site.COR_FAIXA[Site.faixaBase(f)] || Site.COR_FAIXA.branca; }
   function paintFamilia() {
     var on = FAMILIA.length > 1;
+    ap.classList.toggle("familia", on);
     $$("[data-fam]").forEach(function (box) {
       box.hidden = !on;
-      if (!on) return;
+      /* no Início, a família vem em cartões (paintFamCards); na Agenda, os botões de quem vai treinar */
+      if (!on || box.closest('[data-view="inicio"]')) return;
       box.innerHTML = FAMILIA.map(function (x) {
         return '<button type="button" data-membro="' + x.id + '" aria-pressed="' + (x.id === ALUNO.id) + '"><span class="av"' + Fotos.attr(x.foto) + '>' + ini(x.nome) + "</span><span>" + esc(x.nome.split(" ")[0]) +
           "<small>" + (TURMA[x.turma] || "Adulto") + "</small></span></button>";
       }).join("");
     });
+    famUlt = "";
+    paintFamCards();
     var ck = $("#apFamCk");
     ck.hidden = !on;
     if (on) $(".ap-famck-l", ck).innerHTML = FAMILIA.map(function (x) {
       return '<button type="button" data-ck="' + x.id + '" aria-pressed="' + !!CK[x.id] + '">' + esc(x.nome.split(" ")[0]) + "</button>";
     }).join("");
+  }
+  /* Início da família: um cartão por pessoa, com a próxima aula dela e o status de hoje (vaga confirmada ou o botão Marcar).
+     O cartão leva à Agenda daquela pessoa; o Marcar reserva a próxima aula dela direto. As vagas dos outros vêm de
+     reservasFamilia(), as de quem está no app, de MINHAS */
+  var FAMRES = {}, famUlt = "";
+  function famCard(x) {
+    var a = proximaAula(x.turma, x.horario), eu = x === ALUNO, k = a ? chaveAula(a) : "", res = eu ? MINHAS : (FAMRES[x.id] || {});
+    var nome = x.nome.split(" ")[0], turma = TURMA[x.turma] || "Adulto";
+    /* no cartão, o dia curto ("amanhã 18h", "qui 18h"); para o leitor de tela, o dia por extenso */
+    var q = !a ? "sem aula na grade" : (a.k === 0 ? "" : a.k === 1 ? "amanhã " : Site.DIAS[a.dia.getDay()].slice(0, 3).toLowerCase() + " ") + Site.hora(a.hora), st;
+    var qf = !a ? q : (a.k === 0 ? "hoje, " : a.k === 1 ? "amanhã, " : Site.DIAS[a.dia.getDay()].toLowerCase() + ", ") + Site.hora(a.hora);
+    if (a && eu && registered && AULA && chaveAula(AULA) === k) st = '<span class="ap-famc-st ok">' + CHECK + "Presença registrada</span>";
+    else if (a && res[k]) st = '<span class="ap-famc-st ok">' + CHECK + "Vaga confirmada</span>";
+    else if (a && inicioAula(a) - Date.now() <= 48 * 36e5) st = '<button class="ap-famc-m" type="button" data-fam-marca="' + x.id + '" aria-label="Marcar a aula de ' + esc(nome) + ": " + turma + ", " + qf + '"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cal"/></svg>Marcar</button>';
+    else st = a ? '<span class="ap-famc-st">Abre 48 h antes</span>' : "";
+    return '<div class="ap-famc' + (eu ? " eu" : "") + '"><button type="button" class="ap-famc-b" data-fam-ir="' + x.id + '" aria-label="' + esc(nome) + ", " + turma + ", " + qf + '. Ver a aula na Agenda">' +
+      '<span class="av" style="--anel:' + corAnel(x.faixa) + '"' + Fotos.attr(x.foto) + ">" + ini(x.nome) + '</span><span class="tx"><b>' + esc(nome) + "</b><small>" + turma + " · " + q + "</small>" +
+      Site.miniFaixa(x.faixa, x.graus, /^kids/.test(x.turma || "")) + "</span></button>" + st + "</div>";
+  }
+  function paintFamCards() {
+    var box = $('[data-view="inicio"] [data-fam]');
+    if (!box || FAMILIA.length < 2 || !ALUNO) { famUlt = ""; return; }
+    var h = '<p class="ap-lb gold">Sua família hoje</p>' + FAMILIA.map(famCard).join("");
+    /* só refaz quando mudou: assim o foco de quem navega pelo teclado não se perde a cada atualização */
+    if (h !== famUlt) { box.innerHTML = h; famUlt = h; }
+  }
+  function reservasFamilia() {
+    if (demo || FAMILIA.length < 2) return Promise.resolve();
+    var ids = FAMILIA.map(function (x) { return x.id; });
+    return Acesso.cliente().then(function (sb) { return sb.from("reservas").select("aluno, data, hora").in("aluno", ids).gte("data", isoDia(new Date())); }).then(function (r) {
+      if (!r || r.error) return;
+      FAMRES = {};
+      (r.data || []).forEach(function (x) { (FAMRES[x.aluno] = FAMRES[x.aluno] || {})[x.data + "|" + x.hora] = 1; });
+      paintFamCards();
+    }).catch(function () {});
+  }
+  function marcarMembro(id, b) {
+    var x = FAMILIA.filter(function (m) { return m.id === id; })[0], a = x && proximaAula(x.turma, x.horario);
+    if (!a || tixBusy) return;
+    var k = chaveAula(a), nome = x.nome.split(" ")[0];
+    tixBusy = true; b.classList.add("loading");
+    Acesso.cliente().then(function (sb) { return sb.rpc("reservar", { p_data: a.data, p_hora: a.hora, p_aluno: x.id }); }).then(function (r) {
+      tixBusy = false; b.classList.toggle("loading", false);
+      if (r.error) return avisaErro(msgErro(r.error, "Não deu para marcar. Tente de novo."));
+      (FAMRES[x.id] = FAMRES[x.id] || {})[k] = 1;
+      if (x === ALUNO) { MINHAS[k] = 1; paintAulas(); guardar(); if (k === chaveAula(AULA)) atualizarQuem(); }
+      paintFamCards();
+      Site.focusSoft($('[data-fam-ir="' + x.id + '"]'), { preventScroll: true });
+      toast("Vaga marcada: " + nome + ", " + (a.k === 0 ? "hoje" : a.k === 1 ? "amanhã" : Site.DIAS[a.dia.getDay()].toLowerCase()) + " às " + Site.hora(a.hora) + ".");
+    }).catch(function () { tixBusy = false; b.classList.toggle("loading", false); avisaErro("Sem conexão. Tente de novo."); });
   }
   function trocarMembro(id) {
     var x = FAMILIA.filter(function (m) { return m.id === id; })[0];
@@ -1601,6 +1735,10 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-membro]");
     if (b) return trocarMembro(b.dataset.membro);
+    var fi = e.target.closest("[data-fam-ir]");
+    if (fi) { if (!ALUNO || fi.dataset.famIr !== ALUNO.id) trocarMembro(fi.dataset.famIr); return show("presenca"); }
+    var fm = e.target.closest("[data-fam-marca]");
+    if (fm) return marcarMembro(fm.dataset.famMarca, fm);
     var c = e.target.closest("[data-ck]");
     if (c) { CK[c.dataset.ck] = !CK[c.dataset.ck]; c.setAttribute("aria-pressed", String(!!CK[c.dataset.ck])); }
   });
@@ -1633,7 +1771,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     AULAS = aulas48(ALUNO.turma);
     if (AULA.data && !longe() && !AULAS.some(function (a) { return chaveAula(a) === chaveAula(AULA); })) AULAS.unshift(AULA);
     paintAula(); paintAulas(); paintSpot();
-    return Promise.all([minhasReservas(), atualizarQuem(), extrasReal(), carregarRank()]).catch(function () {});
+    return Promise.all([minhasReservas(), atualizarQuem(), extrasReal(), carregarRank(), reservasFamilia()]).catch(function () {});
   }
   /* ---------- estados da conta de verdade: carregando (esqueleto), pronto, sem conexão (barra) e falha (tela) ---------- */
   var offEl = $("#apOff"), falhaEl = $("#apFalha"), GUARDA = "evo-guardado", UID = Acesso.uid ? Acesso.uid() : null, naTela = null;
@@ -1736,7 +1874,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     if (window.recarregarMov) window.recarregarMov();
     carregarLoja();
     if (semAula) { toast("Sua turma está sem aula na grade desta semana. Fale com o professor."); return extrasReal().then(carregarRecados).then(telaDoLink); }
-    return Promise.all([minhasReservas(), atualizarQuem(), extrasReal()]).then(presencaDoLink).then(abreNaHora).then(carregarRecados).then(telaDoLink);
+    return Promise.all([minhasReservas(), atualizarQuem(), extrasReal(), reservasFamilia()]).then(presencaDoLink).then(abreNaHora).then(carregarRecados).then(telaDoLink);
   }
   function carregarReal() {
     return Acesso.cliente().then(function (sb) {
@@ -1805,12 +1943,21 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var hoje = new Date();
     $("#apRkT").textContent = RK.per === "mes" ? "Quem mais treinou em " + MES_NOME[hoje.getMonth()] : "Quem mais treinou em " + hoje.getFullYear();
     var l = RK.l, top = l.filter(function (x) { return x.posicao <= 10; }), eu = l.filter(function (x) { return x.eu; })[0];
-    var vis = RK.todos ? top : top.slice(0, 5);
-    $("#apRkL").innerHTML = vis.length ? vis.map(function (x) {
-      return '<li' + (x.eu ? ' class="me"' : "") + '><span class="pos' + (x.posicao <= 3 ? " p" + x.posicao : "") + '">' + x.posicao + '</span><span class="av"' + Fotos.attr(x.foto) + '>' + ini(x.nome) + "</span>" +
-        "<div><b>" + esc(x.eu ? "Você" : x.nome) + '</b><small><i class="belt-s" style="' + Site.faixaCss(x.faixa) + '"></i>' + Site.faixaNome(x.faixa) + "</small></div>" +
-        '<span class="n">' + x.aulas + "<span>" + (x.aulas === 1 ? "aula" : "aulas") + "</span></span></li>";
-    }).join("") : '<li class="ap-rk-vazio">Ninguém registrou presença ' + (RK.per === "mes" ? "neste mês" : "neste ano") + " ainda. Que tal abrir o ranking?</li>";
+    var vis = RK.todos ? top : top.slice(0, 5), pod = vis.slice(0, 3), resto = vis.slice(3);
+    function aulasTx(n) { return n + (n === 1 ? " aula" : " aulas"); }
+    function rosto(x) { return '<span class="av" style="--anel:' + corAnel(x.faixa) + '"' + Fotos.attr(x.foto) + ">" + ini(x.nome) + "</span>" + Site.miniFaixa(x.faixa, x.graus); }
+    var voce = '<span class="ap-voce">Você</span>';
+    $("#apRkPod").innerHTML = pod.map(function (x, i) {
+      return '<li class="p' + (i + 1) + (x.eu ? " me" : "") + '">' + (i === 0 ? '<span class="cr" aria-hidden="true"><svg viewBox="0 0 24 16" focusable="false"><path d="M2 14.5h20L20.5 4l-5.2 4.6L12 1.2 8.7 8.6 3.5 4z"/></svg></span>' : "") +
+        '<span class="ap-pod-av">' + rosto(x) + '</span><span class="pos" aria-hidden="true">' + x.posicao + "</span>" +
+        '<b><span class="sr-only">' + x.posicao + "º lugar: </span>" + esc(x.nome) + "</b><small>" + aulasTx(x.aulas) + '<span class="sr-only">, faixa ' + Site.faixaNome(x.faixa).toLowerCase() + "</span></small>" + (x.eu ? voce : "") + "</li>";
+    }).join("");
+    $("#apRkPod").hidden = !pod.length;
+    $("#apRkL").innerHTML = resto.length ? resto.map(function (x) {
+      return '<li' + (x.eu ? ' class="me"' : "") + '><span class="pos">' + x.posicao + '</span><span class="ap-rk-av">' + rosto(x) + "</span>" +
+        "<div><b>" + esc(x.nome) + (x.eu ? " " + voce : "") + '</b><small class="sr-only">faixa ' + Site.faixaNome(x.faixa).toLowerCase() + "</small></div>" +
+        '<span class="n">' + aulasTx(x.aulas) + "</span></li>";
+    }).join("") : vis.length ? "" : '<li class="ap-rk-vazio">Ninguém registrou presença ' + (RK.per === "mes" ? "neste mês" : "neste ano") + " ainda. Que tal abrir o ranking?</li>";
     var euFora = eu && vis.indexOf(eu) < 0;
     $("#apRkEu").hidden = !(euFora || (!eu && l.length));
     $("#apRkEu").innerHTML = eu ? "Você está em <b>" + eu.posicao + "º</b>, com " + eu.aulas + (eu.aulas === 1 ? " aula." : " aulas.") : "Treine e registre a presença para entrar no ranking.";
@@ -1848,9 +1995,11 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   function paintGoal() {
     $("#apWeek").textContent = trained + " de " + goal;
     var pct = Math.min(100, Math.round(trained / goal * 100)), falta = goal - trained;
-    $("#apRingFg").setAttribute("stroke-dasharray", pct + " 100");
-    $("#apRingN").textContent = trained;
-    $("#apRingG").textContent = goal;
+    ["", "2"].forEach(function (k) {
+      $("#apRingFg" + k).setAttribute("stroke-dasharray", pct + " 100");
+      $("#apRingN" + k).textContent = trained;
+      $("#apRingG" + k).textContent = goal;
+    });
     $("#apGoalC").classList.toggle("bateu", falta <= 0);
     $("#apGoalS").textContent = falta <= 0 ? "Meta batida! Bora manter o ritmo." : "Falta" + (falta === 1 ? " 1 treino" : "m " + falta + " treinos") + " para bater a meta";
     $("#apGoalV").textContent = "Meta " + goal;
@@ -1870,11 +2019,11 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   $("#apGoal").addEventListener("click", function () { mudaMeta(1); });
   $("#apGoalMenos").addEventListener("click", function () { mudaMeta(-1); });
-  /* a meta fica num cartão pequeno ao lado da faixa; um toque abre a semana e o ajuste */
+  /* a meta fica num cartão pequeno ao lado da faixa; um toque abre logo abaixo a semana: o ajuste, os dias e o ranking */
   $("#apGoalC").addEventListener("click", function () {
-    var m = $("#apGoalMais"), abre = m.hidden;
+    var m = $("#apGoalMais"), abre = m.hidden, v = m.closest(".ap-view");
     m.hidden = !abre; this.setAttribute("aria-expanded", String(abre));
-    if (abre) into(m);
+    if (abre && v) v.scrollTo({ top: Math.max(0, m.offsetTop - 12), behavior: Site.reduce ? "auto" : "smooth" });
   });
 
   /* ---------- Início: a mensalidade abre uma folha com o plano ---------- */
@@ -2125,7 +2274,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   function celebrar(espera) {
     var nome = ((ALUNO && ALUNO.nome) || (demo ? "Marina" : "")).split(" ")[0];
     $("#apOkT").textContent = nome ? "Bom treino, " + nome + "!" : "Bom treino!";
-    $("#apOkS").textContent = (AULA ? AULA.turma + " " + Site.hora(AULA.hora) + " · " : "") + "registrada às " + regAt + ".";
+    $("#apOkS").textContent = (AULA ? AULA.turma + " " + Site.hora(AULA.hora) + " · " : "") + "registrada às " + regAt;
     $("#apOkMeta").textContent = trained + " de " + goal;
     $("#apOkDots").innerHTML = Array.apply(null, Array(goal)).map(function (_, i) { return "<i" + (i < trained ? ' class="on"' : "") + "></i>"; }).join("");
     var falta = goal - trained;
@@ -2201,7 +2350,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var topo = parseFloat(getComputedStyle(tela).paddingTop) || 0, margem = parseFloat(getComputedStyle(vt).marginTop) || 0;
     /* o espaço de baixo da tela já conta a barra do app e a faixa dos gestos: a barra de baixo continua à mão durante a aula */
     var fundo = parseFloat(getComputedStyle(tela).paddingBottom) || 0;
-    var barras = Math.max(43, $("#aPbar").offsetHeight + $("#aLock").offsetHeight);
+    var mg = function (el) { return el.offsetHeight ? el.offsetHeight + (parseFloat(getComputedStyle(el).marginTop) || 0) + (parseFloat(getComputedStyle(el).marginBottom) || 0) : 0; };
+    var barras = Math.max(43, mg($("#aPbar")) + mg($("#aLock")));
     var sobra = tela.clientHeight - topo - $(".ap-ahead", tela).offsetHeight - margem - barras - fundo + 8;
     vt.style.setProperty("--palco", Math.max(200, Math.floor(Math.min(tela.clientWidth * 16 / 9, sobra))) + "px");
     ajustaYt();
@@ -2323,6 +2473,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     /* depois que a tela assenta (letras carregadas, barra do quiz pintada), confere a altura de novo */
     later(function () { if (aula === m && current === "aula") cineAula(); }, 400);
     estadoQuiz();
+    paintAulaActs();
     var nx = proximo(m);
     $("#aNext").hidden = !nx;
     if (nx) { $("#aNext").textContent = "Próximo: " + nx.nome; $("#aNext").dataset.mov = nx.id; }
@@ -2592,18 +2743,34 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       paintSemanaTec();
     }).catch(function () {});
   }
+  function normaliza(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
+  /* o vídeo de uma técnica da semana: o que o professor ligou a ela ou, sem ligação, o movimento da faixa com o mesmo nome */
+  function movDe(t) {
+    if (t.movimento) return MOVS.filter(function (m) { return m.id === t.movimento; })[0] || null;
+    var n = normaliza(t.titulo);
+    return MOVS.filter(function (m) { return normaliza(m.nome) === n; })[0] || null;
+  }
   function paintSemanaTec() {
     if (!SEM.ok) return;
     $("#apSem").hidden = false; $("#apQuero").hidden = false;
-    var aprendi = {};
+    var aprendi = {}, dest = null;
     SEM.meus.forEach(function (m) { if (m.tipo === "aprendi") aprendi[m.tecnica] = m.id; });
+    SEM.l.some(function (t) { var m = movDe(t); if (m && m.video) { dest = t; return true; } return false; });
     $("#apSemL").innerHTML = SEM.l.length ? SEM.l.map(function (t) {
-      var mov = t.movimento && MOVS.filter(function (m) { return m.id === t.movimento; })[0], ok = !!aprendi[t.id];
-      return '<li><div class="t"><b>' + esc(t.titulo) + "</b>" + (mov ? '<button type="button" class="ap-sem-v" data-sem-mov="' + mov.id + '">Ver o vídeo</button>' : "") + "</div>" +
-        '<button type="button" class="ap-sem-ok" data-aprendi="' + t.id + '" aria-pressed="' + ok + '" aria-label="' + (ok ? "Aprendi: " : "Marcar que aprendi: ") + esc(t.titulo) + '">' + (ok ? "✓ Aprendi" : "Aprendi") + "</button></li>";
+      var mov = movDe(t), ok = !!aprendi[t.id];
+      var bt = '<button type="button" class="ap-sem-ok" data-aprendi="' + t.id + '" aria-pressed="' + ok + '" aria-label="' + (ok ? "Aprendi: " : "Marcar que aprendi: ") + esc(t.titulo) + '">' + (ok ? "✓ Aprendi" : "Aprendi") + "</button>";
+      if (t === dest) {
+        var c = capa(mov);
+        return '<li class="dest"><button type="button" class="ap-sem-capa" data-sem-mov="' + mov.id + '" aria-label="Ver o vídeo: ' + esc(t.titulo) + '">' + (c ? '<img src="' + c + '" alt="" loading="lazy">' : "") +
+          '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#i-tri"/></svg></span></button>' +
+          '<div class="ap-sem-r"><div class="t"><b>' + esc(t.titulo) + "</b><small>" + infoTxt(mov) + "</small></div>" + bt + "</div></li>";
+      }
+      return '<li><div class="t"><b>' + esc(t.titulo) + "</b>" + (mov ? '<button type="button" class="ap-sem-v" data-sem-mov="' + mov.id + '">Ver o vídeo</button>' : "") + "</div>" + bt + "</li>";
     }).join("") : '<li class="vazio">O professor ainda não marcou as técnicas desta semana.</li>';
+    $$("#apSemL img").forEach(function (im) { im.onerror = function () { im.hidden = true; }; });
     var n = SEM.l.filter(function (t) { return aprendi[t.id]; }).length;
-    $("#apSemN").textContent = SEM.l.length ? n + " de " + SEM.l.length + (SEM.l.length === 1 ? " aprendida" : " aprendidas") : "";
+    $("#apSemN").textContent = SEM.l.length ? " · " + n + " de " + SEM.l.length + (SEM.l.length === 1 ? " aprendida" : " aprendidas") : "";
+    paintAulaActs();
     $("#apQueroL").innerHTML = SEM.meus.filter(function (m) { return m.tipo === "quero"; }).map(function (m) {
       return "<li><span>" + esc(m.titulo) + (m.visto ? "<small>O professor já viu o seu pedido</small>" : "") + '</span><button type="button" data-quero-x="' + m.id + '" aria-label="Tirar o pedido: ' + esc(m.titulo) + '">×</button></li>';
     }).join("");
@@ -2618,17 +2785,47 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     if (demo) return Promise.resolve();
     return Acesso.cliente().then(function (sb) { return sb.from("tecnicas_aluno").delete().eq("id", id); }).then(function (r) { if (r.error) throw r.error; });
   }
-  $("#apSemL").addEventListener("click", function (e) {
-    var v = e.target.closest("[data-sem-mov]");
-    if (v) return abrir(v.dataset.semMov);
-    var b = e.target.closest("[data-aprendi]");
-    if (!b || semBusy) return;
-    var tid = b.dataset.aprendi, ja = SEM.meus.filter(function (m) { return m.tipo === "aprendi" && m.tecnica === tid; })[0], membro = ALUNO;
+  /* "Aprendi": marca (ou desmarca) a técnica da semana; o mesmo no cartão da semana e na tela da aula */
+  function marcaAprendi(tid, b) {
+    if (semBusy) return;
+    var ja = SEM.meus.filter(function (m) { return m.tipo === "aprendi" && m.tecnica === tid; })[0], membro = ALUNO;
     semBusy = true; b.classList.add("loading");
     (ja ? semApaga(ja.id).then(function () { SEM.meus = SEM.meus.filter(function (m) { return m !== ja; }); })
       : semGrava({ tipo: "aprendi", tecnica: tid }).then(function (row) { SEM.meus.unshift(row); toast("Boa! O professor vê que você aprendeu essa. Oss!"); }))
       .catch(function () { avisaErro("Não deu para marcar agora. Confira a internet e tente de novo."); })
-      .then(function () { semBusy = false; if (ALUNO === membro) paintSemanaTec(); });
+      .then(function () { semBusy = false; b.classList.toggle("loading", false); if (ALUNO === membro) paintSemanaTec(); });
+  }
+  $("#apSemL").addEventListener("click", function (e) {
+    var v = e.target.closest("[data-sem-mov]");
+    if (v) return abrir(v.dataset.semMov);
+    var b = e.target.closest("[data-aprendi]");
+    if (b) marcaAprendi(b.dataset.aprendi, b);
+  });
+  /* na tela da aula: "Aprendi" quando o movimento é técnica desta semana; "Quero aprender" manda o pedido ao professor
+     (o mesmo pedido do cartão "Quero aprender"); um segundo toque desfaz */
+  function tecDaAula(m) { return !m ? null : SEM.l.filter(function (t) { var x = movDe(t); return x && x.id === m.id; })[0] || null; }
+  function queroDe(m) { var n = normaliza(m.nome); return SEM.meus.filter(function (x) { return x.tipo === "quero" && normaliza(x.titulo) === n; })[0] || null; }
+  function paintAulaActs() {
+    var m = aula, box = $("#aActs"), a1 = $("#aAprendi"), qr = $("#aQuero");
+    if (!m || !SEM.ok) { box.hidden = true; return; }
+    var t = tecDaAula(m), ok = !!t && SEM.meus.some(function (x) { return x.tipo === "aprendi" && x.tecnica === t.id; }), q = queroDe(m);
+    a1.hidden = !t;
+    a1.setAttribute("aria-pressed", String(ok));
+    a1.classList.toggle("ok", ok);
+    qr.setAttribute("aria-pressed", String(!!q));
+    $("span", qr).textContent = q ? "Pedido enviado" : "Quero aprender";
+    qr.hidden = false;
+    box.hidden = false;
+  }
+  $("#aAprendi").addEventListener("click", function () { var t = tecDaAula(aula); if (t) marcaAprendi(t.id, this); });
+  $("#aQuero").addEventListener("click", function () {
+    var m = aula, b = this, q = m && queroDe(m), membro = ALUNO;
+    if (!m || semBusy) return;
+    semBusy = true; b.classList.add("loading");
+    (q ? semApaga(q.id).then(function () { SEM.meus = SEM.meus.filter(function (x) { return x !== q; }); toast("Pedido tirado."); })
+      : semGrava({ tipo: "quero", titulo: m.nome.slice(0, 120) }).then(function (row) { SEM.meus.unshift(row); toast("Pedido enviado ao professor: " + row.titulo + "."); }))
+      .catch(function () { avisaErro("Não deu para enviar agora. Confira a internet e tente de novo."); })
+      .then(function () { semBusy = false; b.classList.toggle("loading", false); if (ALUNO === membro) paintSemanaTec(); });
   });
   $("#apQueroF").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -2681,6 +2878,14 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     if (had && focusEl) Site.focusSoft(focusEl, { preventScroll: true });
   }
   /* cada aviso traz o botão que resolve: confirmar a aula, mandar o comprovante, assistir ao movimento... */
+  /* quantos dias atrás (0 = hoje) */
+  function diasAtras(iso) { var d = new Date(iso), h = new Date(); return Math.max(0, Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5)); }
+  /* os avisos separados por Hoje, Ontem e Antes; dentro de cada grupo, a ordem de sempre (os novos primeiro) */
+  function porDia(l) {
+    var g = [[], [], []];
+    l.forEach(function (n) { g[Math.min(2, n.dia || 0)].push(n); });
+    return g.map(function (x, i) { return x.length ? '<p class="ap-lb gold ap-lb-fio ap-nt-g">' + ["Hoje", "Ontem", "Antes"][i] + "</p>" + x.map(noteHTML).join("") : ""; }).join("");
+  }
   function noteHTML(n) {
     return '<article class="ap-note' + (n.cls ? " " + n.cls : "") + '" data-note="' + n.k + '"><span class="ico" aria-hidden="true"><span></span></span><div class="nb"><span class="hd"><span>' + esc(n.de || "Studio Evolution") + "</span><span>" + esc(n.quando || "agora") + "</span></span>" +
       "<b>" + esc(n.t) + '</b><span class="tx">' + esc(n.d) + "</span>" +
@@ -2706,11 +2911,11 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var b = e.target.closest("[data-act]");
     if (b && ACAO[b.dataset.act]) ACAO[b.dataset.act](b.dataset.arg);
   });
-  if (demo) $(".app-notes", noteV).innerHTML = [
-    { k: "aula", quando: "agora", t: "Sua aula começa em 1 hora", d: "Adulto 19h · ainda há 3 vagas.", a: [["Vou treinar", "confirmar"], ["Ver a aula", "agenda"]] },
-    { k: "meta", quando: "ontem", t: "Falta 1 treino para a meta", d: "Se der, amanhã às 19h você fecha a semana. Se não der, tudo bem.", a: [["Ver as aulas", "agenda"]] },
-    { k: "mov", quando: "seg", t: "Movimento novo na sua faixa", d: "“Passagem toreando” já está em Movimentos.", a: [["Assistir agora", "mov", "passagem-toreando"]] }
-  ].map(noteHTML).join("");
+  if (demo) $(".app-notes", noteV).innerHTML = porDia([
+    { k: "aula", quando: "agora", dia: 0, t: "Sua aula começa em 1 hora", d: "Adulto 19h · ainda há 3 vagas.", a: [["Vou treinar", "confirmar"], ["Ver a aula", "agenda"]] },
+    { k: "meta", quando: "ontem", dia: 1, cls: "lida", t: "Falta 1 treino para a meta", d: "Se der, amanhã às 19h você fecha a semana. Se não der, tudo bem.", a: [["Ver as aulas", "agenda"]] },
+    { k: "mov", quando: "seg", dia: 2, cls: "lida", t: "Movimento novo na sua faixa", d: "“Passagem toreando” já está em Movimentos.", a: [["Assistir agora", "mov", "passagem-toreando"]] }
+  ]);
 
   /* ---------- modo Supabase: a semana, a mensalidade, o perfil e os avisos com os dados do aluno ---------- */
   var MEUS = { pres: [], mens: [], grads: [] }, RECADOS = [];
@@ -2827,9 +3032,9 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   function paintMens() {
     var agora = new Date(), comp = isoDia(agora).slice(0, 8) + "01", m = MEUS.mens.filter(function (x) { return x.competencia === comp; })[0], hoje = isoDia(agora);
     var fee = $("#apFee"), st;
-    $("span", fee).textContent = "Mensalidade de " + MESES[agora.getMonth()];
+    $(".ap-fee-t", fee).textContent = "Mensalidade de " + MESES[agora.getMonth()];
     if (!m) st = '<span class="ap-mut">Sem cobrança</span>';
-    else if (m.pago_em) st = '<span class="ok">Em dia</span>';
+    else if (m.pago_em) st = '<span class="ok">' + CHECK + "Em dia</span>";
     else if (m.vencimento < hoje) st = '<span class="warn">Atrasada</span>';
     else st = "<span>Vence " + br(m.vencimento) + "</span>";
     $(".r", fee).innerHTML = st + '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg>';
@@ -3009,13 +3214,15 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     $("#ap").setAttribute("data-faixa", Site.faixaBase(fx));
     $$("[data-belt]").forEach(function (el) { beltInto(el, fx, graus, kid); });
     $(".ap-fx-n", card).textContent = nome;
+    $(".ap-fx-gr", card).textContent = "· " + grausTx(graus);
     $(".ap-fx-g", card).innerHTML = fitas(fx, graus, kid);
     $(".ap-fx-g", card).classList.toggle("kid", !!kid);
     /* a cada 50 aulas desde o último grau, o professor avalia (a mesma regra do painel) */
     var meta = 50, feito = Math.max(0, desde || 0);
-    $(".ap-fx-c", card).textContent = feito >= meta - 1 ? (feito >= meta ? feito + " aulas desde o último grau: já pode ser avaliado" : "A próxima aula é a 50ª: já pode ser avaliado") : feito + " de " + meta + " aulas para o próximo grau";
+    $(".ap-fx-c", card).textContent = feito >= meta - 1 ? (feito >= meta ? feito + " aulas: já pode ser avaliado" : "A próxima aula é a 50ª: já pode ser avaliado") : feito + " de " + meta + " aulas";
     $(".ap-fx-bar i", card).style.width = Math.min(100, Math.round(feito / meta * 100)) + "%";
-    card.setAttribute("aria-label", "Sua faixa: " + nome.toLowerCase() + ", " + (graus ? graus + (graus === 1 ? " grau" : " graus") : "sem grau") + ". Ver no Perfil");
+    card.setAttribute("aria-label", "Sua faixa: " + nome.toLowerCase() + ", " + (graus ? graus + (graus === 1 ? " grau" : " graus") : "sem grau") + ". " +
+      (feito >= meta - 1 ? $(".ap-fx-c", card).textContent : feito + " de " + meta + " aulas para o próximo grau") + ". Ver no Perfil");
   }
   $("#apFx").addEventListener("click", function () { show("perfil"); });
   if (demo) paintFaixa("azul", 2, 21);
@@ -3026,8 +3233,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     pintaFoto();
     /* todas as aulas no Studio Evolution: as registradas no app e as de antes do app, lançadas pelo professor */
     var totalStudio = MEUS.pres.length + (a.aulas_antes || 0);
-    $(".ap-hi", pf).nextElementSibling.textContent = (a.artigo === "a" ? "Aluna" : "Aluno") + " desde " + MESES[d.getMonth()] + " de " + d.getFullYear() + " · " + (TURMA[a.turma] || "Adulto") + (a.horario ? " " + Site.hora(a.horario) : "") +
-      " · " + totalStudio + (totalStudio === 1 ? " aula" : " aulas") + " no Studio";
+    $("#apPfSub").textContent = (a.artigo === "a" ? "Aluna" : "Aluno") + " desde " + MESES[d.getMonth()] + " de " + d.getFullYear() + " · " + (TURMA[a.turma] || "Adulto") + (a.horario ? " " + Site.hora(a.horario) : "");
     var nomeF = Site.faixaNome(fx);
     var row = $(".ap-belt", pf).nextElementSibling;
     $("span", row).textContent = "Faixa " + nomeF.toLowerCase();
@@ -3047,7 +3253,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     paintFaixa(fx, graus, desde, kid);
     paintCal();
     $("#apStreak").textContent = s.atual;
-    $("#apStreakT").textContent = (s.atual === 1 ? "semana seguida" : "semanas seguidas") + " · recorde " + s.rec;
+    $("#apStreakT").innerHTML = (s.atual === 1 ? "semana seguida" : "semanas seguidas") + "<small>recorde " + s.rec + "</small>";
     $("#apCompBtn").hidden = true;
     $("#apComp").hidden = true;
     $("#apNote").textContent = "O próximo grau é decisão do professor. Treinar com frequência e estudar os movimentos da faixa ajudam.";
@@ -3172,14 +3378,15 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   function paintTl(itens) {
     $("#apTlW").hidden = !itens.length;
     $("#apTl").innerHTML = itens.map(function (x) {
-      var mk = x.fx ? '<i class="belt-s" style="' + Site.faixaCss(x.fx) + '"></i>' : "";
+      var mk = "";
       var st = x.t === "grad" && !/^Chegou/.test(x.tit) ? ' data-story="grau" data-fx="' + esc(x.fx) + '" data-tit="' + esc(x.tit) + '" data-data="' + x.data + '"'
         : x.t === "marco" && /^\d+ª aula/.test(x.tit) ? ' data-story="marco" data-tit="' + esc(x.tit) + '" data-data="' + x.data + '"' : "";
-      return '<li class="' + x.t + '"><span class="mk" aria-hidden="true">' + mk + '</span><div><time datetime="' + x.data + '">' + dataLonga(x.data) + "</time><b>" + esc(x.tit) + "</b>" +
-        (x.nota ? "<small>" + esc(x.nota) + "</small>" : "") + (st ? '<button class="ap-tl-st" type="button"' + st + '><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"/></svg>Postar</button>' : "") + "</div></li>";
+      return '<li class="' + x.t + '"><span class="mk" aria-hidden="true">' + mk + '</span><time datetime="' + x.data + '"><span aria-hidden="true">' + mesAno(x.data) + '</span><span class="sr-only">' + dataLonga(x.data) + "</span></time><div><b>" + esc(x.tit) + "</b>" +
+        (x.nota ? "<small>" + esc(x.nota) + "</small>" : "") + "</div>" + (st ? '<button class="ap-tl-st" type="button"' + st + ' aria-label="Postar nos Stories: ' + esc(x.tit) + '"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"/></svg></button>' : "") + "</li>";
     }).join("");
   }
   function dataLonga(iso) { var d = diaDe(iso); return d.getDate() + " de " + MESES[d.getMonth()] + " de " + d.getFullYear(); }
+  function mesAno(iso) { var d = diaDe(iso); return MESES[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
   var MARCOS = [10, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000];
   function linhaDoTempo(a) {
     var l = [], antes = a.aulas_antes || 0;
@@ -3218,7 +3425,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var nn = l.length + RECADOS.filter(function (x) { return !x.lido_em; }).length;
     l = novos.map(recadoNota).concat(l, lidos.map(recadoNota));
     var box = $(".app-notes", noteV);
-    box.innerHTML = l.map(noteHTML).join("") || '<p class="app-notes-none">Nenhum aviso agora.</p>';
+    box.innerHTML = l.length ? porDia(l) : '<p class="app-notes-none">Nenhum aviso agora.</p>';
     var badge = $("#apBadge"), vendo = current === "avisos";
     badge.textContent = nn;
     badge.hidden = !nn || vendo;
@@ -3236,7 +3443,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   function recadoNota(x) {
     var de = FAMILIA.length > 1 ? FAMILIA.filter(function (a) { return a.id === x.aluno; })[0] : null;
-    return { k: "recado", cls: x.lido_em && !x.agora ? "lida" : "nova", de: "Recado do Studio" + (de ? " · " + de.nome.split(" ")[0] : ""), quando: quandoCurto(x.criado_em).replace(/^hoje, /, ""), t: x.titulo, d: x.corpo || "",
+    return { k: "recado", cls: x.lido_em && !x.agora ? "lida" : "nova", dia: diasAtras(x.criado_em), de: "Recado do Studio" + (de ? " · " + de.nome.split(" ")[0] : ""), quando: quandoCurto(x.criado_em).replace(/^hoje, /, ""), t: x.titulo, d: x.corpo || "",
       a: x.tela && TELAS_R[x.tela] ? [[TELAS_R[x.tela], "tela", x.tela]] : [] };
   }
   function carregarRecados() {
@@ -3332,7 +3539,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   bv.addEventListener("click", function (e) {
     var b = e.target.closest("[data-bv]");
     if (!b) return;
-    if (b.dataset.bv === "aula") { into($("#apHero")); Site.focusSoft(confBtn, { preventScroll: true }); }
+    if (b.dataset.bv === "aula") { if (FAMILIA.length > 1) { show("presenca"); return Site.focusSoft(goBtn, { preventScroll: true }); } into($("#apHero")); Site.focusSoft(confBtn, { preventScroll: true }); }
     else if (b.dataset.bv === "foto") { show("perfil"); $("#apFotoIn").click(); }
     else if (!instalado && (iphone || !("Notification" in window))) inst.click();
     else if (window.EvoPush) EvoPush.pedir(true);
