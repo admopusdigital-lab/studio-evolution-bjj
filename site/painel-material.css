@@ -117,7 +117,6 @@ html[data-agora="sim"] #pr .pn-agora i { animation: pr-pulso 2.4s ease-in-out in
 /* cartões dentro de colunas (quadro de interessados): mais baixos que a coluna, para não empilhar sombra */
 #pr .ld-card { background: var(--s-fundo); border-radius: 12px; box-shadow: inset 0 1px 0 var(--s-luz), inset 0 0 0 1px var(--s-borda); }
 #pr .ld-card.velho { box-shadow: inset 0 1px 0 var(--s-luz), inset 0 0 0 1.5px var(--gold); }
-#pr .grd-sem > div { background: var(--s-fundo); box-shadow: inset 0 1px 0 var(--s-luz), inset 0 0 0 1px var(--s-borda); }
 
 /* ---------- controles ---------- */
 /* abas e segmentos: um trilho afundado com a opção escolhida em relevo */

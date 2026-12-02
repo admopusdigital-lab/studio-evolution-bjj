@@ -1095,16 +1095,6 @@ details.mais > div button.perigo { color: var(--warn); }
 .dv[data-v="config"][data-aba="aulas"] .cfg-p[data-p="aulas"], .dv[data-v="config"][data-aba="studio"] .cfg-p[data-p="studio"], .dv[data-v="config"][data-aba="integ"] .cfg-p[data-p="integ"] { display: block; }
 .dv[data-v="config"]:not([data-aba="exp"]) #expBox { display: none !important; }
 .dv[data-v="config"][data-aba="exp"] #expBox { margin-top: 18px; }
-.grd-sem { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-.grd-sem > div { min-height: 132px; padding: 10px 8px; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule); }
-.grd-sem b { display: block; margin-bottom: 8px; font: 600 10.5px/1.2 var(--mono, monospace); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-.grd-sem span { display: block; margin-top: 6px; padding: 7px 8px; border-radius: 8px; font-size: 12px; line-height: 1.25; color: var(--ink); background: color-mix(in oklch, var(--gold) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 55%, transparent); }
-.grd-sem span i { display: block; font: 700 12.5px/1.2 var(--sans); font-style: normal; font-variant-numeric: tabular-nums; }
-.grd-sem span.k1 { background: color-mix(in oklch, oklch(0.62 0.13 250) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, oklch(0.62 0.13 250) 60%, transparent); }
-.grd-sem span.k2 { background: color-mix(in oklch, oklch(0.62 0.12 160) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, oklch(0.62 0.12 160) 60%, transparent); }
-.grd-sem span.om { background: color-mix(in oklch, var(--ink) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink-3) 60%, transparent); }
-.grd-sem em { display: block; margin-top: 6px; font-size: 11.5px; font-style: normal; color: var(--ink-3); }
-@media (max-width: 860px) { .grd-sem { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grd-sem > div { min-height: 0; } }
 
 /* ===== Hoje · Primeiros passos (some quando tudo está pronto) ===== */
 .ps { margin: 18px 0 0; padding: 16px 18px; border-radius: 16px; background: radial-gradient(120% 120% at 100% 0%, color-mix(in oklch, var(--gold) 14%, transparent), transparent 60%), var(--paper-2); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 30%, var(--rule)); }
