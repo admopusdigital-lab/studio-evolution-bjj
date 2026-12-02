@@ -5,7 +5,11 @@
   var filtro = "ativos";
 
   /* ---------- a lista ---------- */
-  var FILTROS = [["ativos", "Ativos"], ["sumidos", "Sem treinar"], ["atrasados", "Mensalidade atrasada"], ["prontos", "Prontos para o grau"], ["kids", "Kids"], ["semnasc", "Sem aniversário"], ["semantes", "Sem aulas de antes"], ["inativos", "Inativos"], ["todos", "Todos"]];
+  /* os seis filtros do dia a dia ficam à vista; os de arrumar o cadastro (o 3º campo) ficam em "Mais filtros" */
+  var FILTROS = [["ativos", "Ativos"], ["sumidos", "Sem treinar"], ["atrasados", "Mensalidade atrasada"], ["prontos", "Prontos para o grau"], ["kids", "Kids"], ["inativos", "Inativos"], ["semnasc", "Sem aniversário", 1], ["semantes", "Sem aulas de antes", 1], ["todos", "Todos", 1]];
+  var maisFiltros = false;
+  /* alunos marcados na lista: a barra de baixo age sobre eles (aviso, planilha) */
+  var sel = {};
   /* a mensalidade de cada aluno: atrasadas (com os dias) e a do mês. Sem a área Financeiro, a coluna fica com o vencimento */
   var MENS = null;
   function carregarMens() {
@@ -38,12 +42,12 @@
     }
     return '<span class="sem4" title="Aulas por semana, da mais antiga para esta: ' + l.join(", ") + '">' + l.map(function (n) { return "<i" + (n ? ' class="' + (n > 1 ? "on2" : "on") + '"' : "") + "></i>"; }).join("") + "</span>";
   }
+  /* rumo ao grau: a régua em ouro (a cor da faixa já está no aro do avatar e na faixa ao lado) */
   function regua(a) {
     if (!P.desdeGrau) return "";
     var n = P.desdeGrau(a);
     if (n === null) return "";
-    var cor = Site.COR_FAIXA[Site.faixaBase(a.faixa)] || Site.COR_FAIXA.branca;
-    return '<span class="gr-bar mini" style="--cor:' + cor + '"><i style="width:' + Math.min(100, Math.round(n / 50 * 100)) + '%"></i></span><span class="gr-n">' + n + "/50</span>";
+    return '<span class="al-regua"><span class="gr-bar mini"><i style="width:' + Math.min(100, Math.round(n / 50 * 100)) + '%"></i></span><span class="gr-n">' + n + " de 50</span></span>";
   }
   function mensTx(a) {
     if (!(a.mensalidade > 0)) return '<span class="muted">sem mensalidade</span>';
@@ -53,34 +57,105 @@
       : x && x.mes && x.mes.pago_em ? '<span class="pill-s in">Em dia</span>' : '<span class="pill-s">A vencer</span>';
     return '<span class="mens-c">' + st + vencSel(a) + "</span>";
   }
+  /* o aro do avatar na cor da faixa (a preta, que sumiria no fundo escuro, ganha o cinza do texto) */
+  function anel(a) {
+    var b = Site.faixaBase(a.faixa);
+    return b === "preta" ? "var(--ink-3)" : Site.COR_FAIXA[b] || Site.COR_FAIXA.branca;
+  }
+  var IC = function (id) { return '<svg class="ic" aria-hidden="true" focusable="false"><use href="#' + id + '"/></svg>'; };
   P.filtroAlunos = function (f) { filtro = f; paintLista(); };
   function paintLista() {
     var at = P.ativos();
     $("#alK").textContent = at.length + (at.length === 1 ? " ativo" : " ativos");
-    $("#alChips").innerHTML = FILTROS.map(function (f) {
+    var extraAtivo = FILTROS.some(function (f) { return f[2] && f[0] === filtro; });
+    $("#alChips").innerHTML = FILTROS.filter(function (f) { return !f[2] || maisFiltros || extraAtivo; }).map(function (f) {
       var n = P.alunos.filter(function (a) { return passa(a, f[0]); }).length;
-      return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filtro === f[0]) + '">' + f[1] + " · " + n + "</button>";
-    }).join("");
+      return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filtro === f[0]) + '">' + f[1] + ' <span class="al-n">' + n + "</span></button>";
+    }).join("") + (extraAtivo ? "" : '<button type="button" class="al-mais" data-mais aria-expanded="' + maisFiltros + '">' + (maisFiltros ? "Menos filtros" : "Mais filtros") + "</button>");
     var q = P.norm($("#alQ").value.trim());
     var l = P.alunos.filter(function (a) { return passa(a, filtro) && (!q || P.norm(a.nome).indexOf(q) >= 0 || P.norm(a.responsavel).indexOf(q) >= 0); });
-    var mes = P.mesIni(P.hoje());
     $("#alTbl tbody").innerHTML = l.map(function (a) {
-      var u = P.ultima(a.id), dias = u ? P.difDias(u, P.hoje()) : null, sum = P.sumido(a);
-      return '<tr data-id="' + a.id + '"' + (a.ativo ? "" : ' class="off"') + '><td><div class="nm"><span class="av"' + Fotos.attr(a.foto) + '>' + P.ini(a.nome) + '</span><div><button class="nm-btn" type="button" data-ficha="' + a.id + '">' + esc(a.nome) + "</button><small>" +
+      var u = P.ultima(a.id), dias = u ? P.difDias(u, P.hoje()) : null, sum = P.sumido(a), m = !!sel[a.id];
+      return '<tr data-id="' + a.id + '" class="' + (a.ativo ? "" : "off") + (m ? " marcado" : "") + '">' +
+        '<td class="c-sel"><label class="al-ck"><input type="checkbox" data-sel="' + a.id + '"' + (m ? " checked" : "") + ' aria-label="Selecionar ' + esc(a.nome) + '"></label></td>' +
+        '<td class="c-nome"><div class="nm"><span class="av" style="--anel:' + anel(a) + '"' + Fotos.attr(a.foto) + '>' + P.ini(a.nome) + '</span><div><button class="nm-btn" type="button" data-ficha="' + a.id + '">' + esc(a.nome) + "</button><small>" +
         esc(P.turmaTx(a)) + (a.responsavel ? " · resp. " + esc(P.first(a.responsavel)) : "") + (a.ativo ? "" : " · inativo") + "</small></div></div></td>" +
-        "<td>" + P.belt(a.faixa, a.graus, a.turma) + "</td>" +
-        '<td class="hide-s">' + regua(a) + "</td>" +
-        '<td class="hide-s">' + semanas(a.id) + "</td>" +
-        "<td>" + (sum && a.ativo ? '<span class="pill-s warn">' + (u ? "há " + dias + " dias" : "nunca veio") + "</span>" : P.quando(u)) + "</td>" +
-        "<td>" + mensTx(a) + "</td>" +
-        '<td class="act"><div class="row-acts">' + (a.whatsapp ? '<button class="ic-btn wa" type="button" data-wa="' + a.id + '" aria-label="WhatsApp de ' + esc(a.nome) + '" title="WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></button>' : "") + "</div></td></tr>";
+        '<td class="c-faixa">' + P.belt(a.faixa, a.graus, a.turma) + "</td>" +
+        '<td class="c-grau hide-s">' + regua(a) + "</td>" +
+        '<td class="c-sem hide-s">' + semanas(a.id) + "</td>" +
+        '<td class="c-ult">' + (sum && a.ativo ? '<span class="pill-s warn">' + (u ? "há " + dias + " dias" : "nunca veio") + "</span>" : P.quando(u)) + "</td>" +
+        '<td class="c-mens">' + mensTx(a) + "</td>" +
+        '<td class="act"><div class="row-acts">' + (a.whatsapp ? '<button class="ic-btn wa" type="button" data-wa="' + a.id + '" aria-label="WhatsApp de ' + esc(a.nome) + '" title="WhatsApp">' + IC("i-wa") + "</button>" : "") + "</div></td></tr>";
     }).join("");
     var vazio = $("#alEmpty");
     vazio.hidden = l.length > 0;
     vazio.innerHTML = !P.alunos.length ? "<b>Nenhum aluno cadastrado ainda.</b>Toque em Adicionar aluno para começar. O aluno entra na lista, ganha a mensalidade do mês e, se quiser, o acesso ao app."
       : q ? "Nenhum aluno com “" + esc($("#alQ").value.trim()) + "”." : "Ninguém neste filtro.";
     $("#alTbl").hidden = !l.length;
+    $("#alNota").hidden = !l.length;
+    visiveis = l;
+    pintaSelecao();
   }
+
+  /* ---------- seleção e a barra de ações em lote ---------- */
+  var visiveis = [];
+  function marcadosIds() { return Object.keys(sel).filter(function (id) { return P.porId[id]; }); }
+  function pintaSelecao() {
+    var ids = marcadosIds(), n = ids.length, bar = $("#alLote"), todos = $("#alTodos");
+    /* a caixa do cabeçalho: marcada quando todos à vista estão marcados; tracinho quando só parte */
+    var vis = visiveis.filter(function (a) { return sel[a.id]; }).length;
+    todos.checked = !!visiveis.length && vis === visiveis.length;
+    todos.indeterminate = vis > 0 && vis < visiveis.length;
+    $("#alLoteN").textContent = n === 1 ? "1 selecionado" : n + " selecionados";
+    $('[data-lote="exportar"]', bar).hidden = !P.ehDono();
+    bar.hidden = !n;
+  }
+  function marca(id, on) { if (on) sel[id] = 1; else delete sel[id]; }
+  $("#alTodos").addEventListener("change", function () {
+    var on = this.checked;
+    visiveis.forEach(function (a) { marca(a.id, on); });
+    paintLista();
+  });
+  /* a planilha só dos marcados: a mesma de Configurações › Exportar (mesmas colunas), filtrada pela ordem da lista */
+  function linhasCSV(t) {
+    var l = [], cur = "", dentro = false;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      if (ch === '"') dentro = !dentro;
+      if (!dentro && ch === "\r" && t.charAt(i + 1) === "\n") { l.push(cur); cur = ""; i++; continue; }
+      cur += ch;
+    }
+    if (cur) l.push(cur);
+    return l;
+  }
+  function exportar(b) {
+    var ids = marcadosIds();
+    if (!P.exportarCSV || !ids.length) return;
+    b.classList.add("loading");
+    P.exportarCSV("alunos").then(function (t) {
+      var l = linhasCSV(t), cab = l.shift();
+      /* uma linha por aluno, na ordem de P.alunos (é assim que a planilha é montada) */
+      if (l.length !== P.alunos.length) throw new Error("A planilha mudou enquanto exportava. Tente de novo.");
+      var fica = l.filter(function (x, i) { return sel[P.alunos[i].id]; });
+      var url = URL.createObjectURL(new Blob([[cab].concat(fica).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" })), a = document.createElement("a");
+      a.href = url; a.download = "evolution-alunos-selecionados-" + P.hoje() + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      b.classList.remove("loading");
+      P.toast(fica.length === 1 ? "1 aluno exportado na planilha." : fica.length + " alunos exportados na planilha.");
+    }).catch(function (er) { b.classList.remove("loading"); P.erro(er, "Não deu para exportar"); });
+  }
+  $("#alLote").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lote]");
+    if (!b || b.classList.contains("loading")) return;
+    var k = b.dataset.lote;
+    if (k === "limpar") { sel = {}; paintLista(); P.focusSoft($("#alTodos"), { preventScroll: true }); return; }
+    if (k === "exportar") return exportar(b);
+    if (k === "aviso") {
+      var ativos = marcadosIds().filter(function (id) { return P.porId[id].ativo; });
+      if (!ativos.length) return P.toast("Os alunos marcados estão inativos: o aviso vai só para alunos ativos.");
+      if (P.avisoPara) P.avisoPara(ativos);
+    }
+  });
   /* mudou o dia do vencimento: a mensalidade em aberto deste mês em diante passa para o dia novo (devolve as datas novas) */
   P.moverVencimento = function (alunoId, dia) {
     var mes = P.mesIni(P.hoje()), mudou = [];
@@ -101,19 +176,31 @@
       Array.apply(null, Array(31)).map(function (_, i) { return '<option value="' + (i + 1) + '"' + (v === i + 1 ? " selected" : "") + ">dia " + (i + 1) + "</option>"; }).join("") + "</select></label>";
   }
   $("#alTbl").addEventListener("change", function (e) {
-    var sel = e.target.closest("select[data-venc]");
-    if (!sel) return;
-    var a = P.porId[sel.dataset.venc], dia = +sel.value, antes = a.vencimento || 10;
+    var ck = e.target.closest("input[data-sel]");
+    if (ck) {
+      marca(ck.dataset.sel, ck.checked);
+      ck.closest("tr").classList.toggle("marcado", ck.checked);
+      pintaSelecao();
+      return;
+    }
+    var sv = e.target.closest("select[data-venc]");
+    if (!sv) return;
+    var a = P.porId[sv.dataset.venc], dia = +sv.value, antes = a.vencimento || 10;
     if (!a || dia === antes) return;
-    sel.disabled = true;
+    sv.disabled = true;
     var mudou = [];
     P.q(function (sb) { return sb.from("alunos").update({ vencimento: dia }).eq("id", a.id); }).then(function () {
       return P.moverVencimento(a.id, dia);
     }).then(function (m) { mudou = m; return P.carregarAlunos(); }).then(function () {
       P.toast("Vencimento de " + P.first(a.nome) + " agora é dia " + dia + "." + (mudou.length ? " A mensalidade em aberto passou para " + mudou.join(" e ") + "." : ""));
-    }).catch(function (er) { sel.value = String(antes); sel.disabled = false; P.erro(er, "Não deu para mudar o vencimento"); });
+    }).catch(function (er) { sv.value = String(antes); sv.disabled = false; P.erro(er, "Não deu para mudar o vencimento"); });
   });
-  $("#alChips").addEventListener("click", function (e) { var b = e.target.closest("button[data-f]"); if (b) { filtro = b.dataset.f; paintLista(); } });
+  $("#alChips").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-mais")) { maisFiltros = !maisFiltros; paintLista(); P.focusSoft($("#alChips [data-mais]"), { preventScroll: true }); return; }
+    if (b.dataset.f) { filtro = b.dataset.f; paintLista(); }
+  });
   $("#alQ").addEventListener("input", paintLista);
   $("#alTbl").addEventListener("click", function (e) {
     var b = e.target.closest("button");

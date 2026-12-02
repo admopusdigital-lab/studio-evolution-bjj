@@ -96,9 +96,10 @@
         '<ul class="ld-cards">' + (l.length ? l.map(function (x) {
           var e = espera(c[0] === "novo" ? x.criado_em : x.atualizado_em || x.criado_em), atraso = c[0] === "novo" && e.m >= 60;
           var info = c[0] === "agendado" && x.aula_data ? "Aula " + aulaTx(x) : (c[0] === "novo" ? "esperando " : "") + e.tx;
-          var acao = c[0] === "novo" ? (x.whatsapp ? '<button class="mini-btn" type="button" data-wa>Responder</button>' : '<button class="mini-btn" type="button" data-av>Atender</button>')
-            : c[0] === "atendimento" ? '<button class="mini-btn" type="button" data-ficha>Agendar aula</button>'
-            : c[0] === "agendado" ? '<button class="mini-btn" type="button" data-av>Matriculou</button>'
+          /* a ação dos Novos (quem espera resposta) vem em ouro; nas outras etapas, botão de contorno */
+          var acao = c[0] === "novo" ? (x.whatsapp ? '<button class="mini-btn p2-ouro" type="button" data-wa>Responder</button>' : '<button class="mini-btn p2-ouro" type="button" data-av>Atender</button>')
+            : c[0] === "atendimento" ? '<button class="mini-btn ld-contorno" type="button" data-ficha>Agendar aula</button>'
+            : c[0] === "agendado" ? '<button class="mini-btn ld-contorno" type="button" data-av>Matriculou</button>'
             : acaoMatriculado(x);
           return '<li class="ld-card' + (velho[x.id] ? " velho" : "") + '" data-id="' + x.id + '"><span class="av" aria-hidden="true">' + P.ini(x.nome) + "</span>" +
             '<div class="ld-nm"><button class="nm-btn" type="button" data-ficha>' + esc(x.nome) + "</button>" +
@@ -160,7 +161,7 @@
         l2.map(function (x) { return '<option value="' + x.a.id + '"' + (x.p === 0 ? " selected" : "") + ">" + esc(x.a.nome) + "</option>"; }).join("") +
         '</select><button class="mini-btn" type="button" data-vinc-ok>Vincular</button><button class="mini-btn ghost" type="button" data-vinc-nao>Cancelar</button></span>';
     }
-    return '<button class="mini-btn" type="button" data-matricula>Cadastrar aluno</button><button class="mini-btn ghost" type="button" data-vinc>Já é aluno: vincular</button>';
+    return '<button class="mini-btn ld-contorno" type="button" data-matricula>Cadastrar aluno</button><button class="mini-btn ghost" type="button" data-vinc>Já é aluno: vincular</button>';
   }
   /* devolve true se o clique era de vínculo */
   function cliqueVinculo(b, l) {

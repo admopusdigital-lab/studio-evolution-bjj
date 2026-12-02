@@ -55,7 +55,7 @@
     if (!C) return;
     var f = faltam(), lig = ligadas();
     var cond = [
-      ["Câmera conectada e transmitindo", instalada(), instalada() ? "O celular já mandou sinal" : "Falta conectar o celular (em Transmissão, acima)"],
+      ["Câmera conectada e transmitindo", instalada(), instalada() ? "O celular já mandou sinal" : "Falta conectar o celular (veja Como conectar o celular que filma)"],
       ["Aviso na entrada de que o tatame tem câmera", C.aviso, null, "aviso"],
       ["Termo de autorização revisado por um advogado", C.revisao, null, "revisao"],
       ["Aceite de todos nas turmas com câmera", lig.length && f.tot && !f.n, lig.length ? (f.tot ? (f.tot - f.n) + " de " + f.tot + " aceitaram" : "Nenhum aluno nessas turmas") : "Nenhuma turma escolhida"]
@@ -63,24 +63,30 @@
     var prontas = cond.filter(function (c) { return c[1]; }).length;
     montaCaixa();
     pintaTx();
-    $("#camResto").innerHTML =
+    /* à direita: o que falta para liberar (com o anel do progresso), quem vê (as turmas) e o piloto no app */
+    $("#camDir").innerHTML =
       /* as condições para liberar */
-      '<section class="cam-card cam-cond" aria-labelledby="camCondT"><div class="cam-h"><h4 id="camCondT">Para liberar para as famílias</h4><span>' + prontas + " de " + cond.length + " prontas</span></div><ol>" +
+      '<section class="cam-card cam-cond" aria-labelledby="camCondT"><div class="cam-h"><h4 id="camCondT">Para liberar para as famílias</h4><span class="sr-only">' + prontas + " de " + cond.length + " prontas</span></div>" +
+        '<div class="cam-cond-g"><div class="cam-anel" aria-hidden="true" style="--p:' + Math.round(prontas / cond.length * 100) + '%"><b>' + prontas + " de " + cond.length + "</b></div><ol>" +
         cond.map(function (c) {
           return '<li class="' + (c[1] ? "ok" : "") + '"><span class="cam-mk" aria-hidden="true">' + (c[1] ? '<svg class="ic"><use href="#i-check"/></svg>' : "") + "</span>" +
             "<b>" + esc(c[0]) + '<span class="sr-only">' + (c[1] ? ": pronto" : ": falta") + "</span></b>" +
             (c[3] ? tog("cond", c[1], c[0], '="' + c[3] + '"') : '<small>' + esc(c[2]) + "</small>") + "</li>";
-        }).join("") + "</ol>" +
-        '<button class="mini-btn" type="button" disabled>Liberar para as famílias</button><p class="cam-nota">Nesta fase só você assiste. A liberação para as famílias vem depois do piloto, com o link protegido por pessoa e por horário. Até lá, ninguém além de você vê esta área.</p>' + piloto() + "</section>" +
+        }).join("") + "</ol></div>" +
+        /* a liberação fica trancada nesta fase: o interruptor aparece, desligado e sem efeito */
+        '<div class="cam-libera"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><span id="camLibT">Liberar para as famílias</span>' +
+          '<button class="tog" type="button" role="switch" aria-checked="false" aria-labelledby="camLibT" disabled></button></div>' +
+        '<p class="cam-nota">Nesta fase só você assiste. A liberação para as famílias vem depois do piloto, com o link protegido por pessoa e por horário. Até lá, ninguém além de você vê esta área.</p></section>' +
 
       /* as turmas e o aceite de cada um */
-      '<section class="cam-card" aria-labelledby="camTurT"><div class="cam-h"><h4 id="camTurT">Turmas com câmera</h4></div><p class="cam-nota" style="margin-top:0">A câmera filma o tatame inteiro, então só liga na turma em que todos aceitaram: no Kids, um dos responsáveis; no Adulto, o próprio aluno.</p><ul class="cam-tur">' +
+      '<section class="cam-card cam-quem" aria-labelledby="camTurT"><div class="cam-h"><h4 id="camTurT">Turmas com câmera</h4></div><p class="cam-nota" style="margin-top:0">A câmera filma o tatame inteiro, então só liga na turma em que todos aceitaram: no Kids, um dos responsáveis; no Adulto, o próprio aluno.</p><ul class="cam-tur">' +
         TURMAS.map(function (t) {
           var l = daTurma(t[1]), ok = l.filter(aceitou).length, on = !!C.turmas[t[1]], ab = !!abertas[t[1]];
-          return '<li class="' + (on ? "on" : "") + '"><div class="cam-tur-h">' + tog("turma", on, "Câmera na turma " + t[0], '="' + t[1] + '"') +
+          return '<li class="' + (on ? "on" : "") + '"><div class="cam-tur-h">' +
             "<div><b>" + t[0] + "</b><small>" + esc(horarios(t[0]) || "sem aula na grade") + "</small></div>" +
             (on ? '<span class="cam-st ' + (l.length && ok === l.length ? "ok" : "falta") + '">' + (l.length ? ok === l.length ? "todos aceitaram" : "faltam " + (l.length - ok) + " de " + l.length : "sem alunos") + "</span>" : '<span class="cam-st">desligada</span>') +
-            (on && l.length ? '<button class="mini-btn ghost" type="button" data-abre="' + t[1] + '" aria-expanded="' + ab + '">' + (ab ? "Fechar" : "Ver quem falta") + "</button>" : "") + "</div>" +
+            (on && l.length ? '<button class="mini-btn ghost" type="button" data-abre="' + t[1] + '" aria-expanded="' + ab + '">' + (ab ? "Fechar" : "Ver quem falta") + "</button>" : "") +
+            tog("turma", on, "Câmera na turma " + t[0], '="' + t[1] + '"') + "</div>" +
             (on && ab ? '<ul class="cam-pes">' + l.map(function (a) {
               var ac = aceitou(a), kid = P.kid(a.turma);
               return '<li data-id="' + a.id + '"><span class="av"' + Fotos.attr(a.foto) + ">" + P.ini(a.nome) + "</span><div><b>" + esc(a.nome) + "</b><small>" +
@@ -90,19 +96,17 @@
                     '<button class="mini-btn" type="button" data-aceite="whatsapp">Aceitou pelo WhatsApp</button><button class="mini-btn ghost" type="button" data-aceite="termo">Assinou o termo</button>') + "</li>";
             }).join("") + "</ul>" : "") + "</li>";
         }).join("") + "</ul></section>" +
+      /* o piloto no app, num cartão próprio */
+      piloto();
 
+    /* embaixo, em largura inteira: as regras e o equipamento ao lado da prévia do app */
+    $("#camMais").innerHTML = '<div class="cam-mais-c">' +
       /* as regras */
       '<section class="cam-card" aria-labelledby="camRegT"><div class="cam-h"><h4 id="camRegT">Regras</h4></div><ul class="cam-reg">' +
         '<li><div><b>Abrir 5 min antes e fechar no fim da aula</b><small>O link do vídeo só vale nesse intervalo, pela grade de aulas.</small></div>' + tog("regra", C.regras.abre5, "Abrir 5 min antes e fechar no fim da aula", '="abre5"') + "</li>" +
         '<li><div><b>Nome de quem assiste sobre o vídeo</b><small>Uma marca d\'água com o nome do responsável desestimula quem pensa em gravar a tela.</small></div>' + tog("regra", C.regras.nome, "Nome de quem assiste sobre o vídeo", '="nome"') + "</li>" +
         '<li><div><b>Gravar as aulas</b><small>Recomendado desligado: sem gravação, não há imagem de criança guardada para cuidar.</small></div>' + tog("regra", C.regras.gravar, "Gravar as aulas", '="gravar"') + "</li>" +
       "</ul></section>" +
-
-      /* a prévia do app */
-      '<section class="cam-card cam-prev-w" aria-labelledby="camPrevT"><div class="cam-h"><h4 id="camPrevT">Como a família vai ver no app</h4>' +
-        '<div class="seg cam-seg" role="group" aria-label="Momento da prévia"><button type="button" data-previa="fechada" aria-pressed="' + (previa === "fechada") + '">Fora do horário</button><button type="button" data-previa="aovivo" aria-pressed="' + (previa === "aovivo") + '">Durante a aula</button></div></div>' +
-        '<div class="cam-fone" aria-label="Prévia da tela Ao vivo do app">' + telaApp() + "</div>" +
-        '<p class="cam-nota">Prévia com os dados de hoje. Os alunos não veem esta tela até a liberação.</p></section>' +
 
       /* equipamento e custo */
       '<section class="cam-card" aria-labelledby="camEqT"><div class="cam-h"><h4 id="camEqT">Equipamento e custo</h4><span>referência de preços de novembro de 2026</span></div><ul class="cam-eq">' +
@@ -114,7 +118,13 @@
         "<li><b>Câmera Wi-Fi com saída RTSP</b><small>ex.: TP-Link Tapo de tomada; instala pelo app do fabricante</small><span>a confirmar</span></li>" +
         "<li><b>Caixinha conversora</b><small>kit Raspberry Pi 5 ou um computador pequeno, preparada uma vez e ligada no roteador</small><span>R$ 800 a 1.250</span></li>" +
         "<li><b>Alternativa com cabo</b><small>câmera IP com PoE (R$ 300 a 470) e switch PoE (R$ 330 a 600)</small><span>R$ 630 a 1.070</span></li>" +
-      "</ul></section>";
+      "</ul></section></div>" +
+
+      /* a prévia do app */
+      '<section class="cam-card cam-prev-w" aria-labelledby="camPrevT"><div class="cam-h"><h4 id="camPrevT">Como a família vai ver no app</h4>' +
+        '<div class="seg cam-seg" role="group" aria-label="Momento da prévia"><button type="button" data-previa="fechada" aria-pressed="' + (previa === "fechada") + '">Fora do horário</button><button type="button" data-previa="aovivo" aria-pressed="' + (previa === "aovivo") + '">Durante a aula</button></div></div>' +
+        '<div class="cam-fone" aria-label="Prévia da tela Ao vivo do app">' + telaApp() + "</div>" +
+        '<p class="cam-nota">Prévia com os dados de hoje. Os alunos não veem esta tela até a liberação.</p></section>';
   }
 
   /* ---------- a tela "Ao vivo" do app, desenhada com os dados de hoje ---------- */
@@ -168,8 +178,8 @@
   function comApp(a) { return !!(a.conta || a.responsavel_conta); }
   function piloto() {
     if (!L || semTabela) return "";
-    var h = '<div class="cam-pil"><h5 id="camPilT">Piloto no app: liberar só para algumas pessoas</h5>';
-    if (semPiloto) return h + '<p class="cam-nota">Para liberar pessoas no app, falta atualizar o banco de dados: no Supabase, SQL Editor, New query, cole <a href="' + SQL_CAMERA + '" target="_blank" rel="noopener">este arquivo</a> inteiro e clique em Run. Depois recarregue esta página.</p></div>';
+    var h = '<section class="cam-card cam-pil" aria-labelledby="camPilT"><div class="cam-h"><h4 id="camPilT">Piloto no app: liberar só para algumas pessoas</h4></div>';
+    if (semPiloto) return h + '<p class="cam-nota">Para liberar pessoas no app, falta atualizar o banco de dados: no Supabase, SQL Editor, New query, cole <a href="' + SQL_CAMERA + '" target="_blank" rel="noopener">este arquivo</a> inteiro e clique em Run. Depois recarregue esta página.</p></section>';
     var l = testadores(), ids = (L.testadores || []);
     var fora = P.alunosDeVerdade().filter(function (a) { return comApp(a) && ids.indexOf(a.id) < 0; }).sort(function (x, y) { return x.nome.localeCompare(y.nome); });
     return h + '<p class="cam-nota">Quem estiver nesta lista vê a câmera no app, com a conta dela (ou a do responsável), sempre que a transmissão estiver no ar. Use para testar antes de abrir para as famílias.</p>' +
@@ -179,7 +189,7 @@
       }).join("") + "</ul>" : '<p class="cam-pil-0">Ninguém liberado ainda.</p>') +
       '<div class="cam-pil-add"><label class="sr-only" for="camPilSel">Pessoa para liberar no app</label><select class="crm-in" id="camPilSel"><option value="">' + (fora.length ? "Escolha quem vai assistir" : "Ninguém mais com acesso ao app") + "</option>" +
         fora.map(function (a) { return '<option value="' + a.id + '">' + esc(a.nome) + "</option>"; }).join("") + '</select><button class="mini-btn" type="button" data-pil="poe"' + (fora.length ? "" : " disabled") + ">Liberar no app</button></div>" +
-      '<p class="cam-nota">Só aparece aqui quem já tem acesso ao app. Para criar o acesso, abra a ficha do aluno.</p></div>';
+      '<p class="cam-nota">Só aparece aqui quem já tem acesso ao app. Para criar o acesso, abra a ficha do aluno.</p></section>';
   }
   function gravaPiloto(lista, msg) {
     P.q(function (sb) { return sb.from("camera_links").upsert({ id: ID, testadores: lista }); })
@@ -231,17 +241,25 @@
   function montaCaixa() {
     if ($("#camTx")) return;
     var end = new URL("transmitir", location.href).href, curto = end.replace(/^https?:\/\//, "");
+    /* à esquerda: a câmera em destaque (o vídeo, o estado e os botões) e, embaixo, o passo a passo para ligar o celular */
     box.innerHTML =
-      '<section class="cam-card cam-tx" id="camTx" aria-labelledby="camTxT">' +
-        '<div class="cam-h"><h4 id="camTxT">Transmissão · um celular como câmera</h4><span class="cam-st" id="camTxSt" role="status"></span></div>' +
-        '<p class="cam-nota cam-tx-det" id="camTxDet"></p>' +
-        '<p class="cam-tx-banco" id="camTxBanco" hidden><b>Falta atualizar o banco de dados.</b> Abra o Supabase, SQL Editor, New query, cole <a href="' + SQL_CAMERA + '" target="_blank" rel="noopener">este arquivo</a> inteiro e clique em Run. Depois recarregue esta página.</p>' +
-        '<div class="cam-tx-g"><div>' +
-          '<details class="cam-tx-como" id="camTxComo" open><summary>Como conectar o celular que filma</summary><ol class="cam-tx-passos">' +
-            '<li><b>Crie a entrada ao vivo na Cloudflare.</b> Em <a href="https://dash.cloudflare.com/?to=/:account/stream/inputs" target="_blank" rel="noopener">Stream, Live inputs</a>, clique em Create live input e dê o nome Tatame 1. Na entrada criada, copie os dois endereços de WebRTC. O Stream precisa estar ativado na conta (assinatura a partir de US$ 5 por mês).</li>' +
-            "<li><b>Cole os dois endereços aqui.</b> O de envio termina em <code>/webRTC/publish</code> e o de assistir em <code>/webRTC/play</code>.</li>" +
-            "<li><b>Ligue o celular que vai filmar.</b> Nele, aponte a câmera para o código ao lado ou abra <code>" + esc(curto) + "</code>, entre com a sua conta de professor e toque em Ligar. Deixe o celular deitado, no suporte e na tomada.</li>" +
-          '</ol><div id="camTxQrCasa"></div></details>' +
+      '<div class="cam-g">' +
+      '<div class="cam-tx" id="camTx">' +
+        '<section class="cam-card cam-tela" aria-labelledby="camTxT">' +
+          '<div class="cam-h"><div><p class="p2-rot">Transmissão · um celular como câmera</p><h4 id="camTxT" class="cam-nome"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cam"/></svg><span id="camTxNome"></span></h4></div>' +
+            '<span class="cam-st" id="camTxSt" role="status"></span></div>' +
+          '<p class="cam-nota cam-tx-det" id="camTxDet"></p>' +
+          '<p class="cam-tx-banco" id="camTxBanco" hidden><b>Falta atualizar o banco de dados.</b> Abra o Supabase, SQL Editor, New query, cole <a href="' + SQL_CAMERA + '" target="_blank" rel="noopener">este arquivo</a> inteiro e clique em Run. Depois recarregue esta página.</p>' +
+          '<div class="cam-tx-video" id="camTxCaixa"><svg class="ic cam-tx-ph" aria-hidden="true" focusable="false"><use href="#i-cam"/></svg><video id="camTxVideo" muted playsinline aria-label="Imagem ao vivo do tatame"></video><span class="cam-tx-pill" id="camTxPill" hidden>ao vivo</span><p class="cam-tx-msg" id="camTxMsg"></p><button class="cam-tx-cheia" type="button" data-tx="cheia" id="camTxCheia" hidden>Tela cheia</button></div>' +
+          '<div class="cam-tx-bt"><button class="mini-btn p2-ouro" type="button" data-tx="ver">Ver ao vivo</button><button class="mini-btn ghost cam-pausa" type="button" data-tx="pausa" aria-pressed="false">Pausar a transmissão agora</button></div>' +
+          '<p class="cam-nota">Sem som e sem gravação. Cada minuto assistido conta na Cloudflare, por isso o vídeo aqui para sozinho depois de 5 minutos.</p>' +
+        "</section>" +
+        '<section class="cam-card cam-passo" aria-label="Como conectar o celular que filma">' +
+          '<details class="cam-tx-como" id="camTxComo" open><summary><span class="p2-rot">Como conectar o celular que filma</span></summary><ol class="cam-tx-passos">' +
+            '<li><b>Crie a entrada ao vivo na Cloudflare.</b> <span>Em <a href="https://dash.cloudflare.com/?to=/:account/stream/inputs" target="_blank" rel="noopener">Stream, Live inputs</a>, clique em Create live input e dê o nome Tatame 1. Na entrada criada, copie os dois endereços de WebRTC. O Stream precisa estar ativado na conta (assinatura a partir de US$ 5 por mês).</span></li>' +
+            "<li><b>Cole os dois endereços aqui.</b> <span>O de envio termina em <code>/webRTC/publish</code> e o de assistir em <code>/webRTC/play</code>.</span></li>" +
+            "<li><b>Ligue o celular que vai filmar.</b> <span>Nele, aponte a câmera para o código ao lado ou abra <code>" + esc(curto) + "</code>, entre com a sua conta de professor e toque em Ligar. Deixe o celular deitado, no suporte e na tomada.</span></li>" +
+          '</ol><div class="cam-tx-qr"><div id="camTxQr" role="img" aria-label="Código para abrir a câmera no celular"></div><div><p>Aponte a câmera do celular que vai filmar para este código. Ele abre a página da câmera.</p><a class="mini-btn ghost cam-tx-abre" href="transmitir.html">Usar este aparelho como câmera</a></div></div></details>' +
           '<p class="cam-tx-salvo" id="camTxSalvo" hidden><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Os dois endereços estão salvos. O de envio não aparece de novo: ele é a chave da transmissão.</span><button class="mini-btn ghost" type="button" data-tx="trocar">Trocar os endereços</button></p>' +
           '<form class="cam-tx-form" id="camTxForm" novalidate hidden>' +
             '<label class="crm-f"><span>Endereço de envio <small>(termina em /webRTC/publish)</small></span><input class="crm-in" id="camTxEnvio" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="camTxErr"></label>' +
@@ -249,13 +267,11 @@
             '<p class="cam-tx-err" id="camTxErr" role="alert" hidden></p>' +
             '<div class="cam-tx-bt"><button class="mini-btn" type="submit">Salvar os endereços</button><button class="mini-btn ghost" type="button" data-tx="cancelar" hidden>Cancelar</button></div>' +
           "</form>" +
-        '</div><div class="cam-tx-lado">' +
-          '<div class="cam-tx-qr"><div id="camTxQr" role="img" aria-label="Código para abrir a câmera no celular"></div><div><p>Aponte a câmera do celular que vai filmar para este código. Ele abre a página da câmera.</p><a class="mini-btn ghost cam-tx-abre" href="transmitir.html">Usar este aparelho como câmera</a></div></div>' +
-          '<div class="cam-tx-video" id="camTxCaixa"><video id="camTxVideo" muted playsinline aria-label="Imagem ao vivo do tatame"></video><span class="cam-tx-pill" id="camTxPill" hidden>ao vivo</span><p class="cam-tx-msg" id="camTxMsg"></p><button class="cam-tx-cheia" type="button" data-tx="cheia" id="camTxCheia" hidden>Tela cheia</button></div>' +
-          '<div class="cam-tx-bt"><button class="mini-btn" type="button" data-tx="ver">Ver ao vivo</button><button class="mini-btn ghost cam-pausa" type="button" data-tx="pausa" aria-pressed="false">Pausar a transmissão agora</button></div>' +
-          '<p class="cam-nota">Sem som e sem gravação. Cada minuto assistido conta na Cloudflare, por isso o vídeo aqui para sozinho depois de 5 minutos.</p>' +
-        "</div></div></section>" +
-      '<div class="cam-resto" id="camResto"></div>';
+        "</section>" +
+      "</div>" +
+      '<div class="cam-dir" id="camDir"></div>' +
+      "</div>" +
+      '<div class="cam-mais" id="camMais"></div>';
     if (window.qrcode) { try { var q = window.qrcode(0, "M"); q.addData(end); q.make(); $("#camTxQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) {} }
     $("#camTxForm").addEventListener("submit", function (e) { e.preventDefault(); salvarLinks(); });
     /* enquanto a área está aberta, atualiza o estado do celular a cada 20 segundos; ao sair dela, o vídeo para */
@@ -269,14 +285,14 @@
     if (!$("#camTx")) return;
     var st = estadoTx(), tem = !!(L && L.envio_url), carregou = !!L;
     $("#camTxSt").className = "cam-st " + st.cls; $("#camTxSt").textContent = carregou ? st.t : "";
-    /* conectada: o vídeo vira o centro do cartão e os passos de instalação ficam recolhidos */
+    /* conectada: os passos de instalação ficam recolhidos (o resumo continua ali para abrir de novo) */
     var tx = $("#camTx");
     if (carregou && tx.classList.contains("pronta") !== tem) {
       tx.classList.toggle("pronta", tem);
       $("#camTxComo").open = !tem;
-      var qr = $(".cam-tx-qr", tx);
-      if (qr) (tem ? $("#camTxQrCasa") : $(".cam-tx-lado", tx)).insertAdjacentElement(tem ? "beforeend" : "afterbegin", qr);
     }
+    $("#camTxNome").textContent = (C && C.nome) || "Tatame 1";
+    $("#camTxCaixa").classList.toggle("vendo", !!(ver && ver.s && !verMsg));
     $("#camTxPill").hidden = !(ver && ver.s && !verMsg);
     $("#camTxCheia").hidden = !(ver && ver.s && !verMsg) || !$("#camTxCaixa").requestFullscreen;
     $("#camTxDet").textContent = carregou ? st.det : ""; $("#camTxDet").hidden = !carregou || !st.det;
