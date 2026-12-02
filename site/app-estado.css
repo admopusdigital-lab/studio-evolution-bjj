@@ -3,7 +3,7 @@
    2) sem conexão: barra fixa com a hora dos dados guardados; sem nada guardado, uma tela própria com "Tentar de novo";
    3) aviso de erro com ícone e cor próprios;
    4) primeiros passos (aluno sem aula registrada) e o Perfil sem a parede de zeros;
-   5) Início enxuto: faixa e meta lado a lado, a semana abre num toque; ingressos menores;
+   5) Início: faixa e meta lado a lado (o anel abre a tela da meta e do ranking), ingressos, a mensalidade e a família;
    6) Ajustes em tela própria (a engrenagem no topo do Perfil);
    7) o pedido para ativar os avisos e o recado do professor. */
 
@@ -116,42 +116,182 @@ html.ap-real #ap:not(.pronto) :is(#apBadge, #apGear) { visibility: hidden; }
 #ap .ap-novo > span:first-child { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--gold-text); box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--gold) 50%, transparent); }
 #ap .ap-novo .ic { width: 16px; height: 16px; }
 
-/* ---------- 5) Início enxuto ---------- */
-#ap .ap-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; align-items: stretch; }
-#ap .ap-duo > .ap-card { margin-top: 0; padding: 13px 12px 12px; min-width: 0; }
-#ap .ap-duo .ap-fx-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-#ap .ap-duo .ap-fx-n { font-size: 19px; }
-#ap .ap-duo .ap-fx-go { display: none; }
-#ap .ap-duo .ap-fx-g i { width: 8px; height: 19px; }
-#ap .ap-duo .ap-fx-g.kid { max-width: 100%; justify-content: flex-start; }
-#ap .ap-duo .ap-fx-bar { margin-top: 10px; }
-#ap .ap-duo .ap-fx-c { font-size: 11.5px; line-height: 1.3; }
-#ap .ap-duo .ap-goalc { display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 6px 10px; align-items: center; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
-#ap .ap-duo .ap-lb { display: block; letter-spacing: 0.08em; white-space: nowrap; }
-#ap .ap-duo .ap-fx .ap-lb { margin-bottom: 8px; }
-#ap .ap-duo .ap-goalc > .ap-lb { grid-column: 1 / -1; }
-#ap .ap-duo .ap-goal-t em { font-style: normal; }
-#ap .ap-duo .ap-ring { display: block; width: 46px; height: 46px; filter: drop-shadow(0 6px 8px oklch(0 0 0 / 0.4)); }
-#ap .ap-duo .ap-ring circle { stroke-width: 13; }
-#ap .ap-duo .ap-ring-n b { font-size: 17px; line-height: 1; text-shadow: none; }
-#ap .ap-duo .ap-goal-t { display: block; margin: 0; font: 400 16px/1.05 var(--serif); }
-#ap .ap-duo .ap-goal-t small { display: block; margin-top: 3px; font: 400 11.5px/1.2 var(--sans); color: var(--ink-2); }
-#ap .ap-duo .ap-goal-ab { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--ink-2); }
-#ap .ap-duo .ap-goal-ab .ic { width: 12px; height: 12px; transition: rotate 300ms var(--ease); rotate: 90deg; }
-#ap .ap-duo .ap-goalc[aria-expanded="true"] .ap-goal-ab .ic { rotate: -90deg; }
+/* ---------- 5) Início, Meta da semana e a família ---------- */
+/* o cartão da aula: a hora grande, "começa em" numa linha e as vagas em dez quadradinhos de tatame, com a contagem ao lado */
+#ap .ap-hero { padding: 13px 15px 14px; }
+#ap .ap-hero .ap-big { margin-top: 2px; }
+#ap .ap-hero .ap-big b { font-size: 50px; }
+#ap .ap-hero .ap-big span { font-size: 17px; }
+#ap .ap-hero .ap-sub { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+#ap .ap-vg { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+#ap .ap-vg[hidden] { display: none; }
+#ap .ap-hero .ap-dots { flex: 1; min-width: 0; display: flex; gap: 4px; margin: 0; }
+#ap .ap-hero .ap-dots i { flex: 1 1 0; max-width: 17px; height: auto; aspect-ratio: 1; border-radius: 3px;
+  background: color-mix(in oklch, var(--ink) 13%, transparent); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05); }
+#ap .ap-hero .ap-dots i.on { background: linear-gradient(180deg, #f6d27a, #d9a94a); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55), 0 3px 8px -4px color-mix(in oklch, var(--gold) 70%, transparent); }
+/* a sua vaga: o mesmo dourado com um aro */
+#ap .ap-hero .ap-dots i.me { box-shadow: 0 0 0 1.5px var(--paper-2), 0 0 0 3px var(--gold); }
+#ap .ap-vg-n { flex: none; padding-left: 10px; border-left: 1px solid color-mix(in oklch, var(--ink) 16%, transparent); font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#ap .ap-hero .ap-strip { margin-top: 9px; padding-top: 8px; gap: 9px; }
+#ap .ap-hero .ap-strip > .ic { display: none; }   /* a linha inteira já é o botão para a lista de quem vai */
+#ap .ap-hero .ap-faces .av { width: 26px; height: 26px; margin-left: -5px; font-size: 9.5px; color: var(--ink); background: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper-2), inset 0 0 0 1.5px color-mix(in oklch, var(--ink) 28%, transparent); }
+#ap .ap-hero .ap-faces .av:first-child { margin-left: 0; }
+#ap .ap-hero .ap-faces .av.more { display: none; }   /* o texto ao lado já diz "e mais 4" */
+#ap .ap-hero .ap-strip .tx { font-size: 12.5px; }
+#ap #apConfirm:not(.ok) > .ic { display: none; }
+#ap .ap-hero .ap-btnrow { margin-top: 11px; }
+#ap .ap-hero .ap-btn { min-height: 44px; }
+#ap :is(.ap-hero, .ap-go) .ap-btn { font-size: 14px; font-weight: 700; }
+
+/* faixa e meta lado a lado */
+#ap .ap-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; align-items: stretch; }
+#ap .ap-duo > .ap-card { margin-top: 0; padding: 12px 12px 12px; min-width: 0; }
+#ap .ap-duo .ap-lb { display: block; font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #ap .ap-duo > .ap-card:active { scale: 0.985; }
-#ap .ap-goalm { margin-top: 10px; padding: 14px; }
-#ap .ap-goalm[hidden] { display: none; }
-#ap .ap-goalm-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-#ap .ap-goalm .ap-goal-s { margin: 0; font-size: 12.5px; }
-#ap .ap-goalm .ap-step { margin-top: 0; flex: none; }
-#ap .ap-goalm .ap-step button { width: 32px; height: 32px; }
-#ap .ap-goalm .ap-wk { margin-top: 12px; }
+/* a faixa desenhada, curta, no alto do cartão */
+#ap .ap-fx-belt.b3d { margin: 11px 0 0; }
+#ap .ap-fx-belt.b3d::after { bottom: -9px; height: 10px; }
+#ap .ap-fx-belt .b3-in { border-radius: 4px; }
+#ap .ap-duo .ap-fx-r { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; margin-top: 9px; }
+#ap .ap-duo .ap-fx-n { font-size: 19px; line-height: 1; }
+#ap .ap-fx-gr { font-size: 14.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+#ap .ap-duo .ap-fx-g, #ap .ap-duo .ap-fx-go { display: none; }   /* os graus já estão na faixa desenhada */
+#ap .ap-duo .ap-fx-bar { height: 6px; margin-top: 9px; }
+#ap .ap-duo .ap-fx-c { margin-top: 6px; font-size: 12px; line-height: 1.3; }
+/* a meta: o anel grande no meio do cartão, com "2 de 3" e "treinos" dentro */
+#ap .ap-duo .ap-goalc { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; text-align: center; color: inherit; font: inherit; cursor: pointer; }
+#ap .ap-duo .ap-goalc > .ap-lb { align-self: stretch; text-align: left; }
+#ap .ap-ring { display: block; filter: drop-shadow(0 8px 12px oklch(0 0 0 / 0.45)); }
+#ap .ap-duo .ap-ring { width: 80px; height: 80px; margin-top: 2px; }
+#ap .ap-ring circle { stroke-width: 8; }
+#ap .ap-ring-n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+#ap .ap-ring-n b { display: block; font: 400 14px/1 var(--serif); letter-spacing: -0.01em; text-shadow: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#ap .ap-ring-n b em, #ap .ap-ring-n b span { font: inherit; color: inherit; font-style: normal; }
+#ap .ap-ring-n small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-2); }
+#ap .ap-goalc.bateu .ap-ring { animation: ap-pop 900ms cubic-bezier(.2,1.6,.4,1); }
+:root:not([data-look="black"]) #ap .ap-ring { filter: drop-shadow(0 6px 10px oklch(0.3 0.03 75 / 0.25)); }
+
+/* marcar aula: o título em letra de display e os ingressos com o dia em dourado */
+#ap .ap-sec-h { margin-top: 16px; }
+#ap .ap-sec-h .ap-lb { font: 400 14px/1 var(--serif); letter-spacing: 0.03em; color: var(--ink); }
+#ap .ap-sec-h .ap-sec-s { font-size: 12px; color: var(--ink-2); }
 #ap .ap-tix { padding-bottom: 12px; }
-#ap .ap-tk { flex-basis: 124px; padding: 11px 11px 10px; }
-#ap .ap-tk b { font-size: 24px; }
-#ap .ap-tk .t { padding-bottom: 8px; }
-#ap .ap-tk button { margin-top: 8px; }
+#ap .ap-tk { flex-basis: 122px; gap: 0; padding: 12px 11px 11px; }
+#ap .ap-tk .d { color: var(--gold-text); letter-spacing: 0.14em; }
+#ap .ap-tk b { margin-top: 6px; font-size: 27px; }
+#ap .ap-tk .t { margin-top: 3px; padding-bottom: 0; border-bottom: 0; font-size: 12.5px; }
+#ap .ap-tk button { height: 37px; margin-top: 11px; font-size: 13px; }
+
+/* mensalidade: uma linha em cartão, com o ícone, o mês e o status numa pílula */
+#ap .ap-fee { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 54px; margin-top: 16px; padding: 10px 12px 10px 14px;
+  border: 1px solid var(--vc-borda, var(--rule)); border-radius: 16px; background: var(--vc-brilho), var(--vc, var(--paper-2));
+  box-shadow: inset 0 1px 0 var(--vc-luz, transparent), 0 18px 30px -24px oklch(0 0 0 / 0.8); }
+#ap .ap-fee-i { width: 22px; height: 22px; fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#ap .ap-fee .ap-fee-t { min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+#ap .ap-fee .r { gap: 8px; }
+#ap .ap-fee .r .ok, #ap .ap-famc-st.ok { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in oklch, var(--ok) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 48%, transparent); color: var(--ok); font: 600 12px/1 var(--sans); }
+#ap .ap-fee .r .ok .ic, #ap .ap-famc-st.ok .ic { width: 12px; height: 12px; color: currentColor; stroke-width: 2.6; }
+#ap .ap-fee .r .warn { font-weight: 600; }
+
+/* ---------- a semana (abre com o toque no anel): o anel ao lado do "falta" e do ajuste, os dias embaixo e o ranking ---------- */
+#ap .ap-meta { margin-top: 20px; }
+#ap .ap-meta-t { margin-top: 4px; font: 400 21px/1.1 var(--serif); letter-spacing: -0.01em; }
+/* voltar em pílula (Loja e Ajustes) */
+#ap .ap-back-p { display: inline-flex; height: 37px; margin: 0 0 12px; padding: 0 15px 0 10px; gap: 6px; border-radius: 999px; color: var(--ink); font: 600 13px/1 var(--sans);
+  background: var(--vc-brilho), var(--vc, var(--paper-2)); box-shadow: inset 0 0 0 1px var(--vc-borda, var(--rule)), inset 0 1px 0 var(--vc-luz, transparent); }
+#ap .ap-back-p .ic { width: 16px; height: 16px; }
+#ap .ap-back-p:active { scale: 0.97; }
+#ap .ap-goalm { margin-top: 14px; padding: 14px 12px 12px; }
+#ap .ap-goalm-top { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 10px; }
+#ap .ap-ring-lg { position: relative; width: 92px; height: 92px; }
+#ap .ap-ring-lg .ap-ring-n b { font-size: 15.5px; color: var(--gold-text); }
+#ap .ap-ring-lg .ap-ring-n small { font-size: 12px; }
+#ap .ap-goalm-h { display: grid; justify-items: start; gap: 10px; min-width: 0; padding-left: 10px; border-left: 1px solid color-mix(in oklch, var(--ink) 12%, transparent); }
+#ap .ap-goalm .ap-goal-s { margin: 0; font-size: 13.5px; line-height: 1.3; font-weight: 600; color: var(--ink-2); text-wrap: balance; }
+#ap .ap-goalm .ap-step { margin: 0; padding: 3px; gap: 2px; }
+#ap .ap-goalm .ap-step button { width: 36px; height: 36px; }
+#ap .ap-goalm .ap-step span { min-width: 46px; font-size: 13px; }
+#ap .ap-goalm .ap-wk { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); }
+
+/* ranking: título à esquerda, Mês e Ano à direita; o pódio dos três primeiros e as linhas seguintes em cartões */
+#ap .ap-rank { margin-top: 24px; }
+#ap .ap-rank[hidden] { display: none; }
+#apRank .ap-rk-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+#apRank .ap-rk-h > div:first-child { display: contents; }
+#apRank .ap-rk-h .ap-lb { grid-column: 1; grid-row: 1; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#apRank .ap-rk-t { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; font: 500 13px/1.3 var(--sans); color: var(--ink-2); }
+#apRank .ap-rk-per { grid-column: 2; grid-row: 1; flex: none; padding: 3px; }
+#apRank .ap-rk-per button { min-height: 34px; padding: 0 11px; font-size: 12px; font-weight: 600; }
+#ap .ap-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+#ap .ap-pod[hidden] { display: none; }
+#ap .ap-pod li { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; min-height: 150px; padding: 14px 4px 12px; border-radius: 18px; text-align: center;
+  background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule));
+  box-shadow: inset 0 1px 0 var(--vc-luz, transparent), 0 22px 40px -28px oklch(0 0 0 / 0.8); }
+/* o primeiro no meio e mais alto; o segundo à esquerda, o terceiro à direita (a leitura continua 1, 2, 3) */
+#ap .ap-pod .p1 { order: 2; min-height: 172px; padding-top: 20px; border-top-color: color-mix(in oklch, var(--gold) 60%, var(--vc-borda, var(--rule))); }
+#ap .ap-pod .p2 { order: 1; }
+#ap .ap-pod .p3 { order: 3; }
+#ap .ap-pod li.me { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 70%, transparent), 0 22px 40px -28px oklch(0 0 0 / 0.8); }
+#ap .ap-pod .cr { position: absolute; top: -12px; left: 50%; width: 26px; translate: -50% 0; color: var(--gold); filter: drop-shadow(0 3px 6px oklch(0 0 0 / 0.4)); }
+#ap .ap-pod .cr svg { display: block; width: 100%; height: auto; fill: currentColor; }
+#ap .ap-pod-av { position: relative; display: grid; justify-items: center; margin-bottom: 2px; }
+#ap .ap-pod .av, #ap .ap-rk-av .av, #ap .ap-famc-b .av { color: var(--ink); background: var(--paper); font-family: var(--serif); font-weight: 400;
+  box-shadow: 0 0 0 3px var(--anel, var(--gold)), 0 0 0 4.5px color-mix(in oklch, var(--ink) 22%, transparent), 0 10px 18px -10px oklch(0 0 0 / 0.8); }
+#ap .ap-pod .av { width: 54px; height: 54px; font-size: 17px; }
+#ap .ap-pod .p1 .av { width: 62px; height: 62px; font-size: 19px; }
+#ap .ap-pod .mfx, #ap .ap-rk-av .mfx { position: relative; z-index: 1; margin-top: -6px; width: 42px; height: 10px; box-shadow: 0 2px 4px oklch(0 0 0 / 0.4); }
+#ap .ap-pod .pos { display: grid; place-items: center; width: 24px; height: 24px; margin: 8px 0 4px; border-radius: 50%; font: 400 12.5px/1 var(--serif); color: oklch(0.2 0.02 70);
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.5), inset 0 -2px 4px rgb(0 0 0 / 0.2); }
+#ap .ap-pod .p1 .pos { background: radial-gradient(circle at 35% 30%, #fff1b3, #e0b453 55%, #a87a26); }
+#ap .ap-pod .p2 .pos { background: radial-gradient(circle at 35% 30%, #fff, #c9ccd3 55%, #8d929c); }
+#ap .ap-pod .p3 .pos { background: radial-gradient(circle at 35% 30%, #ffd6b0, #c98a52 55%, #8a5427); }
+#ap .ap-pod b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1.25 var(--serif); }
+#ap .ap-pod .p1 b { font-size: 13px; }
+#ap .ap-pod small { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#ap .ap-voce { display: inline-block; margin-top: 5px; padding: 3px 9px; border-radius: 999px; background: var(--gold); color: #1a1408; font: 700 10.5px/1.2 var(--sans); vertical-align: 2px; }
+#ap .ap-rk b .ap-voce { margin: 0 0 0 6px; }
+#ap .ap-rk { gap: 8px; margin-top: 10px; }
+#ap .ap-rk li { grid-template-columns: 26px 44px minmax(0, 1fr) auto; gap: 10px; padding: 9px 14px 9px 10px; border-radius: 16px;
+  background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); box-shadow: inset 0 1px 0 var(--vc-luz, transparent); }
+#ap .ap-rk li.me { background: var(--vc-brilho), color-mix(in oklch, var(--gold) 12%, var(--vc, var(--paper-2))); border-color: color-mix(in oklch, var(--gold) 60%, transparent); }
+#ap .ap-rk .pos { width: 26px; height: 26px; background: color-mix(in oklch, var(--ink) 9%, transparent); box-shadow: none; color: var(--ink-2); font-size: 13px; }
+#ap .ap-rk-av { display: grid; justify-items: center; }
+#ap .ap-rk-av .av { width: 36px; height: 36px; font-size: 11.5px; box-shadow: 0 0 0 2.5px var(--anel, var(--gold)), 0 0 0 3.5px color-mix(in oklch, var(--ink) 22%, transparent); }
+#ap .ap-rk-av .mfx { margin-top: -5px; width: 30px; height: 7px; }
+#ap .ap-rk b { font: 400 14.5px/1.2 var(--serif); }
+#ap .ap-rk .n { font: 500 13px/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
+#ap .ap-rk li.ap-rk-vazio { display: block; background: none; border: 0; box-shadow: none; }
+#ap .ap-rk-eu { margin-top: 10px; }
+
+/* ---------- a família no Início: um cartão por pessoa, a câmera e a mensalidade logo abaixo ---------- */
+#ap.familia .ap-view[data-view="inicio"] { display: flex; flex-direction: column; }
+#ap.familia .ap-view[data-view="inicio"] > * { flex-shrink: 0; order: 9; }
+#ap.familia .ap-view[data-view="inicio"] > :is(#apDate, #apHello) { order: 1; }
+#ap.familia .ap-view[data-view="inicio"] > [data-fam] { order: 2; }
+#ap.familia .ap-view[data-view="inicio"] > #apBv { order: 3; }
+#ap.familia .ap-view[data-view="inicio"] > #apCam { order: 4; }
+#ap.familia .ap-view[data-view="inicio"] > #apFee { order: 5; }
+#ap.familia #apHero { display: none; }
+#ap .ap-view[data-view="inicio"] > [data-fam] { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; overflow: visible; }
+#ap .ap-view[data-view="inicio"] > [data-fam][hidden] { display: none; }
+#ap .ap-famc { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border-radius: 18px;
+  background: var(--vc-brilho), var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); border-top-color: color-mix(in oklch, var(--gold) 30%, var(--vc-borda, var(--rule)));
+  box-shadow: inset 0 1px 0 var(--vc-luz, transparent), 0 20px 36px -26px oklch(0 0 0 / 0.85); }
+#ap .ap-famc-b { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#ap .ap-famc-b:active { opacity: 0.75; }
+#ap .ap-famc-b .av { flex: none; width: 42px; height: 42px; margin: 4px; font-size: 14px; }
+#ap .ap-famc-b .tx { display: grid; justify-items: start; gap: 3px; min-width: 0; padding-left: 10px; border-left: 1px solid color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-famc-b b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/1.15 var(--serif); }
+#ap .ap-famc-b small { font-size: 12px; line-height: 1.3; color: var(--ink-2); }
+#ap .ap-famc-b .mfx { width: 52px; height: 11px; margin-top: 3px; }
+#ap .ap-famc-m { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #f6d27a, #d9a94a); color: #1a1408; font: 700 13px/1 var(--sans); box-shadow: var(--m-botao, 0 8px 18px -10px oklch(0 0 0 / 0.6)); }
+#ap .ap-famc-m .ic { width: 15px; height: 15px; stroke-width: 2; }
+#ap .ap-famc-m:active { translate: 0 1px; }
+#ap .ap-famc-m.loading { opacity: 0.6; pointer-events: none; }
+#ap .ap-famc-st { max-width: 104px; font-size: 11.5px; line-height: 1.3; color: var(--ink-2); text-align: right; }
 
 /* ---------- 6) Ajustes ---------- */
 #ap .app-top .app-gear { margin-left: auto; }

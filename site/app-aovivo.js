@@ -71,13 +71,17 @@
       card = document.createElement("div");
       card.className = "ap-card ap-cam"; card.id = "apCam";
       card.innerHTML = '<p class="ap-lb gold"><span>Câmera do tatame</span><span class="ap-cam-vivo" id="apCamVivo" hidden>ao vivo</span></p>' +
-        '<p class="ap-cam-t" id="apCamT"></p><p class="ap-sub" id="apCamS"></p>' +
-        '<button class="ap-btn" type="button" id="apCamVer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span id="apCamVerT">Assistir ao vivo</span></button>';
+        /* a "tela" não mostra imagem da câmera (ela só existe na tela Ao vivo): é o atalho grande para abrir, com o nome da câmera */
+        '<div class="ap-cam-tela" id="apCamTela" aria-hidden="true" hidden><span class="ap-cam-nome" id="apCamNome"></span><span class="pl"><svg viewBox="0 0 24 24" focusable="false"><use href="#i-tri"/></svg></span></div>' +
+        '<div class="ap-cam-r"><div class="ap-cam-x"><p class="ap-cam-t" id="apCamT"></p><p class="ap-sub" id="apCamS"></p></div>' +
+        '<button class="ap-btn" type="button" id="apCamVer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-tri"/></svg><span id="apCamVerT">Assistir</span></button></div>';
       hero.insertAdjacentElement("afterend", card);
       $("apCamVer").addEventListener("click", abrir);
+      $("apCamTela").addEventListener("click", abrir);
     }
     var t, s, px = transmissoes(1)[0];
-    if (D.ao_vivo) { t = (D.turma || "Aula") + " no ar agora"; s = "Sem som e sem gravação. Só quem o professor liberou assiste."; }
+    /* no cartão, a frase curta; a regra inteira (quem vê, quando, sem som, sem gravação) está na tela Ao vivo */
+    if (D.ao_vivo) { t = (D.turma || "Aula") + " no ar agora"; s = "Sem som e sem gravação."; }
     else if (D.pausada) { t = "Transmissão pausada"; s = "O professor pausou a câmera. Ela volta quando ele retomar."; }
     else { t = "Fora do ar"; s = px ? "Próxima transmissão: " + px.n + ", " + dia(px).toLowerCase() + " às " + hora(px.ini) + "." : "Sem transmissão prevista na grade."; }
     card.classList.toggle("on", !!D.ao_vivo);
@@ -85,12 +89,16 @@
     $("apCamT").textContent = t;
     $("apCamS").textContent = s;
     $("apCamVer").classList.toggle("ghost", !D.ao_vivo);
-    $("apCamVerT").textContent = D.ao_vivo ? "Assistir ao vivo" : "Ver a câmera";
+    $("apCamVerT").textContent = D.ao_vivo ? "Assistir" : "Ver a câmera";
+    $("apCamTela").hidden = !D.ao_vivo;
+    $("apCamNome").textContent = D.nome || "Tatame";
   }
 
   /* ---------- a tela Ao vivo ---------- */
   var IC = {
     cadeado: '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>',
+    relogio: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    volta: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     escudo: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.2-7 9.8-4.1-1.6-7-5.4-7-9.8V5.8z"/></svg>',
     mudo: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>',
     cheia: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 9V5h4M20 15v4h-4M16 5h4v4M8 19H4v-4"/></svg>'
@@ -101,8 +109,9 @@
     /* a tela pode rolar sem ter botão nenhum (câmera fechada): ela mesma recebe o foco do teclado */
     tela.tabIndex = 0;
     tela.innerHTML = '<div class="ap-vv">' +
-      '<div class="ap-vv-h"><h2 class="ap-hi" id="apVvT" tabindex="-1">Ao vivo</h2><span class="ap-vv-pill" id="apVvPill" hidden><i aria-hidden="true"></i>Ao vivo</span></div>' +
-      '<p class="ap-vv-sub" id="apVvSub"></p>' +
+      '<div class="ap-vv-h"><button class="ap-vv-back" type="button" id="apVvBack" aria-label="Voltar ao Início">' + IC.volta + "</button>" +
+        '<div class="ap-vv-tt"><div class="ap-vv-tr"><h2 class="ap-hi" id="apVvT" tabindex="-1">Ao vivo</h2><span class="ap-vv-pill" id="apVvPill" hidden><i aria-hidden="true"></i>Ao vivo</span></div>' +
+        '<p class="ap-vv-sub" id="apVvSub"></p></div></div>' +
       /* no ar */
       '<div id="apVvOn" hidden>' +
         '<div class="ap-vv-lugar" id="apVvLugar"><div class="ap-vv-v" id="apVvV"><video id="apVvVideo" muted playsinline aria-label="Imagem ao vivo do tatame"></video>' +
@@ -111,8 +120,6 @@
           '<span class="ap-vv-ctl"><span class="ap-vv-b" role="img" aria-label="A transmissão não tem som">' + IC.mudo + "</span>" +
           '<button class="ap-vv-b" type="button" id="apVvCheia" aria-label="Virar a tela e ver o vídeo deitado">' + IC.cheia + "</button></span>" +
           '<button class="ap-vv-volta" type="button" id="apVvVolta" hidden>Voltar ao normal</button></div></div>' +
-        '<div class="ap-vv-tempo" id="apVvTempo"><span id="apVvFeito"></span><span id="apVvFalta"></span></div>' +
-        '<div class="ap-vv-bar" id="apVvBarW" aria-hidden="true"><i id="apVvBar"></i></div>' +
       "</div>" +
       /* fechada */
       '<div id="apVvOff" hidden>' +
@@ -122,8 +129,12 @@
         '<p class="ap-vv-nota">A transmissão fica aberta só durante a aula.</p>' +
       "</div>" +
       '<div class="ap-vv-priv"><span aria-hidden="true">' + IC.escudo + '</span><p>Só quem o professor liberou vê esta câmera, e só no horário da aula. Sem som. Nada é gravado.</p></div>' +
+      /* no ar: a hora em que a aula termina, quanto falta e uma linha fina com o andamento da aula */
+      '<div class="ap-vv-tempo" id="apVvTempo" hidden><span class="ap-vv-ti" aria-hidden="true">' + IC.relogio + '</span><span id="apVvFeito"></span><span id="apVvFalta"></span>' +
+        '<span class="ap-vv-bar" id="apVvBarW" aria-hidden="true"><i id="apVvBar"></i></span></div>' +
       "</div>";
     $("apVvCheia").addEventListener("click", deitar);
+    $("apVvBack").addEventListener("click", function () { if (window.EvoApp && EvoApp.ir) EvoApp.ir("inicio"); });
     $("apVvVolta").addEventListener("click", levantar);
     /* a imagem chegou, ou mudou de formato (o celular-câmera foi virado): a caixa acompanha */
     ["loadedmetadata", "resize"].forEach(function (ev) { $("apVvVideo").addEventListener(ev, forma); });
@@ -153,20 +164,21 @@
     $("apVvPill").hidden = !vivo;
     if (vivo) {
       var a = noAr(), agora = Date.now(), dq = a ? deQuem(a.tk) : "";
-      $("apVvSub").textContent = (D.turma || "Aula") + (dq ? " · aula " + dq : "") + (a ? " · termina às " + hora(a.fim) : "");
+      $("apVvSub").textContent = (D.turma || "Aula") + " · " + (D.nome || "Tatame") + (dq ? " · aula " + dq : "");
       $("apVvCam").textContent = D.nome || "Tatame";
       var h = new Date(); $("apVvRel").textContent = two(h.getHours()) + ":" + two(h.getMinutes());
       var nome = (Acesso.sessao() || {}).nome || "", marca = $("apVvMarca");
       marca.textContent = nome; marca.hidden = !D.marca || !nome;
-      $("apVvTempo").hidden = $("apVvBarW").hidden = !a;
+      $("apVvTempo").hidden = !a;
       if (a) {
         var feito = Math.round((agora - a.ini) / 60000), resta = Math.max(0, Math.round((a.fim - agora) / 60000));
-        $("apVvFeito").textContent = feito < 1 ? "A aula já vai começar" : feito + " min de aula";
+        $("apVvFeito").textContent = feito < 1 ? "A aula já vai começar" : "A aula termina às " + hora(a.fim);
         $("apVvFalta").textContent = resta === 1 ? "falta 1 min" : "faltam " + resta + " min";
         $("apVvBar").style.width = Math.max(0, Math.min(100, (agora - a.ini) / (a.fim - a.ini) * 100)).toFixed(1) + "%";
       }
       return;
     }
+    $("apVvTempo").hidden = true;
     var l = D ? transmissoes(3) : [], px = l[0];
     $("apVvSub").textContent = D && D.pausada ? "O professor pausou a transmissão." : "A câmera do tatame está fechada agora.";
     var dq2 = px ? deQuem(px.tk) : "";

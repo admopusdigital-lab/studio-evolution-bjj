@@ -1,19 +1,26 @@
-/* App · tela Ao vivo (a câmera do tatame). A tela é montada por app-aovivo.js dentro de #ap, com a barra de baixo.
+/* App · tela Ao vivo (a câmera do tatame) e o cartão da câmera no Início. A tela é montada por app-aovivo.js dentro de #ap, com a barra de baixo.
    A caixa do vídeo (.ap-vv-v) tem regras sem #ap na frente de propósito: no iPhone, ao virar a tela, ela sai da área
    ampliada do app e vai para a página (classe .solta), e precisa levar o próprio estilo. */
 
-/* ---------- cabeçalho ---------- */
-#ap .ap-vv-h { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
-#ap .ap-vv-h .ap-hi { margin: 0; outline: none; text-transform: none; }
-#ap .ap-vv-pill { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 9px; font: 700 10.5px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
-  background: color-mix(in oklch, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 24%, transparent); }
+/* ---------- cabeçalho: voltar redondo, "Ao vivo" grande com o selo vermelho e, embaixo, a turma e a câmera ---------- */
+#ap .ap-vv-h { display: flex; align-items: flex-start; gap: 12px; margin-top: 4px; }
+#ap .ap-vv-back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-top: 1px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--ink);
+  background: var(--m-vidro, var(--paper-2)); box-shadow: var(--m-dentro, none), inset 0 0 0 1px var(--vc-borda, var(--rule)); }
+#ap .ap-vv-back:active { scale: 0.94; }
+#ap .ap-vv-back .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ap .ap-vv-tt { flex: 1; min-width: 0; }
+#ap .ap-vv-tr { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 40px; }
+#ap .ap-vv-h .ap-hi { margin: 0; outline: none; text-transform: none; font-size: 27px; line-height: 1.1; }
+/* o selo: vermelho cheio, letra branca (contraste acima de 4,5:1), ponto que pulsa */
+#ap .ap-vv-pill { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 8px; font: 700 10.5px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
+  background: oklch(0.53 0.2 27); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 8px 18px -8px oklch(0.53 0.2 27 / 0.8); }
 #ap .ap-vv-pill[hidden] { display: none; }
-#ap .ap-vv-pill i { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.6 0.23 27); box-shadow: 0 0 0 0 oklch(0.6 0.23 27 / 0.55); animation: ap-vv-pulso 1800ms ease-out infinite; }
-@keyframes ap-vv-pulso { 0% { box-shadow: 0 0 0 0 oklch(0.6 0.23 27 / 0.55); } 70%, 100% { box-shadow: 0 0 0 7px oklch(0.6 0.23 27 / 0); } }
-#ap .ap-vv-sub { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+#ap .ap-vv-pill i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 oklch(1 0 0 / 0.6); animation: ap-vv-pulso 1800ms ease-out infinite; }
+@keyframes ap-vv-pulso { 0% { box-shadow: 0 0 0 0 oklch(1 0 0 / 0.6); } 70%, 100% { box-shadow: 0 0 0 6px oklch(1 0 0 / 0); } }
+#ap .ap-vv-sub { margin-top: 3px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
 
 /* ---------- no ar: o vídeo ---------- */
-#ap .ap-vv-lugar { position: relative; margin: 14px -6px 0; aspect-ratio: 16 / 9; border-radius: 20px; background: #0c0b0a; }
+#ap .ap-vv-lugar { position: relative; margin: 16px -6px 0; aspect-ratio: 16 / 9; border-radius: 20px; background: #0c0b0a; }
 @supports not (aspect-ratio: 1) { #ap .ap-vv-lugar { height: 0; padding-top: 56.25%; } }
 /* a altura (e, com a imagem em pé, a largura) vem do app, pela forma da imagem que chega; em pé, a caixa fica centrada */
 #ap .ap-vv-lugar[style*="height"] { aspect-ratio: auto; }
@@ -33,8 +40,8 @@
 .ap-vv-marca[hidden] { display: none; }
 .ap-vv-msg { position: relative; margin: 0; padding: 10px 14px; border-radius: 12px; background: oklch(0.12 0.005 75 / 0.72); text-align: center; font: 500 12.5px/1.4 var(--sans, system-ui, sans-serif); color: #e9e3d8; }
 .ap-vv-msg[hidden], .ap-vv-msg:empty { display: none; }
-.ap-vv-ctl { position: absolute; right: 9px; bottom: 9px; display: flex; gap: 7px; }
-.ap-vv-b { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: oklch(0.14 0.005 75 / 0.74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; }
+.ap-vv-ctl { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; }
+.ap-vv-b { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: oklch(0.14 0.005 75 / 0.74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; }
 button.ap-vv-b { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button.ap-vv-b:active { scale: 0.94; }
 .ap-vv-b .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -50,10 +57,16 @@ button.ap-vv-b:active { scale: 0.94; }
 .ap-vv-v.solta .ap-vv-ctl button { display: none; }
 .ap-vv-v.solta .ap-vv-volta { top: 16px; min-height: 44px; }
 
-#ap .ap-vv-tempo { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* a hora em que a aula termina: uma linha em cartão, com o relógio, quanto falta e o andamento numa linha fina embaixo */
+#ap .ap-vv-tempo { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 14px; margin-top: 12px; padding: 13px 16px 14px 14px; border-radius: 16px; overflow: hidden;
+  background: var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); font-variant-numeric: tabular-nums; }
 #ap .ap-vv-tempo[hidden], #ap .ap-vv-bar[hidden] { display: none; }
-#ap .ap-vv-bar { height: 6px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in oklch, var(--ink) 13%, transparent); }
-#ap .ap-vv-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #f2cf7a, var(--gold)); transition: width 900ms var(--ease); }
+#ap .ap-vv-ti { grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; padding: 0 14px 0 2px; border-right: 1px solid color-mix(in oklch, var(--ink) 14%, transparent); }
+#ap .ap-vv-ti .ic { width: 22px; height: 22px; color: var(--gold-text); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#ap #apVvFeito { font-size: 15px; font-weight: 600; color: var(--ink); }
+#ap #apVvFalta { grid-column: 2; font-size: 12px; color: var(--ink-2); }
+#ap .ap-vv-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; overflow: hidden; background: color-mix(in oklch, var(--ink) 10%, transparent); }
+#ap .ap-vv-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f2cf7a, var(--gold)); transition: width 900ms var(--ease); }
 
 /* ---------- fechada ---------- */
 #ap .ap-vv-lock { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 164px; margin-top: 16px; padding: 22px 18px; border-radius: 22px; text-align: center;
@@ -72,11 +85,35 @@ button.ap-vv-b:active { scale: 0.94; }
 #ap .ap-vv-nota { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--ink-2); }
 
 /* ---------- privacidade ---------- */
-#ap .ap-vv-priv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 16px; padding: 13px 14px; border-radius: 16px;
+#ap .ap-vv-priv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 16px; padding: 14px 16px 14px 14px; border-radius: 18px;
   background: var(--vc, var(--paper-2)); border: 1px solid var(--vc-borda, var(--rule)); }
 #ap .ap-vv-priv > span { align-self: stretch; display: grid; place-items: center; padding: 0 14px 0 2px; border-right: 1px solid color-mix(in oklch, var(--ink) 14%, transparent); }
 #ap .ap-vv-priv .ic { width: 22px; height: 22px; color: var(--gold-text); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-#ap .ap-vv-priv p { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+#ap .ap-vv-priv p { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce) { #ap .ap-vv-pill i { animation: none; } #ap .ap-vv-bar i { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .ap-vv-tag, .ap-vv-b { -webkit-backdrop-filter: none; backdrop-filter: none; background: oklch(0.14 0.005 75 / 0.9); } }
+
+/* ---------- o cartão no Início: o selo AO VIVO, a "tela" com o nome da câmera, a turma e o botão ao lado ---------- */
+#ap .ap-cam .ap-lb { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#ap .ap-cam-vivo { padding: 5px 10px; border-radius: 999px; background: oklch(0.53 0.2 27); color: #fff; font: 700 10.5px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 6px 14px -6px oklch(0.53 0.2 27 / 0.8); }
+/* sem imagem da câmera aqui (ela só passa na tela Ao vivo): um tatame visto de cima, desenhado, com o nome da câmera e o play */
+#ap .ap-cam-tela { position: relative; display: grid; place-items: center; margin-top: 12px; aspect-ratio: 16 / 5.8; border-radius: 14px; overflow: hidden; cursor: pointer;
+  background: radial-gradient(70% 90% at 50% 40%, oklch(0.36 0.006 260 / 0.9), transparent 75%),
+    repeating-linear-gradient(0deg, oklch(1 0 0 / 0.05) 0 1px, transparent 1px 26px), repeating-linear-gradient(90deg, oklch(1 0 0 / 0.05) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, oklch(0.2 0.006 260), oklch(0.13 0.005 260));
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1), inset 0 -30px 40px -20px oklch(0 0 0 / 0.6); }
+#ap .ap-cam-tela[hidden] { display: none; }
+#ap .ap-cam-tela:active { scale: 0.985; }
+#ap .ap-cam-nome { position: absolute; left: 9px; top: 9px; padding: 5px 9px; border-radius: 8px; background: oklch(0.14 0.005 75 / 0.74); color: #fff; font: 600 11.5px/1 var(--sans); }
+#ap .ap-cam-nome:empty { display: none; }
+#ap .ap-cam-tela .pl { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: oklch(0.985 0.003 90 / 0.94); color: oklch(0.16 0.01 70); box-shadow: 0 12px 24px -8px oklch(0 0 0 / 0.8); }
+#ap .ap-cam-tela .pl svg { width: 16px; height: 16px; margin-left: 3px; fill: currentColor; }
+#ap .ap-cam-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; }
+#ap .ap-cam-x { min-width: 0; }
+#ap .ap-cam-t { margin-top: 0; font: 400 16px/1.15 var(--serif); letter-spacing: -0.01em; text-transform: none; }
+#ap .ap-cam-r .ap-sub { margin-top: 4px; font-size: 12px; line-height: 1.35; }
+#ap .ap-cam-r .ap-btn { width: auto; min-height: 44px; margin: 0; padding: 0 14px; font-weight: 700; }
+#ap .ap-cam-r .ap-btn .ic { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+@media (prefers-reduced-motion: reduce) { #ap .ap-cam-tela:active, #ap .ap-vv-back:active { scale: none; } }
