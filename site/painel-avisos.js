@@ -73,19 +73,25 @@
           '<p class="rec-nome"><button type="button" class="rec-lk" id="recNome">Inserir o primeiro nome</button><span id="recDica">Onde estiver <i class="rec-var">nome</i>, cada aluno lê o próprio nome.</span></p></div>' +
         '<fieldset class="rec-fs"><legend class="rec-lg">Ao tocar no aviso, o app abre em</legend><div class="chips" role="group" aria-label="Tela do app">' +
           TELAS.map(function (t) { return '<button type="button" data-tela="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div></fieldset>" +
-      "</form>" +
-      '<aside class="rec-lado" aria-label="Prévia, alcance e envio">' +
-        '<section class="cam-card" aria-labelledby="recPvH"><div class="cam-h"><h4 id="recPvH">Como chega no celular</h4></div>' +
-          '<div class="rec-tela"><p class="rec-hora" id="recHora" aria-hidden="true"></p>' +
-            '<div class="rec-not"><img src="img/app/icone-192.png" alt="" width="34" height="34"><div><p class="rec-not-h"><span>Studio Evolution</span><span>agora</span></p><b id="recPvT"></b><p id="recPvC"></p></div></div></div>' +
-          '<p class="cam-nota" id="recPvN"></p></section>' +
-        '<section class="cam-card" aria-labelledby="recAlH"><div class="cam-h"><h4 id="recAlH">Alcance deste aviso</h4></div>' +
-          '<p class="rec-alc" id="recAlc"></p><div class="rec-bar" aria-hidden="true"><i id="recAlcB"></i></div><p class="cam-nota" id="recAlcS"></p></section>' +
+        /* o envio fecha o formulário: o botão grande é a ação da tela */
         '<div class="rec-fim"><p class="pu-e" id="recErr" role="alert" hidden></p>' +
-          '<div class="rec-env"><button class="mini-btn" type="submit" form="recForm" id="recEnv"></button><button class="mini-btn ghost" type="button" id="recNao" hidden>Cancelar</button></div></div>' +
+          '<div class="rec-env"><button class="mini-btn p2-ouro" type="submit" id="recEnv"></button><button class="mini-btn ghost" type="button" id="recNao" hidden>Cancelar</button></div></div>' +
+      "</form>" +
+      /* no meio, o celular com a tela travada e a notificação como ela chega */
+      '<section class="cam-card rec-pv" aria-labelledby="recPvH"><h4 class="sr-only" id="recPvH">Como chega no celular</h4>' +
+        '<div class="rec-fone"><div class="rec-tela"><span class="rec-ilha" aria-hidden="true"></span>' +
+          '<svg class="ic rec-cad" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><p class="rec-hora" id="recHora" aria-hidden="true"></p>' +
+          '<div class="rec-not"><img src="img/app/icone-192.png" alt="" width="34" height="34"><div><p class="rec-not-h"><span>Studio Evolution</span><span>agora</span></p><b id="recPvT"></b><p id="recPvC"></p></div></div>' +
+          '<span class="rec-fone-pe" aria-hidden="true"><i></i><i></i></span><span class="rec-fone-barra" aria-hidden="true"></span></div></div>' +
+        '<p class="cam-nota" id="recPvN"></p></section>' +
+      /* à direita, quantos recebem na hora e o que já foi enviado */
+      '<aside class="rec-lado" aria-label="Alcance e histórico">' +
+        '<section class="cam-card rec-alc-c" aria-labelledby="recAlH"><div class="cam-h"><h4 id="recAlH">Alcance deste aviso</h4></div>' +
+          '<div class="rec-alc-g"><div class="rec-anel" id="recAnel" aria-hidden="true"><b id="recAlcN"></b><span id="recAlcDe"></span></div>' +
+          '<p class="rec-alc" id="recAlc"></p></div><p class="cam-nota" id="recAlcS"></p></section>' +
+        '<section class="cam-card rec-hist" aria-labelledby="recHiH"><div class="cam-h"><h4 id="recHiH">Últimos avisos enviados</h4></div><ul class="rec-h" id="recH"><li class="rec-vazio">Carregando…</li></ul></section>' +
       "</aside>" +
-      "</div>" +
-      '<section class="cam-card rec-hist" aria-labelledby="recHiH"><div class="cam-h"><h4 id="recHiH">Últimos avisos enviados</h4></div><ul class="rec-h" id="recH"><li class="rec-vazio">Carregando…</li></ul></section>';
+      "</div>";
     liga();
     pinta();
   }
@@ -123,18 +129,24 @@
     $("#recTitN").textContent = $("#recTit").value.length + " de " + MAX_T;
     $("#recTxtN").textContent = $("#recTxt").value.length + " de " + MAX_C;
   }
+  /* o anel do alcance: o número grande no meio e a parte com aviso ativo em ouro */
+  function anel(n, de, frac) {
+    $("#recAlcN").textContent = n; $("#recAlcDe").textContent = de;
+    $("#recAnel").style.setProperty("--p", Math.round(frac * 100) + "%");
+  }
   function pintaAlcance() {
     var l = alvo(), y = l.length, x = l.filter(function (a) { return aparelhos(a) > 0; }).length, sem = l.filter(function (a) { return !temConta(a); }).length;
     var el = $("#recAlc"), s = $("#recAlcS");
-    if (!y) { el.innerHTML = "Escolha quem vai receber."; $("#recAlcB").style.width = "0%"; s.textContent = ""; return; }
+    if (!y) { anel("0", "", 0); el.textContent = "Escolha quem vai receber."; s.textContent = ""; return; }
     if (!ALC) {
-      el.innerHTML = "<b>" + y + "</b>" + (y === 1 ? "aluno" : "alunos") + " neste envio";
-      $("#recAlcB").style.width = "0%";
+      anel(String(y), y === 1 ? "aluno" : "alunos", 0);
+      /* o anel é só desenho: o leitor de tela ouve os números aqui */
+      el.innerHTML = '<span class="sr-only">' + plural(y, "aluno", "alunos") + " </span>neste envio";
       s.textContent = semBanco ? "Para ver quem está com o aviso ativo no celular, falta atualizar o banco (aviso no topo)." : "Conferindo quem está com o aviso ativo no celular…";
       return;
     }
-    el.innerHTML = "<b>" + x + "</b>de " + y + (y === 1 ? " aluno" : " alunos") + " com aviso ativo no celular";
-    $("#recAlcB").style.width = Math.round(x / y * 100) + "%";
+    anel(String(x), "de " + y, x / y);
+    el.innerHTML = '<span class="sr-only">' + x + " de " + plural(y, "aluno", "alunos") + " </span>com aviso ativo no celular";
     s.textContent = (x === y ? "Todos recebem a notificação na hora." : "Quem não tem vê o recado ao abrir o app.") +
       (sem ? " " + (sem === 1 ? "1 ainda não tem conta no app e não recebe." : sem + " ainda não têm conta no app e não recebem.") : "");
   }
@@ -201,9 +213,11 @@
         ul.innerHTML = l.map(function (x) {
           var k = c[x.id];
           /* "todos" e a turma ganham a contagem; o envio por escolha já diz o nome ou quantos são */
-          return "<li><b>" + marcaNome(x.titulo) + "</b><span>" + marcaNome(x.corpo) + "</span><small>" + quando(x.criado_em) + " · para " + esc(ROT[x.para] || x.para) +
+          /* o ícone diz se foi para um grupo (todos ou a turma) ou para gente escolhida */
+          return '<li><span class="rec-h-ic" aria-hidden="true"><svg class="ic" focusable="false"><use href="#' + (ROT[x.para] ? "i-users" : "i-bell") + '"/></svg></span><div>' +
+            "<b>" + marcaNome(x.titulo) + "</b><span>" + marcaNome(x.corpo) + "</span><small>" + quando(x.criado_em) + " · para " + esc(ROT[x.para] || x.para) +
             (k && ROT[x.para] ? " (" + plural(k.n, "aluno", "alunos") + ")" : "") + " · " + (x.aparelhos === 1 ? "1 celular recebeu" : x.aparelhos + " celulares receberam") +
-            (k ? " · " + (k.lidos === k.n && k.n > 1 ? "todos leram" : k.lidos === 1 ? "1 leu" : k.lidos + " leram") : "") + "</small></li>";
+            (k ? " · " + (k.lidos === k.n && k.n > 1 ? "todos leram" : k.lidos === 1 ? "1 leu" : k.lidos + " leram") : "") + "</small></div></li>";
         }).join("");
       });
     }).catch(function (e) {
@@ -298,11 +312,12 @@
     $("#recForm").addEventListener("submit", function (e) { e.preventDefault(); enviar(); });
   }
 
-  /* a ficha do aluno e o Hoje abrem a aba já com a pessoa escolhida (sem id: só no modo de escolher) */
+  /* a ficha do aluno, o Hoje e a seleção da lista de Alunos abrem a aba já com as pessoas escolhidas
+     (um id ou uma lista de ids; sem id: só no modo de escolher) */
   P.avisoPara = function (id) {
     monta();
     E.modo = "escolher"; E.confirma = false; E.busca = "";
-    if (id) { E.ids = {}; E.ids[id] = 1; }
+    if (id) { E.ids = {}; [].concat(id).forEach(function (x) { E.ids[x] = 1; }); }
     $("#recBusca").value = "";
     P.go("avisos", true);
     pinta();

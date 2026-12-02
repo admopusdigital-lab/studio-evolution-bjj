@@ -244,18 +244,29 @@ body.pr { background: var(--paper); }
 
       <!-- Alunos -->
       <section class="dv" data-v="alunos" aria-labelledby="t-alunos">
-        <div class="dv-h"><div><p class="dv-k" id="alK"></p><h3 id="t-alunos">Alunos</h3></div><p>Sem treinar: 14 dias ou mais. Toque no nome para abrir a ficha.</p></div>
-        <div class="crm-bar al-bar">
-          <label class="crm-search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Buscar aluno</span><input class="crm-in" type="search" id="alQ" placeholder="Buscar por nome" autocomplete="off"></label>
-          <div class="chips" id="alChips" role="group" aria-label="Filtrar alunos"></div>
-          <button class="mini-btn crm-add" type="button" id="alAdd" aria-expanded="false" aria-controls="alForm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar aluno</button>
+        <div class="dv-h p2-h"><div><p class="dv-k" id="alK"></p><h3 id="t-alunos">Alunos</h3></div>
+          <div class="crm-bar al-bar p2-ferr">
+            <label class="crm-search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Buscar aluno</span><input class="crm-in" type="search" id="alQ" placeholder="Buscar por nome" autocomplete="off"></label>
+            <button class="mini-btn crm-add p2-ouro" type="button" id="alAdd" aria-expanded="false" aria-controls="alForm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar aluno</button>
+          </div>
         </div>
+        <div class="chips al-chips" id="alChips" role="group" aria-label="Filtrar alunos"></div>
         <form class="crm-form" id="alForm" aria-labelledby="alFormT" novalidate hidden></form>
-        <table class="tbl" id="alTbl">
-          <thead><tr><th scope="col">Aluno</th><th scope="col">Faixa</th><th scope="col" class="hide-s">Para o grau</th><th scope="col" class="hide-s">4 semanas</th><th scope="col">Última aula</th><th scope="col">Mensalidade</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div class="p2-cx al-cx">
+          <table class="tbl" id="alTbl">
+            <thead><tr><th scope="col" class="c-sel"><label class="al-ck"><input type="checkbox" id="alTodos" aria-label="Selecionar todos os alunos da lista"></label></th><th scope="col">Aluno</th><th scope="col">Faixa</th><th scope="col" class="hide-s">Rumo ao grau</th><th scope="col" class="hide-s"><span class="al-th-l">Últimas </span>4 semanas</th><th scope="col">Última aula</th><th scope="col">Mensalidade</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="p2-nota" id="alNota">Sem treinar: 14 dias ou mais. Toque no nome para abrir a ficha.</p>
         <div class="empty-big" id="alEmpty" hidden></div>
+        <!-- aparece com aluno marcado na lista: as ações em lote (aviso pelo app e a planilha) -->
+        <div class="al-lote" id="alLote" role="region" aria-label="Ações para os alunos marcados" hidden>
+          <b id="alLoteN" aria-live="polite"></b>
+          <button class="mini-btn p2-ouro" type="button" data-lote="aviso"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>Enviar aviso</button>
+          <button class="mini-btn ghost" type="button" data-lote="exportar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-down"/></svg>Exportar</button>
+          <button class="mini-btn ghost" type="button" data-lote="limpar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Limpar</button>
+        </div>
       </section>
 
       <!-- Graduações -->
@@ -370,24 +381,26 @@ body.pr { background: var(--paper); }
 
       <!-- Interessados -->
       <section class="dv" data-v="leads" aria-labelledby="t-leads">
-        <div class="dv-h"><div><p class="dv-k" id="ldK"></p><h3 id="t-leads">Interessados</h3></div><p>Os pedidos de aula experimental do site entram aqui sozinhos. Os outros contatos, o professor adiciona.</p></div>
-        <div class="crm-bar">
-          <label class="crm-search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Buscar contato</span><input class="crm-in" type="search" id="ldQ" placeholder="Buscar por nome ou WhatsApp" autocomplete="off"></label>
-          <div class="seg ld-modo" role="group" aria-label="Como mostrar"><button type="button" data-modo="quadro" aria-pressed="true">Quadro</button><button type="button" data-modo="lista" aria-pressed="false">Lista</button></div>
-          <div class="chips" id="ldChips" role="group" aria-label="Filtrar por etapa"></div>
-          <button class="mini-btn crm-add" type="button" id="ldAdd" aria-expanded="false" aria-controls="ldForm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar contato</button>
+        <div class="dv-h p2-h"><div><p class="dv-k" id="ldK"></p><h3 id="t-leads">Interessados</h3></div>
+          <div class="crm-bar p2-ferr ld-ferr">
+            <label class="crm-search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Buscar contato</span><input class="crm-in" type="search" id="ldQ" placeholder="Buscar por nome ou WhatsApp" autocomplete="off"></label>
+            <div class="seg ld-modo" role="group" aria-label="Como mostrar"><button type="button" data-modo="quadro" aria-pressed="true">Quadro</button><button type="button" data-modo="lista" aria-pressed="false">Lista</button></div>
+            <button class="mini-btn crm-add p2-ouro" type="button" id="ldAdd" aria-expanded="false" aria-controls="ldForm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar contato</button>
+          </div>
         </div>
+        <div class="chips ld-chips" id="ldChips" role="group" aria-label="Filtrar por etapa"></div>
         <form class="crm-form" id="ldForm" aria-labelledby="ldFormT" novalidate hidden></form>
-        <p class="ld-funil" id="ldFunil"></p>
+        <div class="ld-funil" id="ldFunil"></div>
         <div class="ld-quadro" id="ldQuadro"></div>
         <div class="leads" id="ldList"></div>
         <div class="empty-big" id="ldEmpty" hidden></div>
+        <p class="p2-nota">Os pedidos de aula experimental do site entram aqui sozinhos. Os outros contatos, o professor adiciona.</p>
       </section>
 
       <!-- Financeiro -->
       <section class="dv" data-v="fin" aria-labelledby="t-fin">
-        <div class="dv-h"><div><p class="dv-k" id="fnK"></p><h3 id="t-fin">Financeiro</h3></div>
-          <label class="crm-f" style="min-width:180px"><span>Mês</span><select class="sel" id="fnMes"></select></label></div>
+        <div class="dv-h p2-h"><div><p class="dv-k" id="fnK"></p><h3 id="t-fin">Financeiro</h3></div>
+          <label class="crm-f fin-mes"><span class="sr-only">Mês</span><select class="sel" id="fnMes"></select></label></div>
         <div class="seg" role="tablist" aria-label="Partes do Financeiro">
           <button type="button" role="tab" id="ftGeral" aria-selected="true" aria-controls="fpGeral">Visão geral</button>
           <button type="button" role="tab" id="ftMens" aria-selected="false" aria-controls="fpMens" tabindex="-1">Mensalidades e valores</button>
@@ -401,16 +414,16 @@ body.pr { background: var(--paper); }
       <!-- Configurações -->
       <!-- Estoque e loja -->
       <section class="dv" data-v="estoque" aria-labelledby="t-estoque">
-        <div class="dv-h"><div><p class="dv-k" id="esK">Loja do Studio</p><h3 id="t-estoque">Estoque</h3></div><p>Kimonos, rashguards e o que mais o Studio vende. A loja aparece no app dos alunos só quando há pelo menos uma peça.</p></div>
+        <div class="dv-h p2-h"><div><p class="dv-k" id="esK">Loja do Studio</p><h3 id="t-estoque">Estoque</h3></div></div>
         <div class="kpis" id="esKpis"></div>
         <div class="seg es-abas" role="tablist" aria-label="Partes do Estoque">
           <button type="button" role="tab" id="etVender" aria-selected="true" aria-controls="epVender">Vender<span class="es-n" id="etPed" hidden></span></button>
           <button type="button" role="tab" id="etEstoque" aria-selected="false" aria-controls="epEstoque" tabindex="-1">Estoque</button>
         </div>
-        <div class="crm-bar">
+        <div class="crm-bar es-bar">
           <label class="crm-search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Buscar no estoque</span><input class="crm-in" type="search" id="esQ" placeholder="Buscar produto ou tamanho" autocomplete="off"></label>
           <div class="chips" id="esChips" role="group" aria-label="Filtrar por tipo"></div>
-          <button class="mini-btn crm-add" type="button" id="esAdd" aria-expanded="false" aria-controls="esForm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar produto</button>
+          <button class="mini-btn crm-add p2-ouro" type="button" id="esAdd" aria-expanded="false" aria-controls="esForm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar produto</button>
         </div>
         <div role="tabpanel" id="epVender" aria-labelledby="etVender">
           <div id="esPed"></div>
@@ -421,17 +434,19 @@ body.pr { background: var(--paper); }
           <div id="esMx"></div>
         </div>
         <div class="empty-big" id="esEmpty" hidden></div>
+        <p class="p2-nota">Kimonos, rashguards e o que mais o Studio vende. A loja aparece no app dos alunos só quando há pelo menos uma peça.</p>
       </section>
 
       <!-- Câmeras (só o professor): a aula ao vivo para as famílias, em preparo; nada aparece no app até liberar -->
       <!-- Avisos: recado para um aluno, uma turma ou todos. Chega como notificação e fica guardado no app (painel-avisos.js) -->
       <section class="dv" data-v="avisos" aria-labelledby="t-avisos">
-        <div class="dv-h"><div><p class="dv-k">Notificação no celular e recado no app</p><h3 id="t-avisos">Avisos</h3></div><p>Escreva para um aluno, uma turma ou todos. Quem ativou os avisos recebe a notificação na hora; os outros veem o recado ao abrir o app.</p></div>
+        <div class="dv-h p2-h"><div><p class="dv-k">Notificação no celular e recado no app</p><h3 id="t-avisos">Avisos</h3></div></div>
         <div id="recBox"></div>
+        <p class="p2-nota">Escreva para um aluno, uma turma ou todos. Quem ativou os avisos recebe a notificação na hora; os outros veem o recado ao abrir o app.</p>
       </section>
 
       <section class="dv" data-v="cam" aria-labelledby="t-cam">
-        <div class="dv-h"><div><p class="dv-k" id="camK">Em preparo · só você vê esta área</p><h3 id="t-cam">Câmeras</h3></div><p>A aula ao vivo no app, para os responsáveis, só no horário da aula e sem gravação. Enquanto não for liberada, os alunos e a equipe não veem nada disso.</p></div>
+        <div class="dv-h p2-h"><div><p class="dv-k" id="camK">Em preparo · só você vê esta área</p><h3 id="t-cam">Câmeras</h3><p class="p2-sub">A aula ao vivo no app, para os responsáveis, só no horário da aula e sem gravação. Enquanto não for liberada, os alunos e a equipe não veem nada disso.</p></div></div>
         <div id="camBox"></div>
       </section>
 

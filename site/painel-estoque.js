@@ -124,15 +124,16 @@
 
   /* ---------- Vender: pedidos do app ---------- */
   function paintPedidos() {
+    /* quem pediu vem com o rosto (foto ou iniciais); o produto fica no texto. Cancelar é a ação rara: em link */
     $("#esPed").innerHTML = PED.length ? '<div class="es-pedbox"><p class="fin-k">' + (PED.length === 1 ? "1 pedido pelo app" : PED.length + " pedidos pelo app") + " esperando você</p>" +
       '<ul class="es-ped">' + PED.map(function (x) {
         var a = P.porId[x.aluno], p = porId(x.produto), tem = p && p.quantidade > 0;
-        return '<li data-ped="' + x.id + '">' + (p ? icone(p.categoria, p.foto) : '<span class="es-ic outro" aria-hidden="true"></span>') +
+        return '<li data-ped="' + x.id + '">' + (a ? '<span class="av es-ped-av" aria-hidden="true"' + Fotos.attr(a.foto) + ">" + P.ini(a.nome) + "</span>" : p ? icone(p.categoria, p.foto) : '<span class="es-ic outro" aria-hidden="true"></span>') +
           '<div class="es-ped-t"><b>' + esc(a ? a.nome : "Aluno removido") + "</b> quer " + (p ? "<b>" + esc(nomeP(p)) + "</b> · " + esc(p.tamanho) : "um item que saiu do estoque") +
           "<small>" + (p ? P.brl(p.preco) + " · " : "") + "pedido em " + P.dataBR(x.criado_em) + (p && !tem ? ' · <span class="es-falta">sem peça desse tamanho</span>' : "") + "</small></div>" +
-          '<div class="row-acts">' + (tem && a ? '<button class="mini-btn" type="button" data-vende-ped>Entregar e cobrar</button>' : "") +
-          (a && a.whatsapp ? '<button class="mini-btn ghost" type="button" data-wa-ped>WhatsApp</button>' : "") +
-          '<button class="mini-btn ghost" type="button" data-cancela-ped>Cancelar</button></div></li>';
+          '<div class="row-acts">' + (tem && a ? '<button class="mini-btn p2-ouro" type="button" data-vende-ped>Entregar e cobrar</button>' : "") +
+          (a && a.whatsapp ? '<button class="mini-btn ghost es-wa" type="button" data-wa-ped><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>WhatsApp</button>' : "") +
+          '<button class="es-cancela" type="button" data-cancela-ped>Cancelar</button></div></li>';
       }).join("") + "</ul></div>" : "";
   }
 

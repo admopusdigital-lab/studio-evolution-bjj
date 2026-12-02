@@ -90,7 +90,7 @@
     return '<tr data-id="' + x.id + '"><td><div class="nm"><span class="av"' + Fotos.attr((a || {}).foto) + '>' + P.ini(nome(x.aluno)) + '</span><div><button class="nm-btn" type="button" data-ficha="' + x.aluno + '">' + esc(nome(x.aluno)) + "</button><small>" +
         (x._extra ? esc(x.descricao) : "Mensalidade") + " · " + P.mesNome(x.competencia) + "</small></div></div></td>" +
       '<td class="num">' + P.brl(x.valor) + "</td><td>" + statusM(x) + '</td><td class="act"><div class="row-acts">' +
-      (x.pago_em ? "" : '<select class="sel" data-forma aria-label="Forma de pagamento">' + Object.keys(FORMA).map(function (k) { return '<option value="' + k + '">' + FORMA[k] + "</option>"; }).join("") + '</select><button class="mini-btn" type="button" data-paga>Recebi</button>' +
+      (x.pago_em ? "" : '<select class="sel" data-forma aria-label="Forma de pagamento">' + Object.keys(FORMA).map(function (k) { return '<option value="' + k + '">' + FORMA[k] + "</option>"; }).join("") + '</select><button class="mini-btn p2-ouro" type="button" data-paga>Recebi</button>' +
         (a && a.whatsapp ? '<button class="ic-btn wa" type="button" data-cobra aria-label="Cobrar ' + esc(nome(x.aluno)) + ' pelo WhatsApp" title="Cobrar pelo WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></button>' : "")) +
       '<details class="mais"><summary aria-label="Mais ações">⋯</summary><div>' +
         (x.pago_em ? '<button type="button" data-desfaz>Desfazer a baixa</button>' : "") +
@@ -251,28 +251,42 @@
     var g = $("#fpGeral");
     g.classList.add("viz");
     var atrT = MENS.concat(EXTRA).filter(atrasada).sort(function (a, b) { return a.vencimento < b.vencimento ? -1 : 1; });
-    var podeCob = P.pode("financeiro");
+    /* em atraso: tudo o que venceu e não entrou até o mês escolhido (é o que o Studio tem a receber de quem atrasou) */
+    var atrAte = atrT.filter(function (x) { return x.competencia <= mes; }), vAtr = soma(atrAte);
+    var quemAtr = {}; atrAte.forEach(function (x) { quemAtr[x.aluno] = 1; });
+    var nAtr = Object.keys(quemAtr).length, emDia = P.ativos().filter(function (a) { return a.mensalidade > 0 && !atrT.some(function (x) { return x.aluno === a.id; }); }).length;
+    var pRec = prev ? Math.min(100, rec / prev * 100) : 0;
+    function k(cls, rot, valor, sub, extra) { return '<div class="kpi ' + cls + '"><span class="p2-rot">' + rot + "</span><b>" + valor + "</b>" + (extra || "") + '<span class="fin-k-s">' + sub + "</span></div>"; }
     g.innerHTML =
+      /* os quatro números do mês */
+      '<div class="kpis fin-kpis">' +
+        k("fin-k-rec", "Recebido", P.brl(rec), "de " + P.brl(prev) + " previstos", '<span class="fin-k-bar" aria-hidden="true"><i style="width:' + pRec + '%"></i></span>') +
+        k("fin-k-atr" + (vAtr ? " warn" : ""), "Em atraso", P.brl(vAtr), nAtr ? (nAtr === 1 ? "1 aluno" : nAtr + " alunos") : "ninguém em atraso") +
+        k("fin-k-desp", "Despesas", P.brl(desp), desp - dpg > 0 ? P.brl(desp - dpg) + " a pagar" : desp ? "todas pagas" : "nenhuma lançada") +
+        k("fin-k-res" + (res < 0 ? " neg" : ""), "Resultado", P.brl(res), rec ? "margem de " + Math.round(res / rec * 100) + "%" : "sem receita no mês") +
+      "</div>" +
       '<div class="fin-top">' +
         '<section class="fin-cob" aria-labelledby="finCobT"><div class="fin-cob-h"><h4 id="finCobT">Cobrar agora</h4><span>' + (atrT.length ? atrT.length + (atrT.length === 1 ? " atrasada · " : " atrasadas · ") + P.brl(soma(atrT)) : "") + "</span></div>" +
           (atrT.length ? '<ul class="fin-cob-l">' + atrT.slice(0, 8).map(function (x) {
             var a = P.porId[x.aluno] || {}, d = P.difDias(x.vencimento, P.hoje());
+            /* "venceu dia 10" no mês de hoje; de outro mês, com a data inteira */
+            var venc = P.mesIni(x.vencimento) === P.mesIni(P.hoje()) ? "venceu dia " + P.dia(x.vencimento).getDate() : "venceu " + P.dataBR(x.vencimento);
             return '<li data-id="' + x.id + '"><span class="av"' + Fotos.attr(a.foto) + ">" + P.ini(nome(x.aluno)) + '</span><div><button class="nm-btn" type="button" data-ficha="' + x.aluno + '">' + esc(nome(x.aluno)) + "</button><small>" +
-              (x._extra ? esc(x.descricao) + " · " : "") + P.mesNome(x.competencia) + '</small></div><span class="fin-dias">há ' + d + (d === 1 ? " dia" : " dias") + '</span><b class="fin-v">' + P.brl(x.valor) + "</b>" +
-              '<span class="fin-cob-a">' + (a.whatsapp ? '<button class="mini-btn ghost" type="button" data-cob-g>Cobrar</button>' : "") + '<button class="mini-btn" type="button" data-rec-g>Recebi</button></span></li>';
-          }).join("") + "</ul>" + (atrT.length > 8 ? '<button class="mini-btn ghost fin-cob-mais" type="button" id="finVerAtr">Ver as ' + atrT.length + " atrasadas</button>" : "")
-            : '<p class="fin-ok">Ninguém em atraso. Tudo recebido até hoje.</p>') +
+              (x._extra ? esc(x.descricao) : a.turma ? esc(P.turmaTx(a)) : "Mensalidade") + " · " + venc + ' · <span class="fin-dias">há ' + d + (d === 1 ? " dia" : " dias") + '</span></small></div><b class="fin-v">' + P.brl(x.valor) + "</b>" +
+              '<span class="fin-cob-a">' + (a.whatsapp ? '<button class="mini-btn fin-wa" type="button" data-cob-g aria-label="Cobrar ' + esc(nome(x.aluno)) + ' pelo WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span class="fin-wa-t">WhatsApp</span></button>' : "") +
+              '<button class="mini-btn p2-ouro" type="button" data-rec-g>Recebi</button></span></li>';
+          }).join("") + "</ul>" + (atrT.length > 8 ? '<button class="mini-btn ghost fin-cob-mais" type="button" id="finVerAtr">Ver as ' + atrT.length + " atrasadas</button>" : "") +
+            (emDia ? '<p class="fin-cob-pe">' + (emDia === 1 ? "O outro aluno está em dia." : "Os outros " + emDia + " alunos estão em dia.") + "</p>" : "")
+            : '<p class="fin-ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Ninguém em atraso. Tudo recebido até hoje.</p>') +
         "</section>" +
-        '<section class="fin-ext" aria-labelledby="finExtT"><h4 id="finExtT">' + mNome.charAt(0).toUpperCase() + mNome.slice(1) + "</h4>" +
-          '<dl><div><dt>Previsto</dt><dd>' + P.brl(prev) + "</dd></div><div><dt>Recebido</dt><dd>" + P.brl(rec) + "</dd></div>" +
-          '<div class="warn"><dt>Em atraso</dt><dd>' + P.brl(atr) + "</dd></div><div><dt>Despesas</dt><dd>" + P.brl(desp) + (desp - dpg > 0 ? " <small>" + P.brl(desp - dpg) + " a pagar</small>" : "") + "</dd></div>" +
-          '<div class="res' + (res < 0 ? " neg" : "") + '"><dt>Resultado</dt><dd>' + P.brl(res) + (rec ? "<small>margem de " + Math.round(res / rec * 100) + "%</small>" : "") + "</dd></div></dl>" +
+        /* a meta do mês e, embaixo, os indicadores que ficavam no extrato */
+        '<section class="fin-meta" aria-label="Meta e indicadores do mês"><div class="bi-meta" id="biMeta"></div>' +
           '<p class="fin-mini">' + ati + " alunos ativos (+" + ent + " · −" + sai + ") · ticket médio " + P.brl(Math.round(tic)) + ' · <button class="nm-btn" type="button" id="biInad">inadimplência ' + (prev ? (atr / prev * 100).toFixed(1).replace(".", ",") + "%" : "0%") + "</button></p>" +
         "</section>" +
       "</div>" +
-      '<div class="bi-meta" id="biMeta"></div>' +
       '<div class="bi-grid">' +
-        '<figure class="bi-card wide"><figcaption><h4>Receita e despesas</h4><p>Recebido por mês (pela competência) e despesas lançadas, nos últimos 12 meses.</p></figcaption><div class="viz-leg"><span><i class="ln in"></i>Receita</span><span><i class="ln out"></i>Despesas</span>' + (meta && meta.receita ? '<span><i class="ln meta"></i>Meta</span>' : "") + '</div><div class="viz-plot" id="vRec" tabindex="0" role="img"></div><details class="viz-tab"><summary>Ver em tabela</summary><div class="tbl-wrap" id="tRec"></div></details></figure>' +
+        '<figure class="bi-card wide fin-rec"><figcaption><div class="fin-rec-h"><h4>Receita e despesas · 12 meses</h4><div class="viz-leg"><span><i class="sw in"></i>Receita</span><span><i class="sw out"></i>Despesas</span>' + (meta && meta.receita ? '<span><i class="ln meta"></i>Meta</span>' : "") + "</div></div>" +
+          '<p>Recebido por mês (pela competência) e despesas lançadas, nos últimos 12 meses.</p></figcaption><div class="viz-plot" id="vRec" tabindex="0" role="img"></div><details class="viz-tab"><summary>Ver em tabela</summary><div class="tbl-wrap" id="tRec"></div></details></figure>' +
         '<figure class="bi-card"><figcaption><h4>Alunos que entraram e saíram</h4><p>Pelo início no Studio e pela data em que o aluno saiu.</p></figcaption><div class="viz-leg"><span><i class="sw in"></i>Entraram</span><span><i class="sw out"></i>Saíram</span></div><div class="viz-plot" id="vAlu" tabindex="0" role="img"></div><details class="viz-tab"><summary>Ver em tabela</summary><div class="tbl-wrap" id="tAlu"></div></details></figure>' +
         '<figure class="bi-card"><figcaption><h4>Alunos ativos</h4><p>No fim de cada mês.</p></figcaption><div class="viz-leg"><span><i class="ln in"></i>Alunos ativos</span>' + (meta && meta.alunos ? '<span><i class="ln meta"></i>Meta</span>' : "") + '</div><div class="viz-plot" id="vAti" tabindex="0" role="img"></div><details class="viz-tab"><summary>Ver em tabela</summary><div class="tbl-wrap" id="tAti"></div></details></figure>' +
         '<figure class="bi-card wide"><figcaption><h4>Despesas de ' + mNome + ' por categoria</h4><p>De onde sai o dinheiro do Studio.</p></figcaption><ul class="hbars" id="vCat"></ul></figure>' +
@@ -283,14 +297,18 @@
   function paintMeta(meta, rec, prev, ati) {
     var box = $("#biMeta"), mNome = P.MESES[P.dia(mes).getMonth()];
     if (!meta || (!meta.receita && !meta.alunos)) {
-      box.innerHTML = '<div class="head"><p><b>Meta de ' + mNome + ":</b> ainda não definida. Diga quanto o Studio quer faturar e quantos alunos quer ter; o painel acompanha e mostra a linha da meta nos gráficos.</p>" +
-        '<button class="mini-btn" type="button" id="metaEd">Definir meta</button></div>';
+      box.innerHTML = '<div class="head"><h4 class="p2-rot">Meta de ' + mNome + "</h4></div>" +
+        '<p class="fin-meta-n">Ainda não definida. Diga quanto o Studio quer faturar e quantos alunos quer ter; o painel acompanha e mostra a linha da meta nos gráficos.</p>' +
+        '<button class="mini-btn p2-ouro fin-meta-def" type="button" id="metaEd">Definir meta</button>';
     } else {
       var pr = meta.receita ? Math.min(100, rec / meta.receita * 100) : 0, pa = meta.alunos ? Math.min(100, ati / meta.alunos * 100) : 0;
-      box.innerHTML = '<div class="head"><p><b>Meta de ' + mNome + "</b></p>" + '<button class="mini-btn ghost" type="button" id="metaEd">Mudar</button></div>' +
+      /* a receita é o número da meta (grande, com a barra grossa); os alunos ativos vêm embaixo, com a barra fina */
+      box.innerHTML = '<div class="head"><h4 class="p2-rot">Meta de ' + mNome + "</h4>" + '<button class="mini-btn ghost" type="button" id="metaEd">Mudar</button></div>' +
         '<div class="meters">' +
-        (meta.receita ? '<div class="meter"><div class="meter-h"><span>Receita recebida</span><b>' + P.brl(rec) + " de " + P.brl(meta.receita) + '</b></div><div class="meter-t"><i style="width:' + pr + '%"></i></div><p class="muted" style="font-size:12px;margin-top:6px">' + (rec >= meta.receita ? "Meta batida!" : "Faltam " + P.brl(meta.receita - rec) + ". Com o que ainda vai entrar (" + P.brl(prev - rec) + "), chega a " + Math.round(prev / meta.receita * 100) + "% da meta.") + "</p></div>" : "") +
-        (meta.alunos ? '<div class="meter"><div class="meter-h"><span>Alunos ativos</span><b>' + ati + " de " + meta.alunos + '</b></div><div class="meter-t"><i style="width:' + pa + '%"></i></div><p class="muted" style="font-size:12px;margin-top:6px">' + (ati >= meta.alunos ? "Meta batida!" : "Faltam " + (meta.alunos - ati) + (meta.alunos - ati === 1 ? " aluno." : " alunos.")) + "</p></div>" : "") +
+        (meta.receita ? '<div class="meter fin-meta-rec"><p class="fin-meta-v"><b>' + P.brl(rec) + "</b> de <b>" + P.brl(meta.receita) + '</b><span class="sr-only"> de receita recebida</span></p>' +
+          '<div class="fin-meta-l"><div class="meter-t"><i style="width:' + pr + '%"></i></div><span>' + Math.round(rec / meta.receita * 100) + "%</span></div>" +
+          '<p class="fin-meta-n">' + (rec >= meta.receita ? "Meta batida!" : "Faltam " + P.brl(meta.receita - rec) + ". Com o que ainda vai entrar (" + P.brl(prev - rec) + "), chega a " + Math.round(prev / meta.receita * 100) + "% da meta.") + "</p></div>" : "") +
+        (meta.alunos ? '<div class="meter fin-meta-alu"><div class="meter-h"><span>Alunos ativos</span><b>' + ati + " de " + meta.alunos + '</b></div><div class="meter-t"><i style="width:' + pa + '%"></i></div><p class="fin-meta-n">' + (ati >= meta.alunos ? "Meta batida!" : "Faltam " + (meta.alunos - ati) + (meta.alunos - ati === 1 ? " aluno." : " alunos.")) + "</p></div>" : "") +
         "</div>";
     }
   }
@@ -446,6 +464,48 @@
     };
     box.onblur = some;
   }
+  /* barras lado a lado por mês (receita em ouro, despesas em cinza) e a meta em linha tracejada; mesma dica e teclado dos outros */
+  function vizBarras(box, c) {
+    var W = box.clientWidth;
+    if (!W) return;
+    var todos = [].concat.apply([], c.series.map(function (s) { return s.v; })).concat(c.ref ? [c.ref.v] : []), mx = Math.max.apply(null, todos);
+    if (!(mx > 0)) return semDados(box, c.vazio);
+    var curto = W < 520, H = curto ? 210 : 250, m = { l: curto ? 48 : 64, r: 8, t: 14, b: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = c.rot.length, ns = c.series.length;
+    var st = passo(mx * 1.04, curto ? 4 : 6), top = st * Math.ceil(mx * 1.04 / st);
+    var Y = function (v) { return m.t + ih - v / top * ih; }, slot = iw / n, bw = Math.max(3, Math.min(curto ? 10 : 34, slot * (curto ? 0.3 : 0.3))), gap = curto ? 2 : 6, gw = ns * bw + (ns - 1) * gap, y0 = Y(0);
+    var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, "aria-hidden": "true" });
+    for (var v = 0; v <= top + 0.001; v += st) {
+      svg.appendChild(el("line", { class: v ? "grid" : "base", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }));
+      svg.appendChild(el("text", { x: m.l - 10, y: Y(v) + 4, "text-anchor": "end" }, c.tick(v)));
+    }
+    var cols = c.rot.map(function (r, i) {
+      var x = m.l + i * slot + (slot - gw) / 2, g = el("g", {});
+      c.series.forEach(function (s, k) { var d = barra(x + k * (bw + gap), y0, Y(s.v[i]), bw, true); if (d) g.appendChild(el("path", { class: "bar " + s.c, d: d })); });
+      if (!curto || i % 2 === (n - 1) % 2) svg.appendChild(el("text", { class: "mes", x: x + gw / 2, y: H - 6, "text-anchor": "middle" }, r.split("/")[0]));
+      svg.appendChild(g);
+      return { g: g, x: x + gw / 2 };
+    });
+    if (c.ref) svg.appendChild(el("line", { class: "ref meta", x1: m.l, x2: W - m.r, y1: Y(c.ref.v), y2: Y(c.ref.v) }));
+    box.textContent = "";
+    box.appendChild(svg);
+    box.setAttribute("tabindex", "0");
+    box.setAttribute("aria-label", c.resumo);
+    var at = -1;
+    function mostra(i) {
+      at = Math.max(0, Math.min(n - 1, i));
+      box.classList.add("hov");
+      cols.forEach(function (k, j) { $$(".bar", k.g).forEach(function (b) { b.classList.toggle("on", j === at); }); });
+      dicaShow(box, cols[at].x, c.rotLongo[at], c.series.map(function (s) { return { c: s.c, v: c.fmt(s.v[at]), n: s.n }; }).concat(c.ref ? [{ v: c.fmt(c.ref.v), n: "meta do mês escolhido" }] : []));
+    }
+    function some() { at = -1; box.classList.remove("hov"); cols.forEach(function (k) { $$(".bar", k.g).forEach(function (b) { b.classList.remove("on"); }); }); dica(box).hidden = true; }
+    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.floor((e.clientX - r.left - m.l) / slot)); });
+    svg.addEventListener("pointerleave", some);
+    box.onkeydown = function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); mostra(at < 0 ? n - 1 : at + (e.key === "ArrowRight" ? 1 : -1)); }
+      else if (e.key === "Escape") some();
+    };
+    box.onblur = some;
+  }
   function tabela(cab, linhas) {
     return '<table class="tbl"><thead><tr>' + cab.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
       linhas.map(function (l) { return "<tr>" + l.map(function (x, i) { return "<td" + (i ? ' class="num"' : "") + ">" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
@@ -458,7 +518,7 @@
     var R = meses.map(function (m) { return soma(doMes(m).filter(function (x) { return x.pago_em; })); }), D = meses.map(function (m) { return soma(despMes(m)); });
     var E = meses.map(function (m) { return P.alunos.filter(function (a) { return P.mesIni(a.inicio) === m; }).length; }), S = meses.map(function (m) { return P.alunos.filter(function (a) { return a.saida && P.mesIni(a.saida) === m; }).length; });
     var A = meses.map(function (m) { return ativosEm(fimMes(m)); });
-    vizLinha($("#vRec"), { rot: rot, rotLongo: rotL, series: [{ n: "receita", c: "in", v: R }, { n: "despesas", c: "out", v: D }], fmt: mil, tick: mil, ref: meta && meta.receita ? { v: +meta.receita, n: "meta " + mil(+meta.receita) } : null,
+    vizBarras($("#vRec"), { rot: rot, rotLongo: rotL, series: [{ n: "receita", c: "in", v: R }, { n: "despesas", c: "out", v: D }], fmt: mil, tick: mil, ref: meta && meta.receita ? { v: +meta.receita, n: "meta " + mil(+meta.receita) } : null,
       resumo: "Receita e despesas dos últimos 12 meses. Em " + rotL[11] + ": receita " + P.brl(R[11]) + ", despesas " + P.brl(D[11]) + ".", vazio: "Os valores aparecem aqui quando houver mensalidades pagas ou despesas lançadas." });
     $("#tRec").innerHTML = tabela(["Mês", "Receita", "Despesas", "Resultado"], meses.map(function (m, i) { return [rotL[i], P.brl(R[i]), P.brl(D[i]), P.brl(R[i] - D[i])]; }));
     vizDiv($("#vAlu"), { rot: rot, rotLongo: rotL, up: E, dn: S, resumo: "Alunos que entraram e saíram por mês. Em " + rotL[11] + ": " + E[11] + " entraram, " + S[11] + " saíram.", vazio: "Aparece quando houver alunos cadastrados." });
