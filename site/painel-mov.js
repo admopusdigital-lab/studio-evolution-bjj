@@ -27,6 +27,12 @@
     $("#mvK2").textContent = pub.filter(function (m) { return m.video; }).length;
     $("#mvK3").textContent = pub.filter(function (m) { return !m.video; }).length;
     $("#mvK4").textContent = Object.keys(mvEst).reduce(function (a, k) { return a + mvEst[k].length; }, 0);
+    /* o resumo da biblioteca ao lado das técnicas da semana */
+    var comV = pub.filter(function (m) { return m.video; }).length, quiz = +$("#mvK4").textContent;
+    $("#mvRes").innerHTML = '<div class="mv-res-n"><span class="mv-res-ic" aria-hidden="true"><svg class="ic" focusable="false"><use href="#i-play"/></svg></span><p><b>' + pub.length + (pub.length === 1 ? " movimento" : " movimentos") + "</b><small>" +
+      (pub.length ? "publicados no app · " + comV + " com vídeo · " + quiz + (quiz === 1 ? " quiz feito" : " quizzes feitos") + " pelos alunos" : "Nenhum publicado no app ainda") + "</small></p></div>" +
+      '<button class="mini-btn ghost" type="button" data-mv-bib>Abrir a biblioteca</button>';
+    if (P.tecPaint) P.tecPaint();
     var fx = Mov.ORDEM.filter(function (f) { return MV.some(function (m) { return m.faixa === f; }); });
     if (mvF !== "todas" && fx.indexOf(mvF) < 0) mvF = "todas";
     $("#mvF").innerHTML = ["todas"].concat(fx).map(function (f) { return '<button type="button" data-f="' + f + '" aria-pressed="' + (f === mvF) + '">' + (f === "todas" ? "Todas" : Mov.FAIXAS[f]) + "</button>"; }).join("");
@@ -63,8 +69,13 @@
   function mvAba(k, foco) {
     MV_ABAS.forEach(function (t) { var on = t[0] === k; $(t[1]).setAttribute("aria-selected", on); $(t[1]).tabIndex = on ? 0 : -1; $(t[2]).hidden = !on; if (on && foco) focusSoft($(t[1])); });
     $("#mvKk").textContent = k === "sem" ? "No tatame" : "Biblioteca da academia";
+    /* a semana das técnicas fica no topo só na aba Semana; na Biblioteca volta a explicação */
+    $('.dv[data-v="mov"]').setAttribute("data-mv", k);
   }
   P.mvAba = mvAba;
+  /* a capa do vídeo de um movimento do catálogo (para os cartões das técnicas da semana) */
+  P.mvCapaDe = function (id) { var m = MV.filter(function (x) { return x.id === id; })[0]; return m ? mvCapa(m) : ""; };
+  $("#mvRes").addEventListener("click", function (e) { if (e.target.closest("[data-mv-bib]")) mvAba("bib", true); });
   MV_ABAS.forEach(function (t, i) {
     $(t[1]).addEventListener("click", function () { mvAba(t[0]); });
     $(t[1]).addEventListener("keydown", function (e) {
@@ -239,14 +250,19 @@
         '<label class="crm-f wide"><span>Atendimento</span><input class="crm-in" id="cfAt" value="' + v("atendimento") + '"></label></div>' +
         '<p class="muted" style="font-size:12px;margin-top:8px">O limite de vagas no app é 10 por aula.</p>' +
         '<p class="crm-err" role="alert"></p><div class="msg-acts"><button class="mini-btn" type="submit">Salvar dados</button></div></form></div>' +
-      '<div class="cfg-p" data-p="aulas" role="tabpanel" aria-labelledby="cfgT-aulas">' +
-      '<div class="grd-sem" id="grdSem"></div>' +
-      '<form class="crm-form" id="grdForm" novalidate style="margin-top:18px"><p class="fin-k">Editar a grade</p>' +
-        '<p class="muted" style="font-size:12.5px;margin-top:4px">A grade vale para o site, o agendamento, o app e o painel. O Feminino treina junto com o Adulto. A semana acima muda enquanto você edita; só vale depois de salvar.</p>' +
+      /* Aulas e horários: a agenda da semana colorida por turma; clicar numa aula abre a edição ao lado.
+         O formulário guarda todas as aulas (uma linha cada) e mostra só a escolhida; Salvar grava a grade inteira. */
+      '<div class="cfg-p" data-p="aulas" role="tabpanel" aria-labelledby="cfgT-aulas"><div class="grd-wrap">' +
+      '<section class="p1-box grd-agenda" aria-label="Agenda da semana"><div class="grd-rola"><div class="grd-cal" id="grdSem"></div></div>' +
+        '<div class="grd-leg"><span class="grd-lg ad">Adulto</span><span class="grd-lg k1">Kids 1</span><span class="grd-lg k2">Kids 2</span><span class="grd-lg om">Open Mat</span>' +
+        '<button class="mini-btn ghost" type="button" id="grdAdd"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar aula</button></div></section>' +
+      '<form class="crm-form p1-box grd-ed" id="grdForm" novalidate aria-labelledby="grdEdK grdEdT"><p class="p1-k" id="grdEdK">Editar aula</p><h4 class="grd-ed-t" id="grdEdT"></h4>' +
         '<div class="grd-l" id="grdL">' + Site.GRADE.map(linhaGrade).join("") + "</div>" +
-        '<button class="mini-btn ghost" type="button" id="grdAdd" style="margin-top:10px">Adicionar aula</button>' +
-        '<p class="crm-err" role="alert"></p><div class="msg-acts"><button class="mini-btn" type="submit">Salvar grade</button>' +
-        (JSON.stringify(Site.GRADE) !== Site.GRADE_PADRAO ? '<button class="mini-btn ghost" type="button" id="grdPadrao">Voltar à grade padrão</button>' : "") + "</div></form></div>";
+        '<p class="grd-vagas">Vagas por aula: <b>' + esc(String(c.vagas || 10)) + '</b>, iguais para todas as aulas (em <button class="nm-btn" type="button" data-ir-cfg="studio">Dados do Studio</button>).</p>' +
+        '<p class="crm-err" role="alert"></p><div class="msg-acts"><button class="mini-btn" type="submit">Salvar</button></div>' +
+        '<p class="grd-pend" id="grdPend" role="status"></p>' +
+        '<p class="grd-nota">A grade vale para o site, o agendamento, o app e o painel. O Feminino treina junto com o Adulto. A agenda muda enquanto você edita; só vale depois de salvar.</p>' +
+        (JSON.stringify(Site.GRADE) !== Site.GRADE_PADRAO ? '<button class="mini-btn ghost grd-padrao" type="button" id="grdPadrao">Voltar à grade padrão</button>' : "") + "</form></div></div>";
     paintSemana();
   }
   var cfgAba = "aulas";
@@ -256,34 +272,69 @@
     $$("#cfgBox [data-cfg]").forEach(function (b) { var on = b.dataset.cfg === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on && foco) focusSoft(b); });
   }
   P.abaCfg = function (k) { if ($("#cfgBox [data-cfg]")) abaCfg(k); else cfgAba = k; };
-  /* a semana inteira de relance: uma coluna por dia com as aulas em ordem de horário (lê o que está no formulário) */
-  var TOM = { "Adulto": "ad", "Kids 1": "k1", "Kids 2": "k2", "Open Mat": "om" };
+  /* a agenda da semana: uma coluna por dia, uma linha por hora; cada aula é um bloco na cor da turma.
+     Lê o que está no formulário (muda enquanto você edita) e marca a aula aberta na edição. */
+  var TOM = { "Adulto": "ad", "Kids 1": "k1", "Kids 2": "k2", "Open Mat": "om" }, grdSel = 0;
+  var DIAS_L = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   function paintSemana() {
     var box = $("#grdSem");
     if (!box) return;
     var g = $("#grdL") ? lerGrade() : Site.GRADE, dias = [1, 2, 3, 4, 5, 6];
     if (g.some(function (c) { return c.d.indexOf(0) >= 0; })) dias.push(0);
+    var hs = g.filter(function (c) { return c.t; }).map(function (c) { return +c.t.slice(0, 2); });
+    var h0 = hs.length ? Math.min.apply(null, hs) : 8, h1 = hs.length ? Math.max.apply(null, hs) + 1 : 21, horas = [];
+    for (var h = h0; h <= h1; h++) horas.push(h);
     box.style.setProperty("--n", dias.length);
-    box.innerHTML = dias.map(function (d) {
-      var l = g.filter(function (c) { return c.d.indexOf(d) >= 0 && c.t; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
-      return "<div><b>" + DIAS_C[d] + "</b>" + (l.length ? l.map(function (c) { return '<span class="' + (TOM[c.n] || "ad") + '"><i>' + esc(Site.hora(c.t)) + "</i>" + esc(c.n) + "</span>"; }).join("") : '<em>sem aula</em>') + "</div>";
-    }).join("");
+    box.innerHTML = '<span class="grd-c0" aria-hidden="true"></span>' + dias.map(function (d) { return '<b class="grd-dia">' + DIAS_C[d] + "</b>"; }).join("") +
+      horas.map(function (h) {
+        return '<span class="grd-h">' + h + "h</span>" + dias.map(function (d) {
+          var l = g.map(function (c, i) { return { c: c, i: i }; }).filter(function (x) { return x.c.t && +x.c.t.slice(0, 2) === h && x.c.d.indexOf(d) >= 0; })
+            .sort(function (a, b) { return a.c.t < b.c.t ? -1 : 1; });
+          return '<div class="grd-cel">' + l.map(function (x) {
+            var nm = x.c.n + " · " + Site.hora(x.c.t);
+            return '<button type="button" class="grd-bl ' + (TOM[x.c.n] || "ad") + '" data-grd-i="' + x.i + '" aria-pressed="' + (x.i === grdSel) + '" aria-label="' + esc(nm + ", " + DIAS_L[d] + ". Editar") + '">' + esc(nm) + "</button>";
+          }).join("") + "</div>";
+        }).join("");
+      }).join("");
+    grdMostra();
+  }
+  /* a aula escolhida aparece no editor (as outras linhas ficam guardadas, escondidas) */
+  function grdMostra() {
+    var rs = $$("#grdL .grd-r");
+    if (!rs.length) return;
+    grdSel = Math.max(0, Math.min(grdSel, rs.length - 1));
+    rs.forEach(function (r, i) { r.classList.toggle("on", i === grdSel); });
+    var c = lerGrade()[grdSel], t = $("#grdEdT");
+    if (t) t.textContent = c.n + (c.t ? " · " + Site.hora(c.t) : "");
+    /* mudou e ainda não salvou? o aviso fica embaixo do Salvar */
+    var ord = function (l) { return JSON.stringify(l.map(function (x) { return { t: x.t, n: x.n, d: x.d.slice().sort() }; }).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : a.n < b.n ? -1 : a.n > b.n ? 1 : 0; })); };
+    var pend = $("#grdPend");
+    if (pend) pend.textContent = ord(lerGrade()) !== ord(Site.GRADE) ? "Há mudanças na grade ainda não salvas." : "";
+  }
+  function grdEscolhe(i, foco) {
+    grdSel = i;
+    paintSemana();
+    if (!foco) return;
+    var ed = $("#grdForm");
+    if (ed && innerWidth <= 1100) ed.scrollIntoView({ block: "start", behavior: Site.reduce ? "auto" : "smooth" });
+    focusSoft($("#grdL .grd-r.on [data-n]"), { preventScroll: true });
   }
   /* ---------- a grade de aulas: uma linha por aula (turma, horário e dias da semana) ---------- */
   var DIAS_C = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], gradeN = 0;
+  /* uma linha do editor: turma, horário e os dias (segunda primeiro, domingo no fim) */
   function linhaGrade(c) {
     var i = ++gradeN;
-    return '<div class="grd-r"><label class="sr-only" for="grdN' + i + '">Turma</label><select class="sel" id="grdN' + i + '" data-n>' +
-      Site.TURMAS_GRADE.map(function (n) { return "<option" + (n === c.n ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select>" +
-      '<label class="sr-only" for="grdT' + i + '">Horário</label><input class="crm-in" type="time" id="grdT' + i + '" data-t step="300" value="' + esc(c.t) + '">' +
-      '<span class="grd-d" role="group" aria-label="Dias da semana">' + DIAS_C.map(function (d, k) {
-        return '<label><input type="checkbox" value="' + k + '"' + (c.d.indexOf(k) >= 0 ? " checked" : "") + "><span>" + d + "</span></label>";
-      }).join("") + "</span>" +
-      '<button class="mini-btn ghost" type="button" data-grd-rm aria-label="Tirar esta aula">Tirar</button></div>';
+    return '<div class="grd-r"><label class="crm-f" for="grdN' + i + '"><span>Turma</span><select class="sel" id="grdN' + i + '" data-n>' +
+      Site.TURMAS_GRADE.map(function (n) { return "<option" + (n === c.n ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select></label>" +
+      '<label class="crm-f" for="grdT' + i + '"><span>Horário</span><input class="crm-in" type="time" id="grdT' + i + '" data-t step="300" value="' + esc(c.t) + '"></label>' +
+      '<div class="crm-f"><span id="grdD' + i + '">Dias</span><span class="grd-d" role="group" aria-labelledby="grdD' + i + '">' + [1, 2, 3, 4, 5, 6, 0].map(function (k) {
+        return '<label><input type="checkbox" value="' + k + '"' + (c.d.indexOf(k) >= 0 ? " checked" : "") + "><span>" + DIAS_C[k] + "</span></label>";
+      }).join("") + "</span></div>" +
+      '<button class="mini-btn ghost grd-rm" type="button" data-grd-rm>Tirar da grade</button></div>';
   }
   function lerGrade() {
     return $$("#grdL .grd-r").map(function (r) {
-      return { n: $("[data-n]", r).value, t: $("[data-t]", r).value, d: $$('input[type="checkbox"]:checked', r).map(function (x) { return +x.value; }) };
+      return { n: $("[data-n]", r).value, t: $("[data-t]", r).value, d: $$('input[type="checkbox"]:checked', r).map(function (x) { return +x.value; }).sort() };
     });
   }
   function carregarGrade() {
@@ -305,15 +356,20 @@
     var b = e.target.closest("button");
     if (!b) return;
     if (b.hasAttribute("data-cfg")) return abaCfg(b.dataset.cfg);
+    if (b.dataset.irCfg) return abaCfg(b.dataset.irCfg, true);
+    if (b.dataset.grdI !== undefined) return grdEscolhe(+b.dataset.grdI, true);
     if (b.id === "grdAdd") {
       $("#grdL").insertAdjacentHTML("beforeend", linhaGrade({ n: "Adulto", t: "19:00", d: [1, 2, 3, 4, 5] }));
-      paintSemana();
-      return P.focusSoft($("#grdL .grd-r:last-child select"), { preventScroll: false });
+      return grdEscolhe($$("#grdL .grd-r").length - 1, true);
     }
     if (b.hasAttribute("data-grd-rm")) {
       if ($$("#grdL .grd-r").length < 2) return P.toast("A grade precisa de pelo menos uma aula.");
-      b.closest(".grd-r").remove();
-      return paintSemana();
+      var rs = $$("#grdL .grd-r"), r = b.closest(".grd-r"), era = rs.indexOf(r), cx = lerGrade()[era];
+      r.remove();
+      grdSel = Math.min(era, rs.length - 2);
+      paintSemana();
+      P.toast(cx.n + " · " + (cx.t ? Site.hora(cx.t) : "sem horário") + " saiu da agenda. Toque em Salvar para valer.");
+      return focusSoft($("#grdL .grd-r.on [data-n]"), { preventScroll: true });
     }
     if (b.id === "grdPadrao") {
       if (!confirm("Voltar para a grade padrão do site? A grade salva será apagada.")) return;
@@ -340,15 +396,19 @@
     g.forEach(function (c, i) {
       if (ruim) return;
       var r = $$("#grdL .grd-r")[i];
-      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.t)) ruim = [r, "[data-t]", "Confira o horário."];
-      else if (!c.d.length) ruim = [r, 'input[type="checkbox"]', "Marque pelo menos um dia para cada aula."];
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.t)) ruim = [r, "[data-t]", "Confira o horário.", i];
+      else if (!c.d.length) ruim = [r, 'input[type="checkbox"]', "Marque pelo menos um dia para cada aula.", i];
     });
-    if (ruim) return P.erroForm(f, $(ruim[1], ruim[0]), ruim[2]);
+    /* o editor mostra uma aula por vez: abre a que tem o problema antes de apontar o campo */
+    if (ruim) { grdSel = ruim[3]; grdMostra(); return P.erroForm(f, $(ruim[1], ruim[0]), ruim[2]); }
     var vistos = {}, rep = g.filter(function (c) { var k = c.n + c.t + c.d.join(); if (vistos[k]) return true; vistos[k] = 1; return false; });
-    if (rep.length) return P.erroForm(f, $("[data-t]", $$("#grdL .grd-r")[g.indexOf(rep[0])]), "Essa aula está repetida.");
+    if (rep.length) { grdSel = g.lastIndexOf(rep[0]); grdMostra(); return P.erroForm(f, $("[data-t]", $$("#grdL .grd-r")[grdSel]), "Essa aula está repetida."); }
     $('[type="submit"]', f).classList.add("loading");
+    var alvo = g[grdSel];
     P.q(function (sb) { return sb.from("configuracoes").upsert({ chave: "grade", valor: g }); }).then(function () {
       Site.usarGrade(g);
+      /* a grade salva volta em ordem de horário: a mesma aula continua aberta no editor */
+      Site.GRADE.forEach(function (c, i) { if (alvo && c.n === alvo.n && c.t === alvo.t && c.d.join() === alvo.d.join()) grdSel = i; });
       paintCfg();
       P.toast("Grade salva. O site, o app e o painel já usam os horários novos.");
     }).catch(function (er) { $('[type="submit"]', f).classList.remove("loading"); P.erro(er, "Não deu para salvar a grade"); });

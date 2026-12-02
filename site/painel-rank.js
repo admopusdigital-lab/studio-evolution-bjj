@@ -56,15 +56,16 @@
     var c = contas(), q = emQueda(c);
     var ativos = P.alunosDeVerdade().filter(function (a) { return a.ativo; }).length;
     var dif = c.ant ? Math.round((c.rec - c.ant) / c.ant * 100) : null;
+    /* quatro números grandes; a variação sobre as 4 semanas de antes fica ao lado do primeiro */
     $("#fqKpis").innerHTML =
-      '<div class="kpi"><b>' + c.rec + "</b><span>presenças nas últimas 4 semanas" + (dif === null ? "" : ' · <em class="' + (dif < 0 ? "dn" : "up") + '">' + (dif > 0 ? "+" : dif < 0 ? "−" : "") + Math.abs(dif) + "%</em> sobre as 4 de antes") + "</span></div>" +
-      '<div class="kpi"><b>' + (c.sessoes ? dec(c.rec / c.sessoes) : "—") + "</b><span>alunos por aula, em média" + (c.sessoes ? " (" + plural(c.sessoes, "aula", "aulas") + ")" : "") + "</span></div>" +
-      '<div class="kpi"><b>' + c.treinando + "</b><span>de " + plural(ativos, "aluno ativo", "alunos ativos") + " treinaram nesse tempo</span></div>" +
+      '<div class="kpi fq-k1"><b>' + c.rec + "</b><span>presenças em 4 semanas</span>" + (dif === null ? "" : '<em class="' + (dif < 0 ? "dn" : "up") + '" title="Sobre as 4 semanas de antes">' + (dif > 0 ? "+" : dif < 0 ? "−" : "") + Math.abs(dif) + '%<span class="sr-only"> sobre as 4 semanas de antes</span></em>') + "</div>" +
+      '<div class="kpi"><b>' + (c.sessoes ? dec(c.rec / c.sessoes) : "0") + "</b><span>alunos por aula" + (c.sessoes ? '<small> · média de ' + plural(c.sessoes, "aula", "aulas") + "</small>" : "") + "</span></div>" +
+      '<div class="kpi"><b>' + c.treinando + "<small> de " + ativos + "</small></b><span>" + (ativos === 1 ? "aluno ativo treinou" : "alunos ativos treinaram") + "</span></div>" +
       '<div class="kpi' + (q.length ? " warn" : "") + '"><b>' + q.length + "</b><span>" + (q.length === 1 ? "aluno em queda" : "alunos em queda") + "</span></div>";
     var n = $("#fqN");
     n.hidden = !q.length; n.textContent = q.length;
     $("#fqtQueda").setAttribute("aria-label", "Em queda" + (q.length ? ", " + plural(q.length, "aluno", "alunos") : ""));
-    if (aba === "queda") paintQueda(q);
+    if (aba === "queda") { paintQueda(q); paintMini(c); }
     else if (aba === "mapa") paintMapa(c);
     else paintRank();
   }
@@ -77,7 +78,7 @@
       " Se algum horário ficou difícil, me conta que a gente acha um jeito. Te esperamos no treino!";
   }
   function paintQueda(q) {
-    $("#fqQSub").textContent = q.length ? "Treinavam 3 aulas ou mais nas 4 semanas anteriores e caíram pela metade ou mais nas últimas 4. Os primeiros caíram mais. Uma mensagem agora costuma trazer de volta." : "";
+    $("#fqQSub").textContent = q.length ? "Treinavam 3 aulas ou mais nas 4 semanas anteriores e caíram pela metade ou mais nas últimas 4. Uma mensagem agora costuma trazer de volta." : "";
     $("#fqQ").innerHTML = q.map(function (x) {
       var a = x.a, max = Math.max.apply(null, x.w.concat([1])), dias = x.ult ? P.difDias(x.ult, P.hoje()) : null;
       return '<li><span class="av"' + Fotos.attr(a.foto) + ">" + P.ini(a.nome) + "</span>" +
@@ -94,7 +95,7 @@
   }
 
   /* ---------- Aulas e dias: média de alunos por aula, turma × dia ---------- */
-  function paintMapa(c) {
+  function contaMapa(c) {
     var dias = [];
     Site.GRADE.forEach(function (g) { g.d.forEach(function (d) { if (dias.indexOf(d) < 0) dias.push(d); }); });
     dias.sort(function (a, b) { return (a || 7) - (b || 7); });  /* segunda primeiro, domingo no fim */
@@ -107,7 +108,9 @@
       x.n++; x.d[p.data] = 1;
     });
     var max = 0, cel = [], vazias = 0;
-    var linhas = Site.GRADE.map(function (g) {
+    /* uma linha por aula da grade, agrupadas por turma (Adulto, Kids 1, Kids 2, Open Mat) e, dentro dela, pelo horário */
+    var grade = Site.GRADE.slice().sort(function (a, b) { return Site.TURMAS_GRADE.indexOf(a.n) - Site.TURMAS_GRADE.indexOf(b.n) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0); });
+    var linhas = grade.map(function (g) {
       return dias.map(function (d) {
         if (g.d.indexOf(d) < 0) return null;
         var x = m[P.turmaAula(g.n) + "|" + g.t + "|" + d], s = x ? Object.keys(x.d).length : 0, v = s ? x.n / s : null;
@@ -117,10 +120,33 @@
       });
     });
     function passo(v) { var r = v / max; return r >= 0.8 ? 5 : r >= 0.6 ? 4 : r >= 0.4 ? 3 : r >= 0.2 ? 2 : 1; }
+    return { dias: dias, grade: grade, linhas: linhas, cel: cel, vazias: vazias, passo: passo };
+  }
+  /* o mapa pequeno, ao lado de Em queda: só a cor de cada aula (a média fica no título e para o leitor de tela) */
+  function paintMini(c) {
+    var o = contaMapa(c), dias = o.dias;
+    $("#fqMapaMini").innerHTML = '<caption class="sr-only">Média de alunos por aula nas últimas 8 semanas, por turma e dia</caption>' +
+      '<thead><tr><th scope="col"><span class="sr-only">Aula</span></th>' + dias.map(function (d) { return '<th scope="col"><abbr title="' + DIAS_L[d] + '">' + DIAS[d] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
+      o.linhas.map(function (l, i) {
+        var g = o.grade[i];
+        return '<tr><th scope="row">' + esc(g.n) + " " + esc(Site.hora(g.t)) + "</th>" + l.map(function (x) {
+          if (!x) return '<td class="fora"><span class="sr-only">sem aula</span></td>';
+          var t = DIAS[x.d] + " " + Site.hora(g.t) + " " + g.n + ": " + (x.v === null ? "sem presença registrada" : "média de " + dec(x.v) + " alunos");
+          return '<td class="' + (x.v === null ? "nada" : "s" + o.passo(x.v)) + '" title="' + esc(t) + '"><span class="sr-only">' + esc(x.v === null ? "sem presença" : dec(x.v)) + "</span></td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody>";
+    $("#fqLegMini").innerHTML = o.cel.length ? "<span>menos</span>" + [1, 2, 3, 4, 5].map(function (k) { return '<i class="s' + k + '"></i>'; }).join("") + "<span>mais</span>" : "";
+    $("#fqMapaMini").hidden = !o.cel.length;
+    $("#fqMiniVazio").hidden = !!o.cel.length;
+  }
+  $("#fqVerMapa").addEventListener("click", function () { abrirAba("mapa", true); });
+
+  function paintMapa(c) {
+    var o = contaMapa(c), dias = o.dias, linhas = o.linhas, cel = o.cel, vazias = o.vazias, passo = o.passo;
     $("#fqMapa").innerHTML = '<caption class="sr-only">Média de alunos por aula nas últimas 8 semanas, por turma e dia da semana</caption>' +
       '<thead><tr><th scope="col">Aula</th>' + dias.map(function (d) { return '<th scope="col"><abbr title="' + DIAS_L[d] + '">' + DIAS[d] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
       linhas.map(function (l, i) {
-        var g = Site.GRADE[i];
+        var g = o.grade[i];
         return '<tr><th scope="row"><b>' + esc(g.t) + "</b> " + esc(g.n) + "</th>" + l.map(function (o) {
           if (!o) return '<td class="fora"><span class="sr-only">sem aula</span></td>';
           if (o.v === null) return '<td class="nada" title="' + DIAS[o.d] + " " + esc(g.t) + " " + esc(g.n) + ': sem presença registrada nas últimas 8 semanas">—</td>';

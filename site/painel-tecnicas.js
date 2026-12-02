@@ -36,18 +36,35 @@
   }
 
   function nomeAluno(id) { var a = P.porId[id]; return a ? P.first(a.nome) : "Aluno"; }
+  /* quantos alunos ativos a técnica alcança: todos, o adulto (com o feminino) ou o kids */
+  function daTurma(t) {
+    return P.alunosDeVerdade().filter(function (a) { return t === "todas" || (t === "kids") === P.kid(a.turma); }).length;
+  }
+  /* a capa: a do vídeo do catálogo, quando a técnica tem um (painel-mov.js já carregou a biblioteca) */
+  function capa(t) { return t.movimento && P.mvCapaDe ? P.mvCapaDe(t.movimento) : ""; }
+  function cartao(t) {
+    var quem = MARC.filter(function (m) { return m.tipo === "aprendi" && m.tecnica === t.id; }).map(function (m) { return m.aluno; });
+    var tot = Math.max(daTurma(t.turma), quem.length), c = capa(t), nomes = quem.map(nomeAluno);
+    return '<li class="tec-c"><div class="tec-capa' + (c ? " com" : "") + '">' + (c ? '<img src="' + esc(c) + '" alt="" loading="lazy"><span class="tec-play" aria-hidden="true"><svg class="ic" focusable="false"><use href="#i-play"/></svg></span>'
+        : '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-belt"/></svg><span class="tec-sv">' + (t.movimento ? "Vídeo do catálogo" : "Sem vídeo") + "</span>") + "</div>" +
+      '<div class="tec-c-b"><b>' + esc(t.titulo) + "</b><small>" + TURMA[t.turma] + (t.movimento ? " · com vídeo" : "") + "</small>" +
+        '<span class="tec-prog" aria-hidden="true"><i style="width:' + (tot ? Math.round(quem.length / tot * 100) : 0) + '%"></i></span>' +
+        '<p class="tec-n">' + quem.length + " de " + tot + (quem.length === 1 ? " aprendeu" : " aprenderam") + (nomes.length ? '<span class="sr-only">: ' + esc(nomes.join(", ")) + "</span>" : "") + "</p>" +
+        '<div class="tec-c-f"><span class="tec-avs"' + (nomes.length ? ' title="' + esc(nomes.join(", ")) + '"' : "") + ' aria-hidden="true">' +
+          quem.slice(0, 3).map(function (id) { var a = P.porId[id]; return '<span class="av"' + (a ? Fotos.attr(a.foto) : "") + ">" + (a ? P.ini(a.nome) : "?") + "</span>"; }).join("") +
+          (quem.length > 3 ? '<span class="av mais">+' + (quem.length - 3) + "</span>" : "") + "</span>" +
+        '<button class="mini-btn ghost" type="button" data-tec-x="' + t.id + '" aria-label="Tirar ' + esc(t.titulo) + '">Tirar</button></div></div></li>';
+  }
   function paint() {
     $("#tecSem").textContent = titSemana(semana);
+    $("#tecHoje").hidden = semana === segunda(P.hoje());
     $("#tecMov").innerHTML = '<option value="">Escolher do catálogo (opcional)</option>' + MOVS.map(function (m) {
       return '<option value="' + m.id + '">' + esc(m.nome) + " · faixa " + esc((Mov.FAIXAS[m.faixa] || m.faixa).toLowerCase()) + (m.publicado ? "" : " (rascunho)") + "</option>";
     }).join("");
-    /* as técnicas da semana, com quem marcou "aprendi" */
-    $("#tecL").innerHTML = TEC.length ? TEC.map(function (t) {
-      var quem = MARC.filter(function (m) { return m.tipo === "aprendi" && m.tecnica === t.id; }).map(function (m) { return nomeAluno(m.aluno); });
-      return '<li><div><b>' + esc(t.titulo) + '</b><small>' + TURMA[t.turma] + (t.movimento ? " · com vídeo" : "") + " · " +
-        (quem.length ? quem.length + (quem.length === 1 ? " aprendeu: " : " aprenderam: ") + esc(quem.join(", ")) : "ninguém marcou que aprendeu ainda") + "</small></div>" +
-        '<button class="mini-btn ghost" type="button" data-tec-x="' + t.id + '" aria-label="Tirar ' + esc(t.titulo) + '">Tirar</button></li>';
-    }).join("") : '<li class="muted">Nenhuma técnica marcada nesta semana. Adicione acima: os alunos veem no app, em Movimentos.</li>';
+    /* as técnicas da semana em cartões (a capa, a turma e quantos marcaram "aprendi"), e o cartão de adicionar */
+    $("#tecL").innerHTML = TEC.map(cartao).join("") +
+      '<li class="tec-c tec-mais"><button type="button" id="tecMais"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Adicionar técnica' +
+      (TEC.length ? "" : '<small>Nenhuma técnica marcada nesta semana. Os alunos veem no app, em Movimentos.</small>') + "</button></li>";
     /* os pedidos "quero aprender", juntos pelo nome da técnica */
     var grupos = {};
     PED.forEach(function (m) {
@@ -97,9 +114,11 @@
     }).then(function () { P.toast("“" + t + "” entrou nas técnicas da semana. Os alunos já veem no app."); })
       .catch(function (er) { P.erro(er, "Não deu para adicionar"); }).then(function () { btn.classList.remove("loading"); });
   });
-  box.addEventListener("click", function (e) {
+  /* a semana fica no topo da tela e os pedidos ao lado: os cliques são ouvidos na tela inteira */
+  $('.dv[data-v="mov"]').addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b || busy) return;
+    if (b.id === "tecMais") { var tit = $("#tecTit"); tit.scrollIntoView({ block: "center", behavior: Site.reduce ? "auto" : "smooth" }); return P.focusSoft(tit, { preventScroll: true }); }
     if (b.id === "tecPrev" || b.id === "tecNext") { semana = P.somaDias(semana, b.id === "tecPrev" ? -7 : 7); return carregar(); }
     if (b.id === "tecHoje") { semana = segunda(P.hoje()); return carregar(); }
     var acao = null;
@@ -119,4 +138,5 @@
   });
   P.aoAbrir("mov", function () { carregar(); });
   P.recarregarTecnicas = function () { if (pronto) carregar(); };
+  P.tecPaint = function () { if (pronto && $("#tecL")) paint(); };
 })();
