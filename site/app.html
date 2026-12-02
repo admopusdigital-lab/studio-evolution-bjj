@@ -797,6 +797,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         <!-- marcar aula: as aulas das próximas 48 h em "ingressos"; um toque marca a vaga -->
         <div class="ap-sec-h"><p class="ap-lb">Marcar aula</p><span class="ap-sec-s">próximas 48 horas</span></div>
         <div class="ap-tix" id="apTix" role="list" aria-label="Aulas que dá para marcar"></div>
+        <button class="ap-row ap-rowbtn ap-fee" type="button" id="apFee" aria-expanded="false" aria-controls="apSheet"><svg class="ap-fee-i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg><span class="ap-fee-t">Mensalidade <small>de outubro</small></span><span class="r"><span class="ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Em dia</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
         <!-- ranking de frequência, sempre à vista no Início: os três primeiros no pódio, depois a lista (Adulto e Kids separados) -->
         <div class="ap-rank" id="apRank">
           <div class="ap-rk-h"><div><p class="ap-lb gold">Ranking de frequência</p><p class="ap-rk-t" id="apRkT">Quem mais treinou no mês</p></div>
@@ -804,10 +805,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           <ol class="ap-pod" id="apRkPod" aria-label="Os três primeiros"></ol>
           <ol class="ap-rk" id="apRkL"></ol>
           <p class="ap-rk-eu" id="apRkEu" hidden></p>
-          <button class="ap-link" type="button" id="apRkMais" hidden>Ver o top 10</button>
         </div>
         <div class="ap-row" style="margin-top:10px" hidden><span>Próximo treino</span><span class="r" id="apNext">segunda, 19 de outubro, 19h</span></div>
-        <button class="ap-row ap-rowbtn ap-fee" type="button" id="apFee" aria-expanded="false" aria-controls="apSheet"><svg class="ap-fee-i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg><span class="ap-fee-t">Mensalidade <small>de outubro</small></span><span class="r"><span class="ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Em dia</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
         <!-- loja do Studio: só aparece quando o professor tem itens no estoque -->
         <div class="ap-card ap-shopc" id="apShop" hidden>
           <div class="ap-rk-h"><div><p class="ap-lb gold">Loja do Studio</p><p class="ap-rk-t">Kimonos e rashguards no tatame</p></div><button class="ap-link" type="button" id="apShopAll">Ver tudo</button></div>
@@ -1929,8 +1928,9 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     });
   }
 
-  /* ---------- ranking de frequência: no Supabase, ranking_frequencia() (top 10 da turma e a sua posição) ---------- */
-  var RK = { per: "mes", todos: false, l: [] };
+  /* ---------- ranking de frequência: no Supabase, ranking_frequencia(). O app mostra o ranking inteiro que o banco manda,
+     sem botão de "ver mais": os três primeiros no pódio e todos os outros na lista ---------- */
+  var RK = { per: "mes", l: [] };
   var MES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   /* ranking_frequencia(p_dias) conta os últimos p_dias dias: o dia do mês dá o mês do calendário; o dia do ano, o ano */
   function diasRank() {
@@ -1942,8 +1942,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   function paintRank() {
     var hoje = new Date();
     $("#apRkT").textContent = RK.per === "mes" ? "Quem mais treinou em " + MES_NOME[hoje.getMonth()] : "Quem mais treinou em " + hoje.getFullYear();
-    var l = RK.l, top = l.filter(function (x) { return x.posicao <= 10; }), eu = l.filter(function (x) { return x.eu; })[0];
-    var vis = RK.todos ? top : top.slice(0, 5), pod = vis.slice(0, 3), resto = vis.slice(3);
+    var l = RK.l, eu = l.filter(function (x) { return x.eu; })[0];
+    var vis = l, pod = vis.slice(0, 3), resto = vis.slice(3);
     function aulasTx(n) { return n + (n === 1 ? " aula" : " aulas"); }
     function rosto(x) { return '<span class="av" style="--anel:' + corAnel(x.faixa) + '"' + Fotos.attr(x.foto) + ">" + ini(x.nome) + "</span>" + Site.miniFaixa(x.faixa, x.graus); }
     var voce = '<span class="ap-voce">Você</span>';
@@ -1953,16 +1953,15 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         '<b><span class="sr-only">' + x.posicao + "º lugar: </span>" + esc(x.nome) + "</b><small>" + aulasTx(x.aulas) + '<span class="sr-only">, faixa ' + Site.faixaNome(x.faixa).toLowerCase() + "</span></small>" + (x.eu ? voce : "") + "</li>";
     }).join("");
     $("#apRkPod").hidden = !pod.length;
-    $("#apRkL").innerHTML = resto.length ? resto.map(function (x) {
-      return '<li' + (x.eu ? ' class="me"' : "") + '><span class="pos">' + x.posicao + '</span><span class="ap-rk-av">' + rosto(x) + "</span>" +
+    $("#apRkL").innerHTML = resto.length ? resto.map(function (x, i) {
+      /* quando o banco manda só os primeiros e a sua linha, um respiro marca o salto de posição até você */
+      var ant = i ? resto[i - 1] : pod[pod.length - 1], salto = x.eu && ant && x.posicao - ant.posicao > 1;
+      return '<li class="' + (x.eu ? "me" : "") + (salto ? " salto" : "") + '"><span class="pos">' + x.posicao + '</span><span class="ap-rk-av">' + rosto(x) + "</span>" +
         "<div><b>" + esc(x.nome) + (x.eu ? " " + voce : "") + '</b><small class="sr-only">faixa ' + Site.faixaNome(x.faixa).toLowerCase() + "</small></div>" +
         '<span class="n">' + aulasTx(x.aulas) + "</span></li>";
     }).join("") : vis.length ? "" : '<li class="ap-rk-vazio">Ninguém registrou presença ' + (RK.per === "mes" ? "neste mês" : "neste ano") + " ainda. Que tal abrir o ranking?</li>";
-    var euFora = eu && vis.indexOf(eu) < 0;
-    $("#apRkEu").hidden = !(euFora || (!eu && l.length));
+    $("#apRkEu").hidden = !(!eu && l.length);
     $("#apRkEu").innerHTML = eu ? "Você está em <b>" + eu.posicao + "º</b>, com " + eu.aulas + (eu.aulas === 1 ? " aula." : " aulas.") : "Treine e registre a presença para entrar no ranking.";
-    $("#apRkMais").hidden = top.length <= 5;
-    $("#apRkMais").textContent = RK.todos ? "Ver só o top 5" : "Ver o top 10";
   }
   var rkSeq = 0;
   function carregarRank() {
@@ -1987,7 +1986,6 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     $$(".ap-rk-per button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
     carregarRank();
   });
-  $("#apRkMais").addEventListener("click", function () { RK.todos = !RK.todos; paintRank(); });
   carregarRank();
 
   /* ---------- a meta da semana é da aluna: cada toque em "mudar" passa para a próxima (1 a 5 treinos) ---------- */

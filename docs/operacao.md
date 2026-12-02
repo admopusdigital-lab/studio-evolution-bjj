@@ -138,3 +138,10 @@ O recado guardado fica em `avisos` (um por aluno, já com o nome). O aluno e o r
 - **No app:** com a maioria dos vídeos em pé, a biblioteca vira uma grade de cartões em pé. A aula de vídeo em pé ocupa a tela (o topo e a barra do app saem) e o quiz fica logo abaixo. Vídeo deitado continua como antes, preso no topo da aula.
 - **Como descobre:** pela capa do YouTube na proporção original (`oardefault.jpg`), que só vem em pé nos Shorts. O resultado fica guardado em cada aparelho (`evo-mov-formato`); nada vai para o banco.
 - **Se um vídeo em pé aparecer deitado:** confira se ele foi publicado no YouTube como Short (até 3 minutos, em pé). Vídeo em pé que o YouTube não trata como Short pode não ter a capa em pé.
+
+## Ranking inteiro no app (03/12/2026)
+
+O ranking de frequência do Início do app mostra a lista inteira que o banco manda, sem botão de "ver mais".
+
+1. Banco: rodar `supabase/atualizar-2026-12-03.sql` no SQL Editor (pode rodar mais de uma vez). Sem ela, o banco continua mandando só os 10 primeiros da turma e a linha de quem está olhando; com ela, manda todos os alunos ativos da turma que treinaram pelo menos uma vez no período.
+2. O que aparece de cada aluno não muda: primeiro nome, inicial do sobrenome, faixa, foto (se tiver) e número de aulas. Adulto e Feminino formam um ranking; Kids 1 e Kids 2, outro.

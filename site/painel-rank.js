@@ -1,7 +1,7 @@
 /* Painel · Frequência: três respostas na mesma tela.
    Em queda: quem treinou bem nas 4 semanas anteriores e caiu pela metade ou mais nas últimas 4 (com o WhatsApp pronto).
    Aulas e dias: a média de alunos por aula nas últimas 8 semanas, turma × dia da semana, num mapa de calor.
-   Ranking: quem mais treinou no período, com pódio (os 10 primeiros do mês também aparecem no app).
+   Ranking: quem mais treinou no período, com pódio (o ranking do mês também aparece no app).
    Tudo sai das presenças do último ano (P.pres); "Desde o início" soma as aulas feitas antes do app. */
 (function () {
   "use strict";

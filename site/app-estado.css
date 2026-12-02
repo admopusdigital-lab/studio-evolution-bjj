@@ -398,8 +398,12 @@ html.ap-real #ap:not(.pronto) :is(#apBadge, #apGear) { visibility: hidden; }
 #ap .ap-pod .p1 .av { width: 56px; height: 56px; font-size: 17px; }
 #ap .ap-pod .pos { margin: 6px 0 3px; }
 
+/* a lista inteira do ranking: linhas um pouco mais baixas; o respiro antes da sua linha quando há salto de posição */
+#ap .ap-rk li { padding-block: 7px; }
+#ap .ap-rk li.salto { margin-top: 10px; }
+
 /* a mensalidade: o mês na linha de baixo, de propósito (antes o texto quebrava no meio) */
-#ap .ap-fee { min-height: 50px; margin-top: 14px; }
+#ap .ap-fee { min-height: 50px; margin-top: 6px; }
 #ap .ap-fee .ap-fee-t { line-height: 1.2; }
 #ap .ap-fee .ap-fee-t small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
 
