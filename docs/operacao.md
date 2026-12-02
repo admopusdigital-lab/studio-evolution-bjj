@@ -147,3 +147,4 @@ O ranking de frequência do Início do app mostra a lista inteira que o banco ma
 2. Com ela, o banco manda todos os alunos ativos da turma com pelo menos uma aula no período. No ano, entram as aulas de antes do app lançadas **neste ano** (elas não têm data uma a uma, então entram inteiras no ano em que foram lançadas e não passam para o ano seguinte). No mês elas não entram.
 3. O que aparece de cada aluno não muda: primeiro nome, inicial do sobrenome, faixa, foto (se tiver) e número de aulas. Adulto e Feminino formam um ranking; Kids 1 e Kids 2, outro.
 4. No painel, Frequência → Ranking → "Este ano" faz a mesma conta, para o professor ver os mesmos números do app.
+5. O professor não entra no ranking do app, mesmo com cadastro de aluno para marcar presença: sai quem tem a conta de professor ligada ao cadastro ou o nome dele, a mesma regra que o painel já usava.
