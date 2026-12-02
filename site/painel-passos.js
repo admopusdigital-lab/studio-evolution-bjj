@@ -23,7 +23,7 @@
     { k: "pix", t: "Pôr a chave Pix do Studio", d: "Ela vai junto na mensagem de cobrança.", bt: "Pôr a chave", ir: function () { P.go("config"); if (P.abaCfg) P.abaCfg("studio"); } },
     { k: "mens", t: "Lançar as mensalidades do mês", d: "Para o Financeiro mostrar quem pagou e quem falta.", bt: "Ir para o Financeiro", ir: function () { P.go("fin"); } },
     { k: "mov", t: "Publicar o primeiro movimento", d: "Um vídeo com quiz na biblioteca da faixa.", bt: "Ir para Movimentos", ir: function () { P.go("mov"); } },
-    { k: "pres", t: "Fazer a primeira chamada", d: "Mostre o QR da TV ou marque a presença aqui no Hoje.", bt: "Ir para a chamada", ir: function () { var r = $("#room"); if (r) r.scrollIntoView({ block: "start", behavior: Site.reduce ? "auto" : "smooth" }); } }
+    { k: "pres", t: "Fazer a primeira chamada", d: "Mostre o QR da TV ou marque a presença aqui no Hoje.", bt: "Ir para a chamada", ir: function () { var r = $(".rm-cham") || $("#room"); if (r) r.scrollIntoView({ block: "start", behavior: Site.reduce ? "auto" : "smooth" }); } }
   ];
   var feito = {};
 

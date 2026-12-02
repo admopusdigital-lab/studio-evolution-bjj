@@ -218,27 +218,31 @@ body.pr { background: var(--paper); }
       <!-- Modo tatame: a TV mostra o código da aula aberta e quem já chegou -->
       <section class="dv" data-v="tatame" aria-labelledby="t-tatame">
         <div class="dv-h"><div><p class="dv-k">Para a TV do tatame</p><h3 id="t-tatame">Modo tatame</h3></div><button class="mini-btn" type="button" id="ttFull">Abrir em tela cheia</button></div>
+        <!-- a mesma tela da TV, numa moldura 16:9; em tela cheia ela ocupa a TV inteira (lida a 5 metros) -->
+        <div class="tt-moldura">
         <div class="tt" id="tt">
-          <div class="tt-top"><span class="logo tt-logo" role="img" aria-label="Studio Evolution BJJ"></span><time class="tt-hora" id="ttHora" aria-label="Horário agora"></time></div>
-          <div class="tt-l">
-            <p class="aula" id="ttAula">Nenhuma aula aberta</p>
-            <p class="tt-st" id="ttSt"></p>
-            <div class="tt-ent">
-              <div class="tt-qr" id="ttQr" role="img" aria-label="QR code da presença"></div>
-              <div class="tt-cd">
-                <p class="how" id="ttHow">Aponte a câmera do celular para o QR ou digite o código no app, em Presença.</p>
-                <p class="cd hold" id="ttCode">Gere o código em Hoje</p>
-                <div class="tt-bar" aria-hidden="true"><i id="ttBar"></i></div>
-                <p class="val" id="ttVal"></p>
+          <div class="tt-in">
+            <div class="tt-top"><span class="logo tt-logo" role="img" aria-label="Studio Evolution BJJ"></span><time class="tt-hora" id="ttHora" aria-label="Horário agora"></time></div>
+            <div class="tt-l">
+              <p class="aula" id="ttAula">Nenhuma aula aberta</p>
+              <p class="tt-st" id="ttSt"></p>
+              <div class="tt-ent">
+                <div class="tt-qr" id="ttQr" role="img" aria-label="QR code da presença"></div>
+                <div class="tt-how">
+                  <p class="how" id="ttHow">Aponte a câmera do celular para o QR ou digite o código no app, em Presença.</p>
+                  <div class="tt-val"><div class="tt-bar" aria-hidden="true"><i id="ttBar"></i></div><p class="val" id="ttVal"></p></div>
+                </div>
               </div>
+              <div class="tt-cd"><p class="cd hold" id="ttCode">Gere o código em Hoje</p></div>
             </div>
+            <div class="tt-r">
+              <p class="n" id="ttN">0<small> de 10</small></p>
+              <p class="tt-sub">já chegaram</p>
+              <ol class="tt-mural" id="ttList"></ol>
+            </div>
+            <p class="tt-rod" id="ttRod"></p>
           </div>
-          <div class="tt-r">
-            <p class="n" id="ttN">0<small> de 10</small></p>
-            <p class="tt-sub">já chegaram</p>
-            <ol class="tt-mural" id="ttList"></ol>
-          </div>
-          <p class="tt-rod" id="ttRod"></p>
+        </div>
         </div>
       </section>
 
@@ -260,35 +264,59 @@ body.pr { background: var(--paper); }
 
       <!-- Graduações -->
       <section class="dv" data-v="grad" aria-labelledby="t-grad">
-        <div class="dv-h"><div><p class="dv-k">Faixa e graus</p><h3 id="t-grad">Graduações</h3></div><p>A cada 50 aulas desde o último grau, o aluno pode ser avaliado. Na troca de faixa, o painel avisa o tempo mínimo da IBJJF.</p></div>
-        <div class="chips" id="grAbas" role="group" aria-label="Mostrar"></div>
+        <div class="dv-h"><div><p class="dv-k">Faixa e graus</p><h3 id="t-grad">Graduações</h3></div><p>A cada 50 aulas desde o último grau, o aluno pode ser avaliado.</p></div>
+        <div class="chips gr-abas" id="grAbas" role="group" aria-label="Mostrar"></div>
         <div class="antes-fora" id="grFora" hidden></div>
         <div class="gr-lote" id="grLote" hidden>
           <b id="grLoteN">0 selecionados</b>
           <label class="crm-f"><span>Data</span><input class="crm-in" type="date" id="grLoteD"></label>
           <button class="mini-btn" type="button" id="grLoteBtn">Registrar graduação</button>
         </div>
-        <table class="tbl gr-tbl" id="grTbl">
-          <thead><tr><th scope="col" class="gr-ck"><span class="sr-only">Selecionar</span></th><th scope="col">Aluno</th><th scope="col">Faixa</th><th scope="col">Aulas desde o grau</th><th scope="col">Tempo na faixa</th><th scope="col">Próximo passo</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <div class="empty-big" id="grEmpty" hidden></div>
-        <ul class="ficha-list" id="grHist" hidden></ul>
+        <!-- Prontos: um cartão grande por aluno pronto e os que estão quase lá; ao lado, as últimas graduações e o
+             tempo mínimo da IBJJF (painel-grau.js). A caminho e Histórico usam a tabela e a lista (painel-alunos.js). -->
+        <div class="gr-novo">
+          <div class="gr-col">
+            <div class="gr-prontos" id="grProntos"></div>
+            <table class="tbl gr-tbl" id="grTbl">
+              <thead><tr><th scope="col" class="gr-ck"><span class="sr-only">Selecionar</span></th><th scope="col">Aluno</th><th scope="col">Faixa</th><th scope="col">Aulas desde o grau</th><th scope="col">Tempo na faixa</th><th scope="col">Próximo passo</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-big" id="grEmpty" hidden></div>
+            <section class="p1-box gr-quase" id="grQuase" aria-labelledby="grQuaseT" hidden></section>
+            <ul class="ficha-list" id="grHist" hidden></ul>
+          </div>
+          <aside class="gr-lado" aria-label="Graduações recentes e tempo mínimo">
+            <section class="p1-box" aria-labelledby="grUltT"><h4 class="p1-k" id="grUltT">Últimas graduações</h4><ol class="gr-ult" id="grUlt"></ol></section>
+            <section class="p1-box" aria-labelledby="grMinT"><h4 class="p1-k" id="grMinT">Tempo mínimo na faixa (IBJJF)</h4><ul class="gr-minl" id="grMin"></ul>
+              <p class="gr-minn">Adulto, a partir de 18 anos. Na troca de faixa, o painel avisa quando o tempo ainda não fechou; no Kids, vale a idade.</p></section>
+          </aside>
+        </div>
       </section>
 
       <!-- Frequência: quem está sumindo, as aulas que enchem e o ranking -->
       <section class="dv" data-v="rank" aria-labelledby="t-rank">
-        <div class="dv-h"><div><p class="dv-k" id="rkK">Últimas 4 semanas</p><h3 id="t-rank">Frequência</h3></div><p>Quem está treinando menos do que treinava, quais aulas enchem e quem mais treinou. Os 10 primeiros do mês também aparecem no ranking do app, cada um na sua turma.</p></div>
-        <div class="kpis" id="fqKpis"></div>
+        <div class="dv-h"><div><p class="dv-k" id="rkK">Últimas 4 semanas</p><h3 id="t-rank">Frequência</h3></div></div>
+        <div class="kpis fq-kpis4" id="fqKpis"></div>
         <div class="seg fq-abas" role="tablist" aria-label="Partes da Frequência">
           <button type="button" role="tab" id="fqtQueda" aria-selected="true" aria-controls="fqpQueda">Em queda<span class="es-n" id="fqN" hidden></span></button>
           <button type="button" role="tab" id="fqtMapa" aria-selected="false" aria-controls="fqpMapa" tabindex="-1">Aulas e dias</button>
           <button type="button" role="tab" id="fqtRank" aria-selected="false" aria-controls="fqpRank" tabindex="-1">Ranking</button>
         </div>
-        <div role="tabpanel" id="fqpQueda" aria-labelledby="fqtQueda">
-          <p class="fq-sub" id="fqQSub"></p>
-          <ul class="fq-ql" id="fqQ"></ul>
-          <div class="empty-big" id="fqQEmpty" hidden></div>
+        <!-- Em queda: a lista com o mini gráfico de 8 semanas e, ao lado, o mapa de calor turma × dia (sem trocar de aba) -->
+        <div role="tabpanel" id="fqpQueda" aria-labelledby="fqtQueda" class="fq-qgrid">
+          <section class="p1-box fq-qbox" aria-labelledby="fqQT">
+            <h4 class="p1-k" id="fqQT">Em queda</h4>
+            <p class="fq-sub" id="fqQSub"></p>
+            <ul class="fq-ql" id="fqQ"></ul>
+            <div class="empty-big" id="fqQEmpty" hidden></div>
+          </section>
+          <section class="p1-box fq-mbox" aria-labelledby="fqMT">
+            <h4 class="p1-k" id="fqMT">Mapa de calor · turma × dia</h4>
+            <div class="fq-mapa-wrap"><table class="fq-mapa mini" id="fqMapaMini"></table></div>
+            <div class="fq-leg" id="fqLegMini" aria-hidden="true"></div>
+            <p class="fq-mini-0" id="fqMiniVazio" hidden>Ainda sem presenças nas últimas 8 semanas.</p>
+            <button class="mini-btn ghost fq-ver" type="button" id="fqVerMapa">Ver as médias por aula</button>
+          </section>
         </div>
         <div role="tabpanel" id="fqpMapa" aria-labelledby="fqtMapa" hidden>
           <p class="fq-sub" id="fqMSub"></p>
@@ -297,6 +325,7 @@ body.pr { background: var(--paper); }
           <div class="empty-big" id="fqMEmpty" hidden></div>
         </div>
         <div role="tabpanel" id="fqpRank" aria-labelledby="fqtRank" hidden>
+          <p class="fq-sub">Quem mais treinou no período. Os 10 primeiros do mês também aparecem no ranking do app, cada um na sua turma.</p>
           <div class="crm-bar rk-bar">
             <div class="chips" id="rkPer" role="group" aria-label="Período"></div>
             <div class="chips" id="rkGr" role="group" aria-label="Turma"></div>
@@ -312,16 +341,21 @@ body.pr { background: var(--paper); }
 
       <!-- Movimentos -->
       <section class="dv" data-v="mov" aria-labelledby="t-mov">
-        <div class="dv-h"><div><p class="dv-k" id="mvKk">Biblioteca da academia</p><h3 id="t-mov">Movimentos</h3></div><p>O que foi ensinado no tatame nesta semana e a biblioteca de vídeos com quiz que os alunos veem no app, separada por faixa.</p></div>
+        <div class="dv-h"><div><p class="dv-k" id="mvKk">Biblioteca da academia</p><h3 id="t-mov">Movimentos</h3></div><p class="mv-desc">O que foi ensinado no tatame nesta semana e a biblioteca de vídeos com quiz que os alunos veem no app, separada por faixa.</p>
+          <div class="tec-nav" role="group" aria-label="Semana das técnicas">
+            <button class="tec-seta" type="button" id="tecPrev" aria-label="Semana anterior"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></button><b id="tecSem" aria-live="polite">Esta semana</b><button class="tec-seta" type="button" id="tecNext" aria-label="Próxima semana"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></button><button class="mini-btn ghost" type="button" id="tecHoje">Voltar para esta semana</button>
+          </div></div>
         <div class="seg mv-abas" role="tablist" aria-label="Partes de Movimentos">
           <button type="button" role="tab" id="mvtSem" aria-selected="true" aria-controls="mvpSem">Técnicas da semana<span class="es-n" id="mvtPed" hidden></span></button>
           <button type="button" role="tab" id="mvtBib" aria-selected="false" aria-controls="mvpBib" tabindex="-1">Biblioteca</button>
         </div>
+        <!-- Técnicas da semana: cartões com a capa e quantos aprenderam, o formulário embaixo; ao lado, os pedidos e a biblioteca -->
         <div role="tabpanel" id="mvpSem" aria-labelledby="mvtSem">
-        <div class="tec-box" id="tecBox" aria-labelledby="t-tec">
-          <div class="tec-h"><h4 class="fin-k" id="t-tec">Técnicas da semana</h4>
-            <div class="tec-nav"><button class="mini-btn ghost" type="button" id="tecPrev" aria-label="Semana anterior">‹</button><b id="tecSem">Esta semana</b><button class="mini-btn ghost" type="button" id="tecNext" aria-label="Próxima semana">›</button><button class="mini-btn ghost" type="button" id="tecHoje">Hoje</button></div></div>
+        <div class="mv-sem">
+        <div class="tec-box p1-box" id="tecBox" aria-labelledby="t-tec">
+          <div class="tec-h"><h4 class="p1-k" id="t-tec">Técnicas da semana</h4></div>
           <p class="muted tec-sub">O que foi ensinado no tatame. Os alunos veem no app, em Movimentos, e marcam “aprendi”.</p>
+          <ul class="tec-cards" id="tecL"></ul>
           <form class="tec-add" id="tecForm" novalidate>
             <label class="crm-f"><span>Técnica</span><input class="crm-in" id="tecTit" maxlength="120" autocomplete="off" placeholder="Ex.: raspagem de gancho"></label>
             <label class="crm-f"><span>Vídeo do catálogo</span><select class="sel" id="tecMov"></select></label>
@@ -329,9 +363,12 @@ body.pr { background: var(--paper); }
             <button class="mini-btn" type="submit">Adicionar</button>
             <p class="crm-err" role="alert"></p>
           </form>
-          <ul class="tec-l" id="tecL"></ul>
-          <div class="tec-h" style="margin-top:20px"><h4 class="fin-k">Quero aprender · pedidos dos alunos</h4><span class="muted" id="tecPedN"></span></div>
-          <ul class="tec-l" id="tecPed"></ul>
+        </div>
+        <aside class="mv-lado" aria-label="Pedidos dos alunos e biblioteca">
+          <section class="p1-box tec-ped" aria-labelledby="t-ped"><div class="tec-h"><h4 class="p1-k" id="t-ped">Quero aprender · pedidos dos alunos</h4><span class="muted" id="tecPedN"></span></div>
+            <ul class="tec-l" id="tecPed"></ul></section>
+          <section class="p1-box mv-res" aria-labelledby="t-mvres"><h4 class="p1-k" id="t-mvres">Biblioteca</h4><div id="mvRes"></div></section>
+        </aside>
         </div>
         </div>
         <div role="tabpanel" id="mvpBib" aria-labelledby="mvtBib" hidden>

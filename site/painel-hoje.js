@@ -113,10 +113,12 @@
     if (!sel || !aulas.some(function (c) { return c.t === sel.t && c.n === sel.n; })) {
       sel = aulas.filter(function (c) { return estado(c) === "now"; })[0] || aulas.filter(function (c) { return estado(c) === "next"; })[0] || aulas[aulas.length - 1];
     }
+    /* uma linha do tempo: o ponto marca a aula (cheio na de agora), o horário grande e "turma · quantos" */
     box.innerHTML = aulas.map(function (c, i) {
       var st = estado(c), conf = daAula(reservas, c).length, veio = daAula(presHoje, c).length, on = c === sel || (c.t === sel.t && c.n === sel.n);
       var info = st === "now" ? "agora" : st === "past" ? (veio === 1 ? "1 veio" : veio + " vieram") : (conf === 1 ? "1 confirmou" : conf + " confirmados");
-      return '<button type="button" data-i="' + i + '" class="' + (st === "past" ? "past" : st === "now" ? "now" : "") + '" aria-pressed="' + on + '"><b>' + Site.hora(c.t) + "</b> <span>" + c.n + "</span> <small>" + info + "</small></button>";
+      return '<button type="button" data-i="' + i + '" class="' + (st === "past" ? "past" : st === "now" ? "now" : "") + '" aria-pressed="' + on + '"><i class="cl-pt" aria-hidden="true"></i><b>' + Site.hora(c.t) + "</b> <span>" + c.n +
+        (st === "now" ? "</span> <small>" + info + "</small>" : '<small><span aria-hidden="true"> · </span><span class="sr-only">, </span>' + info + "</small></span>") + "</button>";
     }).join("");
   }
   $("#classes").addEventListener("click", function (e) {
@@ -147,29 +149,36 @@
   }
   function paintSala() {
     var room = $("#room");
-    if (!sel) { room.innerHTML = '<div class="room-h"><div><h4>Sem aula hoje</h4><p>Aproveite o domingo.</p></div></div>'; return; }
+    if (!sel) { room.innerHTML = '<section class="rm-hero rm-vazio"><div class="rm-aula"><p class="rm-k">Hoje</p><h4>Sem aula hoje</h4><p class="room-n">Aproveite o domingo.</p></div></section>'; return; }
     var l = linhas(), conf = daAula(reservas, sel).length, veio = daAula(presHoje, sel).length, ch = chamadaDe(sel), st = estado(sel);
-    var vale = ch && new Date(ch.valido_ate) > new Date();
+    var vale = ch && new Date(ch.valido_ate) > new Date(), nome = esc(sel.n) + " · " + Site.hora(sel.t);
+    /* dois blocos: a aula (quantos chegaram, o código e a TV) e a chamada em cartões de três em três */
     room.className = "room" + (st === "now" ? " agora" : "");
     room.innerHTML =
-      '<div class="room-h"><div><h4>' + esc(sel.n) + " · " + Site.hora(sel.t) + '</h4><p class="room-n">' +
-        (st === "past" ? "Aula encerrada · " : st === "now" ? "Agora · " : "Próxima aula · ") + "<b>" + veio + " de 10</b> " + (veio === 1 ? "chegou" : "chegaram") +
-        " · " + (conf === 1 ? "1 confirmou" : conf + " confirmaram") + "</p></div>" +
-      '<div class="room-tools"><label for="valSel">Vale por</label><select class="sel" id="valSel"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hora</option><option value="90">1h30</option></select>' +
-      '<button class="ap-btn' + (vale ? " ghost" : "") + '" type="button" id="genBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-code"/></svg><span>' + (ch ? "Gerar novo código" : "Gerar código da aula") + "</span></button>" +
-      '<button class="ap-btn' + (vale ? "" : " ghost") + '" type="button" id="tvBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-tv"/></svg><span>Abrir na TV</span></button></div></div>' +
-      '<div class="codebox"><div><span class="cd' + (ch ? "" : " hold") + '">' + (ch ? ch.codigo.slice(0, 3) + " " + ch.codigo.slice(3) : "O código aparece aqui") + "</span><small>" +
-        (ch ? (vale ? "Vale até " + P.hm(ch.valido_ate) + ". O aluno lê o QR da TV ou digita no app, em Presença." : "Venceu às " + P.hm(ch.valido_ate) + ". Gere um novo se ainda tiver gente chegando.") : "3 letras e 3 números. Vale só para esta aula.") +
-      "</small></div></div>" +
-      '<div class="cham-h"><h5>Chamada</h5><small>' + (l.length ? "Toque para marcar quem veio" : "") + "</small></div>" +
+      '<section class="rm-hero" aria-labelledby="rmT"><div class="room-h">' +
+        '<div class="rm-aula"><p class="rm-k">' + (st === "past" ? "Aula encerrada" : st === "now" ? "Agora no tatame" : "Próxima aula") + '</p><h4 id="rmT" style="--n:' + Math.max(10, (sel.n + " · " + Site.hora(sel.t)).length) + '">' + nome + '</h4>' +
+        '<p class="room-n"><b>' + veio + '</b><span>de 10 ' + (veio === 1 ? "chegou" : "chegaram") + " · " + (conf === 1 ? "1 confirmou" : conf + " confirmaram") + "</span></p></div>" +
+        '<div class="codebox"><div><small class="cb-k">Código da aula</small><span class="cd' + (ch ? "" : " hold") + '">' + (ch ? ch.codigo.slice(0, 3) + " " + ch.codigo.slice(3) : "O código aparece aqui") + "</span><small>" +
+          (ch ? (vale ? "vale até " + P.hm(ch.valido_ate) : "Venceu às " + P.hm(ch.valido_ate) + ". Gere um novo se ainda tiver gente chegando.") : "3 letras e 3 números. Vale só para esta aula.") +
+        "</small></div></div>" +
+        '<div class="room-tools">' +
+          '<button class="ap-btn' + (vale ? "" : " ghost") + '" type="button" id="tvBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-tv"/></svg><span>Abrir na TV</span></button>' +
+          '<button class="ap-btn' + (vale ? " ghost" : "") + '" type="button" id="genBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-code"/></svg><span>' + (ch ? "Gerar novo código" : "Gerar código da aula") + "</span></button>" +
+          '<span class="rm-val"><label for="valSel">Vale por</label><select class="sel" id="valSel"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hora</option><option value="90">1h30</option></select></span>' +
+        "</div></div></section>" +
+      '<section class="rm-cham" aria-labelledby="chamT">' +
+      '<div class="cham-h"><div><h5 id="chamT">Chamada · ' + nome + "</h5><small>" + (l.length ? "Toque para marcar quem veio" : "") + '</small></div><b class="cham-n">' + veio + " de 10</b></div>" +
       '<ul class="roster cham" id="roster">' + (l.length ? l.map(function (x) {
         var a = P.porId[x.id] || { nome: "Aluno removido", faixa: "branca", graus: 0 };
-        var sub = x.pres ? "chegou " + P.hm(x.pres.chegou_em) + (x.pres.como === "professor" ? ", marcado aqui" : "") : x.conf ? "confirmou" : "costuma vir neste horário";
-        return '<li data-id="' + x.id + '"' + (x.pres ? ' class="on"' : "") + '><span class="av"' + Fotos.attr(a.foto) + '>' + P.ini(a.nome) + '</span><div><button class="nm-btn" type="button" data-ficha="' + x.id + '">' + esc(a.nome) + "</button><small>" +
-          esc(P.beltTxt(a.faixa, a.graus)) + " · " + sub + (P.seloGrau ? P.seloGrau(a) : "") + "</small></div>" +
+        var sub = x.pres ? "chegou " + P.hm(x.pres.chegou_em) + (x.pres.como === "professor" ? ", marcado aqui" : "") : x.conf ? "confirmou" : '<span title="Costuma vir neste horário">costuma vir</span>';
+        var cor = Site.COR_FAIXA[Site.faixaBase(a.faixa)] || Site.COR_FAIXA.branca, kid = P.kid(a.turma);
+        /* o aro do rosto na cor da faixa; a faixa pequena mostra os graus e o leitor de tela ouve o texto inteiro */
+        return '<li data-id="' + x.id + '"' + (x.pres ? ' class="on"' : "") + '><span class="av" style="--anel:' + cor + '"' + Fotos.attr(a.foto) + '>' + P.ini(a.nome) + '</span><div><button class="nm-btn" type="button" data-ficha="' + x.id + '">' + esc(a.nome) + "</button>" +
+          '<span class="cham-fx">' + Site.miniFaixa(a.faixa, a.graus, kid) + '<span aria-hidden="true">' + esc(P.FAIXAS[a.faixa] || Site.faixaNome(a.faixa)) + '</span><span class="sr-only">' + esc(P.beltTxt(a.faixa, a.graus)) + "</span></span>" +
+          "<small>" + sub + (P.seloGrau ? P.seloGrau(a) : "") + "</small></div>" +
           '<button class="tog pres" type="button" role="switch" aria-checked="' + !!x.pres + '" aria-label="' + esc(P.first(a.nome)) + ' veio" ' + (x.pres ? 'data-desfaz="' + x.pres.id + '"' : 'data-marca="' + x.id + '"') + "></button></li>";
       }).join("") : '<li class="muted" style="display:block">Ninguém confirmou nem costuma vir neste horário. Use a busca abaixo.</li>') + "</ul>" +
-      '<div class="walk"><label class="sr-only" for="walkQ">Marcar outro aluno</label><input class="crm-in" type="search" id="walkQ" placeholder="Outro aluno veio? Digite o nome" autocomplete="off"><ul id="walkList"></ul></div>';
+      '<div class="walk"><label class="sr-only" for="walkQ">Marcar outro aluno</label><input class="crm-in" type="search" id="walkQ" placeholder="Outro aluno veio? Digite o nome" autocomplete="off"><ul id="walkList"></ul></div></section>';
     paintWalk();
   }
   function paintWalk() {
@@ -259,6 +268,8 @@
     if (!x) { $("#ttAula").textContent = "Nenhuma aula hoje"; $("#ttSt").textContent = ""; $("#ttCode").textContent = "—"; paintQR(null); return; }
     var ch = x.ch, vale = ch && new Date(ch.valido_ate) > new Date();
     $("#ttAula").textContent = x.c.n + " · " + Site.hora(x.c.t);
+    /* nome comprido ("Open Mat · 10h30") diminui a letra para caber numa linha da TV */
+    $("#ttAula").style.setProperty("--n", Math.max(12, $("#ttAula").textContent.length));
     $("#ttSt").textContent = vale ? "Presença aberta" : ch ? "O código venceu" : "Gere o código em Hoje";
     $("#ttSt").className = "tt-st" + (vale ? " on" : "");
     var cd = $("#ttCode");
@@ -278,9 +289,13 @@
       var cor = Site.COR_FAIXA[Site.faixaBase(a ? a.faixa : "branca")] || Site.COR_FAIXA.branca;
       return '<li><span class="av" style="--anel:' + cor + '"' + (a ? Fotos.attr(a.foto) : "") + ">" + (a ? P.ini(a.nome) : "?") + "</span><b>" + esc(a ? P.first(a.nome) : "Aluno") + "</b></li>";
     }).join("") + new Array(vagas + 1).join('<li class="vaga" aria-hidden="true"><span class="av"></span><b>&nbsp;</b></li>');
+    /* mais de 10 no tatame: os rostos diminuem para caber a terceira fileira */
+    $("#ttList").classList.toggle("muitos", veio.length > 10);
     var prox = aulas.filter(function (c) { return P.mins(c.t) > P.mins(x.c.t); })[0];
     var tt = P.kid(P.turmaAula(x.c.n)) ? "kids" : "adulto", tec = (tecSemana.filter(function (t) { return t.turma === tt; })[0] || tecSemana.filter(function (t) { return t.turma === "todas"; })[0] || {}).titulo || "";
-    $("#ttRod").innerHTML = (tec ? "<span>Técnica da semana: <b>" + esc(tec) + "</b></span>" : "") + (prox ? "<span>Próxima aula: <b>" + Site.hora(prox.t) + " · " + esc(prox.n) + "</b></span>" : "");
+    /* a faixa de baixo da TV: a próxima aula à esquerda e a técnica da semana à direita */
+    $("#ttRod").innerHTML = (prox ? '<span><em>Próxima aula</em><b>' + esc(prox.n) + " · " + Site.hora(prox.t) + "</b></span>" : "") +
+      (tec ? '<span class="tec"><em>Técnica da semana</em><b>' + esc(tec) + "</b></span>" : "");
   }
   $("#ttFull").addEventListener("click", function () {
     var tt = $("#tt");
