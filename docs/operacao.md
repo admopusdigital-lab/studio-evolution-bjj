@@ -139,9 +139,11 @@ O recado guardado fica em `avisos` (um por aluno, já com o nome). O aluno e o r
 - **Como descobre:** pela capa do YouTube na proporção original (`oardefault.jpg`), que só vem em pé nos Shorts. O resultado fica guardado em cada aparelho (`evo-mov-formato`); nada vai para o banco.
 - **Se um vídeo em pé aparecer deitado:** confira se ele foi publicado no YouTube como Short (até 3 minutos, em pé). Vídeo em pé que o YouTube não trata como Short pode não ter a capa em pé.
 
-## Ranking inteiro no app (03/12/2026)
+## Ranking inteiro no app e aulas de antes no ano (03/12/2026)
 
-O ranking de frequência do Início do app mostra a lista inteira que o banco manda, sem botão de "ver mais".
+O ranking de frequência do Início do app mostra a lista inteira que o banco manda, sem botão de "ver mais". No período **Ano**, soma as aulas de antes do app que o professor lançou na ficha do aluno.
 
-1. Banco: rodar `supabase/atualizar-2026-12-03.sql` no SQL Editor (pode rodar mais de uma vez). Sem ela, o banco continua mandando só os 10 primeiros da turma e a linha de quem está olhando; com ela, manda todos os alunos ativos da turma que treinaram pelo menos uma vez no período.
-2. O que aparece de cada aluno não muda: primeiro nome, inicial do sobrenome, faixa, foto (se tiver) e número de aulas. Adulto e Feminino formam um ranking; Kids 1 e Kids 2, outro.
+1. Banco: rodar `supabase/atualizar-2026-12-03.sql` no SQL Editor (pode rodar mais de uma vez, inclusive por cima de uma versão anterior do arquivo). Sem ela, o banco continua mandando só os 10 primeiros da turma e a linha de quem está olhando, e o ano conta só as presenças registradas; o app funciona dos dois jeitos.
+2. Com ela, o banco manda todos os alunos ativos da turma com pelo menos uma aula no período. No ano, entram as aulas de antes do app lançadas **neste ano** (elas não têm data uma a uma, então entram inteiras no ano em que foram lançadas e não passam para o ano seguinte). No mês elas não entram.
+3. O que aparece de cada aluno não muda: primeiro nome, inicial do sobrenome, faixa, foto (se tiver) e número de aulas. Adulto e Feminino formam um ranking; Kids 1 e Kids 2, outro.
+4. No painel, Frequência → Ranking → "Este ano" faz a mesma conta, para o professor ver os mesmos números do app.

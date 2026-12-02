@@ -1941,7 +1941,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     [6, "Felipe A.", "azul", 1, 8], [7, "Renata S.", "branca", 3, 7], [8, "Aline D.", "branca", 2, 6], [9, "Bruno C.", "branca", 0, 5], [10, "Paula R.", "azul", 0, 4]];
   function paintRank() {
     var hoje = new Date();
-    $("#apRkT").textContent = RK.per === "mes" ? "Quem mais treinou em " + MES_NOME[hoje.getMonth()] : "Quem mais treinou em " + hoje.getFullYear();
+    $("#apRkT").textContent = RK.per === "mes" ? "Quem mais treinou em " + MES_NOME[hoje.getMonth()] : "Quem mais treinou em " + hoje.getFullYear() + (RK.antes ? ". Conta também as aulas de antes do app." : "");
     var l = RK.l, eu = l.filter(function (x) { return x.eu; })[0];
     var vis = l, pod = vis.slice(0, 3), resto = vis.slice(3);
     function aulasTx(n) { return n + (n === 1 ? " aula" : " aulas"); }
@@ -1966,11 +1966,21 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   var rkSeq = 0;
   function carregarRank() {
     if (demo) {
+      RK.antes = RK.per === "ano";
       RK.l = RK_DEMO.map(function (q) { var k = RK.per === "mes" ? 1 : 9; return { posicao: q[0], nome: q[1], faixa: q[2], graus: q[3], aulas: q[4] * k, eu: q[1] === "Marina A." }; });
       return paintRank();
     }
     var n = ++rkSeq;
-    return Acesso.cliente().then(function (sb) { return sb.rpc("ranking_frequencia", comAluno({ p_dias: diasRank() })); }).then(function (r) {
+    /* no ano entram também as aulas de antes do app que o professor lançou na ficha (p_antes). Banco ainda sem a
+       atualização de 03/12 não conhece o parâmetro: aí o app pede do jeito antigo e mostra só as presenças registradas */
+    var ano = RK.per === "ano";
+    function pede(sb, antes) { var o = comAluno({ p_dias: diasRank() }); if (antes) o.p_antes = true; return sb.rpc("ranking_frequencia", o); }
+    return Acesso.cliente().then(function (sb) {
+      return pede(sb, ano).then(function (r) {
+        RK.antes = ano && !r.error;
+        return ano && r.error && (r.error.code === "PGRST202" || r.error.code === "42883") ? pede(sb, false) : r;
+      });
+    }).then(function (r) {
       if (n !== rkSeq) return;
       /* banco ainda sem a atualização de 03/11: o cartão some em vez de mostrar erro (falha de rede mantém o que está) */
       if (r.error) { if (r.error.code === "PGRST202" || r.error.code === "42883") $("#apRank").hidden = true; return; }

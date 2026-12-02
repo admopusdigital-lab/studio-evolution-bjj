@@ -180,7 +180,11 @@
     else if (per === "ano") ini = hoje.slice(0, 4) + "-01-01";
     else { ini = per; var d = P.dia(per); d.setMonth(d.getMonth() + 1); fim = P.iso(d); }
     var n = P.pres.filter(function (p) { return p.aluno === a.id && p.data >= ini && p.data < fim; }).length;
-    return per === "tudo" ? n + (a.aulas_antes || 0) : n;
+    /* as aulas de antes do app (lançadas na ficha) entram em "Desde o início" e, como no ranking do app, em "Este ano"
+       quando foram lançadas neste ano: elas não têm data uma a uma */
+    var antes = a.aulas_antes || 0;
+    if (per === "ano") return n + (antes && (!a.aulas_antes_ate || a.aulas_antes_ate >= ini) ? antes : 0);
+    return per === "tudo" ? n + antes : n;
   }
   function paintRank() {
     $("#rkPer").innerHTML = PER.map(function (x) { return '<button type="button" data-p="' + x[0] + '" aria-pressed="' + (per === x[0]) + '">' + x[1] + "</button>"; }).join("");
