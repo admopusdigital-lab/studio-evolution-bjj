@@ -407,7 +407,7 @@
       dicaShow(box, X(at), c.rotLongo[at], c.series.map(function (s) { return { c: s.c, v: c.fmt(s.v[at]), n: s.n }; }));
     }
     function some() { at = -1; cruz.setAttribute("visibility", "hidden"); dica(box).hidden = true; }
-    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.round((e.clientX - r.left - m.l) / iw * (n - 1))); });
+    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.round(((e.clientX - r.left) * (W / (r.width || W)) - m.l) / iw * (n - 1))); });
     svg.addEventListener("pointerleave", some);
     box.onkeydown = function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); mostra(at < 0 ? n - 1 : at + (e.key === "ArrowRight" ? 1 : -1)); }
@@ -456,7 +456,7 @@
       dicaShow(box, cols[at].x, c.rotLongo[at], [{ c: "in", v: String(c.up[at]), n: c.up[at] === 1 ? "entrou" : "entraram" }, { c: "out", v: String(c.dn[at]), n: c.dn[at] === 1 ? "saiu" : "saíram" }, { v: (sd > 0 ? "+" : sd < 0 ? "−" : "") + Math.abs(sd), n: "saldo do mês" }]);
     }
     function some() { at = -1; box.classList.remove("hov"); cols.forEach(function (k) { $$(".bar", k.g).forEach(function (b) { b.classList.remove("on"); }); }); dica(box).hidden = true; }
-    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.floor((e.clientX - r.left - m.l) / slot)); });
+    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.floor(((e.clientX - r.left) * (W / (r.width || W)) - m.l) / slot)); });
     svg.addEventListener("pointerleave", some);
     box.onkeydown = function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); mostra(at < 0 ? n - 1 : at + (e.key === "ArrowRight" ? 1 : -1)); }
@@ -498,7 +498,7 @@
       dicaShow(box, cols[at].x, c.rotLongo[at], c.series.map(function (s) { return { c: s.c, v: c.fmt(s.v[at]), n: s.n }; }).concat(c.ref ? [{ v: c.fmt(c.ref.v), n: "meta do mês escolhido" }] : []));
     }
     function some() { at = -1; box.classList.remove("hov"); cols.forEach(function (k) { $$(".bar", k.g).forEach(function (b) { b.classList.remove("on"); }); }); dica(box).hidden = true; }
-    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.floor((e.clientX - r.left - m.l) / slot)); });
+    svg.addEventListener("pointermove", function (e) { var r = svg.getBoundingClientRect(); mostra(Math.floor(((e.clientX - r.left) * (W / (r.width || W)) - m.l) / slot)); });
     svg.addEventListener("pointerleave", some);
     box.onkeydown = function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); mostra(at < 0 ? n - 1 : at + (e.key === "ArrowRight" ? 1 : -1)); }

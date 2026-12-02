@@ -773,10 +773,10 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
             <span class="ap-lb gold">Meta da semana</span>
             <span class="ap-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b3"/><stop offset=".55" stop-color="#e2b65a"/><stop offset="1" stop-color="#a87a26"/></linearGradient></defs>
             <circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="apRingFg" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/></svg><span class="ap-ring-n"><b><span id="apRingN">0</span> de <em id="apRingG">3</em></b><small>treinos</small></span></span>
-            <span class="sr-only" id="apGoalT"><span id="apWeek">0 de 3</span> treinos na semana. Abre a semana, o ajuste da meta e o ranking</span>
+            <span class="sr-only" id="apGoalT"><span id="apWeek">0 de 3</span> treinos na semana. Abre a semana e o ajuste da meta</span>
           </button>
         </div>
-        <!-- a semana (um toque no anel abre): a meta com o ajuste, os dias e o ranking de frequência -->
+        <!-- a semana (um toque no anel abre): a meta com o ajuste e os dias -->
         <div class="ap-meta" id="apGoalMais" hidden>
           <p class="ap-lb gold">Sua semana</p>
           <p class="ap-meta-t">Meta da semana</p>
@@ -793,21 +793,21 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
             </div>
             <div class="ap-wk"><div><span>Seg</span><b>12</b><i><span class="sr-only">, treinou</span></i></div><div><span>Ter</span><b>13</b></div><div><span>Qua</span><b>14</b><i><span class="sr-only">, treinou</span></i></div><div><span>Qui</span><b>15</b></div><div class="today"><span>Sex</span><b>16</b><span class="sr-only">, hoje</span><i id="apToday" hidden><span class="sr-only">, treinou</span></i></div></div>
           </div>
-          <!-- ranking de frequência: os que mais treinaram (Adulto e Kids separados): os três primeiros no pódio, depois a lista -->
-          <div class="ap-rank" id="apRank">
-            <div class="ap-rk-h"><div><p class="ap-lb gold">Ranking de frequência</p><p class="ap-rk-t" id="apRkT">Quem mais treinou no mês</p></div>
-              <div class="ap-rk-per" role="group" aria-label="Período do ranking"><button type="button" data-d="mes" aria-pressed="true">Mês</button><button type="button" data-d="ano" aria-pressed="false">Ano</button></div></div>
-            <ol class="ap-pod" id="apRkPod" aria-label="Os três primeiros"></ol>
-            <ol class="ap-rk" id="apRkL"></ol>
-            <p class="ap-rk-eu" id="apRkEu" hidden></p>
-            <button class="ap-link" type="button" id="apRkMais" hidden>Ver o top 10</button>
-          </div>
         </div>
         <!-- marcar aula: as aulas das próximas 48 h em "ingressos"; um toque marca a vaga -->
         <div class="ap-sec-h"><p class="ap-lb">Marcar aula</p><span class="ap-sec-s">próximas 48 horas</span></div>
         <div class="ap-tix" id="apTix" role="list" aria-label="Aulas que dá para marcar"></div>
+        <!-- ranking de frequência, sempre à vista no Início: os três primeiros no pódio, depois a lista (Adulto e Kids separados) -->
+        <div class="ap-rank" id="apRank">
+          <div class="ap-rk-h"><div><p class="ap-lb gold">Ranking de frequência</p><p class="ap-rk-t" id="apRkT">Quem mais treinou no mês</p></div>
+            <div class="ap-rk-per" role="group" aria-label="Período do ranking"><button type="button" data-d="mes" aria-pressed="true">Mês</button><button type="button" data-d="ano" aria-pressed="false">Ano</button></div></div>
+          <ol class="ap-pod" id="apRkPod" aria-label="Os três primeiros"></ol>
+          <ol class="ap-rk" id="apRkL"></ol>
+          <p class="ap-rk-eu" id="apRkEu" hidden></p>
+          <button class="ap-link" type="button" id="apRkMais" hidden>Ver o top 10</button>
+        </div>
         <div class="ap-row" style="margin-top:10px" hidden><span>Próximo treino</span><span class="r" id="apNext">segunda, 19 de outubro, 19h</span></div>
-        <button class="ap-row ap-rowbtn ap-fee" type="button" id="apFee" aria-expanded="false" aria-controls="apSheet"><svg class="ap-fee-i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg><span class="ap-fee-t">Mensalidade de outubro</span><span class="r"><span class="ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Em dia</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
+        <button class="ap-row ap-rowbtn ap-fee" type="button" id="apFee" aria-expanded="false" aria-controls="apSheet"><svg class="ap-fee-i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg><span class="ap-fee-t">Mensalidade <small>de outubro</small></span><span class="r"><span class="ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Em dia</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
         <!-- loja do Studio: só aparece quando o professor tem itens no estoque -->
         <div class="ap-card ap-shopc" id="apShop" hidden>
           <div class="ap-rk-h"><div><p class="ap-lb gold">Loja do Studio</p><p class="ap-rk-t">Kimonos e rashguards no tatame</p></div><button class="ap-link" type="button" id="apShopAll">Ver tudo</button></div>
@@ -2019,7 +2019,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   $("#apGoal").addEventListener("click", function () { mudaMeta(1); });
   $("#apGoalMenos").addEventListener("click", function () { mudaMeta(-1); });
-  /* a meta fica num cartão pequeno ao lado da faixa; um toque abre logo abaixo a semana: o ajuste, os dias e o ranking */
+  /* a meta fica num cartão pequeno ao lado da faixa; um toque abre logo abaixo a semana: o ajuste e os dias */
   $("#apGoalC").addEventListener("click", function () {
     var m = $("#apGoalMais"), abre = m.hidden, v = m.closest(".ap-view");
     m.hidden = !abre; this.setAttribute("aria-expanded", String(abre));
@@ -3032,7 +3032,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   function paintMens() {
     var agora = new Date(), comp = isoDia(agora).slice(0, 8) + "01", m = MEUS.mens.filter(function (x) { return x.competencia === comp; })[0], hoje = isoDia(agora);
     var fee = $("#apFee"), st;
-    $(".ap-fee-t", fee).textContent = "Mensalidade de " + MESES[agora.getMonth()];
+    $(".ap-fee-t", fee).innerHTML = "Mensalidade <small>de " + MESES[agora.getMonth()] + "</small>";
     if (!m) st = '<span class="ap-mut">Sem cobrança</span>';
     else if (m.pago_em) st = '<span class="ok">' + CHECK + "Em dia</span>";
     else if (m.vencimento < hoje) st = '<span class="warn">Atrasada</span>';

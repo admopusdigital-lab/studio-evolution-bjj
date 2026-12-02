@@ -1195,3 +1195,19 @@
   #pr .cam-passo summary::after { transition: none; }
   #pr .ld-ic [data-perdido] { transition: none; }
 }
+
+/* ---------- Escala no computador ----------
+   O painel foi desenhado folgado: num notebook (1366 a 1600 px de largura) ele só cabia inteiro com o zoom do navegador
+   em 80%. Agora ele mesmo se reduz: 80% até 1640 px de largura, 90% até 1999 px e tamanho cheio em monitores maiores.
+   Só com mouse (pointer: fine): no tablet e no celular, onde o toque precisa de alvo grande, nada muda.
+   O que mede a tela (altura mínima, tela cheia da TV e da câmera) desfaz a escala para continuar do tamanho da tela. */
+@media (min-width: 861px) and (max-width: 1640px) and (pointer: fine) { #pr { --pz: 0.8; } }
+@media (min-width: 1641px) and (max-width: 1999px) and (pointer: fine) { #pr { --pz: 0.9; } }
+#pr { zoom: var(--pz, 1); }
+@media (min-width: 861px) {
+  #pr .dash-in { min-height: calc(100vh / var(--pz, 1) - 56px); min-height: calc(100dvh / var(--pz, 1) - 56px); }
+  #pr .dash-side { height: calc(100vh / var(--pz, 1) - 56px); height: calc(100dvh / var(--pz, 1) - 56px); }
+  /* a TV dentro da aba cabe inteira na altura da tela (a faixa da próxima aula não fica abaixo da dobra) */
+  #pr .tt:not(:fullscreen) { max-width: calc((100vh / var(--pz, 1) - 176px) * 16 / 9); margin-inline: auto; }
+}
+#pr :fullscreen { zoom: calc(1 / var(--pz, 1)); }

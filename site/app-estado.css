@@ -350,3 +350,67 @@ html.ap-real #ap:not(.pronto) :is(#apBadge, #apGear) { visibility: hidden; }
 @media (prefers-reduced-transparency: reduce) { #ap :is(.ap-pede, .ap-recado, .ap-pede-in, .ap-recado-in, .ap-off) { -webkit-backdrop-filter: none; backdrop-filter: none; }
   #ap :is(.ap-pede-in, .ap-recado-in, .ap-off) { background: var(--paper-2); } }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { #ap :is(.ap-pede-in, .ap-recado-in, .ap-off) { background: var(--paper-2); } }
+
+/* ---------- Início enxuto (revisão de dezembro de 2026) ----------
+   O app é ampliado 1,3 vez (o desenho é de 300 px de largura): 38 px aqui viram 49 px de toque no aparelho.
+   Num celular comum cabem, sem rolar, a aula de hoje, a faixa, a meta e os ingressos inteiros acima da barra.
+   Logo abaixo vem o ranking, que fica sempre à vista (não depende mais de abrir a meta). */
+#ap .ap-hero { padding: 11px 13px 12px; }
+#ap .ap-hero .ap-big { margin-top: 1px; }
+#ap .ap-hero .ap-big b { font-size: 42px; line-height: 0.94; }
+#ap .ap-hero .ap-big span { font-size: 15px; }
+#ap .ap-hero .ap-sub { margin-top: 3px; font-size: 12.5px; }
+#ap .ap-hero .ap-vg { margin-top: 8px; }
+#ap .ap-hero .ap-dots i { max-width: 14px; }
+#ap .ap-hero .ap-strip { margin-top: 8px; padding-top: 7px; }
+#ap .ap-hero .ap-faces .av { width: 23px; height: 23px; font-size: 8.5px; }
+#ap .ap-hero .ap-btnrow { margin-top: 9px; }
+#ap .ap-hero .ap-btn { height: 38px; min-height: 38px; }
+
+#ap .ap-duo { gap: 9px; margin-top: 9px; }
+#ap .ap-duo > .ap-card { padding: 10px 11px; }
+#ap .ap-fx-belt.b3d { margin-top: 8px; }
+#ap .ap-duo .ap-fx-r { margin-top: 7px; }
+#ap .ap-duo .ap-fx-n { font-size: 17px; }
+#ap .ap-duo .ap-fx-gr { font-size: 13px; }
+#ap .ap-duo .ap-fx-bar { height: 5px; margin-top: 7px; }
+#ap .ap-duo .ap-fx-c { margin-top: 5px; font-size: 11.5px; }
+#ap .ap-duo .ap-goalc { gap: 3px; }
+#ap .ap-duo .ap-ring { width: 68px; height: 68px; margin-top: 1px; }
+#ap .ap-duo .ap-ring-n b { font-size: 12.5px; }
+#ap .ap-duo .ap-ring-n small { margin-top: 2px; font-size: 9.5px; }
+
+/* ingressos deitados: dia, hora e turma à esquerda, o botão à direita. Ficam baixos e cabem acima da barra */
+#ap .ap-sec-h { margin-top: 13px; }
+#ap .ap-tix { gap: 8px; margin-top: 7px; padding-top: 4px; padding-bottom: 10px; }
+#ap .ap-tk { flex: 0 0 auto; min-width: 152px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 0; padding: 10px 10px 10px 12px; }
+#ap .ap-tk .d { grid-column: 1; grid-row: 1; }
+#ap .ap-tk b { grid-column: 1; grid-row: 2; margin-top: 5px; font-size: 22px; }
+#ap .ap-tk .t { grid-column: 1; grid-row: 3; margin-top: 2px; font-size: 11.5px; }
+#ap .ap-tk button { grid-column: 2; grid-row: 1 / span 3; align-self: center; height: 36px; margin-top: 0; padding: 0 13px; font-size: 12.5px; white-space: nowrap; }
+
+/* o ranking, sempre à vista depois dos ingressos */
+#ap [data-view="inicio"] > .ap-rank { margin-top: 12px; }
+#ap .ap-pod { margin-top: 16px; }
+#ap .ap-pod li { min-height: 136px; padding: 12px 4px 10px; }
+#ap .ap-pod .p1 { min-height: 156px; padding-top: 18px; }
+#ap .ap-pod .av { width: 48px; height: 48px; font-size: 15px; }
+#ap .ap-pod .p1 .av { width: 56px; height: 56px; font-size: 17px; }
+#ap .ap-pod .pos { margin: 6px 0 3px; }
+
+/* a mensalidade: o mês na linha de baixo, de propósito (antes o texto quebrava no meio) */
+#ap .ap-fee { min-height: 50px; margin-top: 14px; }
+#ap .ap-fee .ap-fee-t { line-height: 1.2; }
+#ap .ap-fee .ap-fee-t small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+
+/* a loja no Início: título e "Ver tudo" na mesma linha; o desenho do produto no meio do quadro */
+#apShop { margin-top: 12px; }
+#apShop .ap-rk-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 0; }
+#apShop .ap-rk-h > div { display: contents; }
+#apShop .ap-rk-h .ap-lb { grid-column: 1; grid-row: 1; }
+#apShop .ap-rk-t { grid-column: 1 / -1; grid-row: 2; margin-top: 2px; font: 500 12.5px/1.3 var(--sans); color: var(--ink-2); }
+#apShop #apShopAll { grid-column: 2; grid-row: 1; min-height: 34px; margin: -9px 0; }
+#ap .ap-shop-row { margin-top: 10px; }
+#ap .ap-shop-t { flex-basis: 116px; }
+#ap .ap-shop-t .ap-prod { display: grid; place-items: center; margin-top: 0; }
+#ap .ap-shop-t .ap-prod .tag { margin-top: 0; color: #fff; }
