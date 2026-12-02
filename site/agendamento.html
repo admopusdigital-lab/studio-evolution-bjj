@@ -45,22 +45,31 @@
 @media (min-aspect-ratio: 1/1) { .ag-hero-pic img { object-position: 50% 47%; } }
 /* celular: a abertura curta, para a escolha da turma aparecer já na primeira tela (o título e os passos bastam) */
 @media (max-width: 700px) {
-  .ag-hero.phero.cin { min-height: 0; padding-top: calc(96px + env(safe-area-inset-top, 0px)); padding-bottom: 12px; }
-  .ag-hero .phero-title { margin-top: 14px; font-size: 40px; }
-  .ag-hero .lede { margin-top: 12px; font-size: 15px; }
+  .ag-hero.phero.cin { min-height: 0; padding-top: calc(92px + env(safe-area-inset-top, 0px)); padding-bottom: 0; }
+  .ag-hero .phero-title { margin-top: 12px; font-size: 40px; line-height: 0.9; }
+  /* no celular, as três linhas do título em bloco (o contorno de "primeiro" ficava fino demais nesse tamanho) */
+  .ag-hero .phero-title .o { color: var(--ink); -webkit-text-stroke: 0; }
+  .ag-hero .lede { margin-top: 12px; font-size: 15.5px; line-height: 1.45; }
   .ag-hero .cin-row, .ag-hero .phero-meta { display: none; }
-  .ag-hero .ag-steps-wrap { margin-top: 18px; padding-bottom: 14px; }
+  .ag-hero .ag-steps-wrap { margin-top: 18px; padding-bottom: 16px; }
 }
 .ag-steps-wrap { position: relative; margin-top: clamp(26px, 4vh, 50px); max-width: 760px; padding-bottom: clamp(28px, 4.5vh, 52px); }
-.ag-steps-wrap::before { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 2px; background: oklch(1 0 0 / 0.12); }
-.ag-steps-wrap .fill { position: absolute; left: 0; right: 0; top: 17px; height: 2px; background: var(--gold-metal); box-shadow: 0 0 14px var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 800ms var(--ease); }
+/* os quatro passos: o da vez em ouro com o número, os feitos em ouro com o visto; a linha liga o centro dos círculos */
+.ag-steps-wrap::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 17px; height: 2px; background: oklch(1 0 0 / 0.14); }
+.ag-steps-wrap .fill { position: absolute; left: 12.5%; right: 12.5%; top: 17px; height: 2px; background: var(--gold-metal); box-shadow: 0 0 14px var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 800ms var(--ease); }
 .ag-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ag-steps li { position: relative; display: grid; gap: 12px; justify-items: start; font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); transition: color 400ms; }
-.ag-steps .n { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--mono); background: var(--paper); box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.22); transition: background-color 400ms, box-shadow 400ms, color 400ms; }
+/* no computador, o primeiro círculo alinha com o texto da abertura (as colunas continuam centradas) */
+@media (min-width: 701px) { .ag-steps-wrap { width: min(760px, 100%); max-width: none; margin-left: calc(18px - min(760px, 100%) / 8); } }
+.ag-steps li { position: relative; display: grid; gap: 12px; justify-items: center; text-align: center; font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); transition: color 400ms; }
+.ag-steps .n { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 600 16px/1 var(--sans); color: var(--ink-2); background: var(--paper); box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.3); transition: background-color 400ms, box-shadow 400ms, color 400ms; }
 .ag-steps .done { color: var(--ink); }
-.ag-steps .done .n { background: var(--gold); color: oklch(0.13 0.005 70); box-shadow: 0 0 0 4px color-mix(in oklch, var(--gold) 25%, transparent), 0 0 22px var(--gold); }
+.ag-steps .vez { color: var(--gold-text); }
+.ag-steps .done .n, .ag-steps .vez .n { background: var(--gold); color: oklch(0.13 0.005 70); box-shadow: 0 0 0 4px color-mix(in oklch, var(--gold) 22%, transparent), 0 0 22px color-mix(in oklch, var(--gold) 70%, transparent); }
+.ag-steps .done .n { font-size: 0; }
+.ag-steps .done .n::before { content: ""; width: 13px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 0 2.2px 2.2px; transform: rotate(-45deg); }
 
 .ag-body { padding-block: clamp(64px, 7vw, 110px) clamp(100px, 12vw, 180px); }
+:root[data-look="black"] .ag-body { background: linear-gradient(180deg, var(--cine-bg) 0, var(--paper) 160px); }
 .ag-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; align-items: start; }
 .ag-grid > * { min-width: 0; }
 @media (min-width: 1100px) { .ag-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr); gap: 5vw; } }
@@ -87,7 +96,7 @@
 .opt .ob { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px; text-shadow: 0 2px 16px oklch(0 0 0 / 0.6); }
 .opt b { display: block; font: 400 clamp(24px, 2.1vw, 34px)/0.95 var(--serif); letter-spacing: -0.02em; text-transform: uppercase; }
 .opt small { display: block; margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: oklch(0.97 0.004 85 / 0.8); }
-.opt .tms { display: block; margin-top: 12px; font: 500 11px/1 var(--mono); letter-spacing: 0.1em; color: oklch(0.85 0.13 86); }
+.opt .tms { display: block; margin-top: 12px; font: 500 11px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: oklch(0.85 0.13 86); }
 .opt .tz { position: absolute; inset: 0; pointer-events: none; }
 .opt .tick { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: oklch(0.13 0.005 70); box-shadow: 0 0 20px var(--gold); transform: scale(0); transition: transform 500ms var(--ease); }
 .opt .tick .ic { width: 16px; height: 16px; stroke-width: 2.4; }
@@ -170,33 +179,48 @@
 .tk-addr { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-2); }
 @media (max-width: 1099px) { .ticket { position: relative; top: auto; } }
 
-/* celular: programas em cartões compactos, com a foto ao lado do texto */
+/* celular: a escolha da turma logo abaixo dos passos, em cartões baixos com a foto à esquerda, uma linha de
+   texto e os horários da grade em ouro numa linha só */
 @media (max-width: 699px) {
-  .progs { gap: 12px; }
-  .opt { display: grid; grid-template-columns: 108px minmax(0, 1fr); aspect-ratio: auto; min-height: 120px; overflow: hidden; background: var(--paper-2); color: var(--ink); }
+  .ag-body { padding-top: 14px; }
+  .step { padding-block: 36px; }
+  .step-h { display: block; }
+  .step-h h2 { font-size: 27px; }
+  .step-h h2 .sn { display: none; }
+  .step-h p { margin-top: 8px; }
+  #stepProgram .step-h p { display: none; }
+  .progs { gap: 10px; margin-top: 14px; }
+  .opt { display: grid; grid-template-columns: 96px minmax(0, 1fr); aspect-ratio: auto; min-height: 88px; overflow: hidden; border-radius: 14px; background: var(--paper-2); color: var(--ink); }
   .opt .ph { position: relative; inset: auto; border-radius: 0; }
+  /* a foto acompanha a altura do texto (não estica o cartão) */
+  .opt .ph img { position: absolute; inset: 0; }
   .opt .ph::after { display: none; }
   .opt .ob { text-shadow: none; }
-  .opt .ob { position: relative; padding: 14px 44px 16px 16px; }
-  .opt b { font-size: 22px; }
-  .opt small { margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
-  .opt .tms { margin-top: 8px; color: var(--gold-text); }
-  .opt .tick { top: 10px; right: 10px; width: 28px; height: 28px; }
+  .opt .ob { position: relative; align-self: center; padding: 13px 12px 13px 14px; }
+  .opt b { padding-right: 34px; font-size: 21px; line-height: 1; }
+  .opt small { margin-top: 6px; font-size: 14px; line-height: 1.3; color: var(--ink-2); }
+  .opt small .mais { display: none; }
+  .opt .tms { margin-top: 8px; font-size: 10.5px; letter-spacing: 0.04em; word-spacing: -0.2em; color: var(--gold-text); text-wrap: pretty; }
+  .opt .tick { top: 12px; right: 12px; width: 26px; height: 26px; }
   .times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tm { min-width: 0; }
   .ag-steps li { font-size: 10.5px; letter-spacing: 0.08em; }
 }
+/* 360 px: a linha dos horários ainda cabe inteira, com as letras sem espaço extra */
+@media (max-width: 389px) { .opt .tms { letter-spacing: 0; } }
 
 /* celular e tablet: barra fixa com o resumo e o botão de confirmar; o botão flutuante do WhatsApp sai */
 .ag-bar { display: none; }
+@media (min-width: 390px) and (max-width: 760px) { html:has(#agBar) .nav-cta { display: flex; } }
 @media (max-width: 1099px) {
   .wa-float { display: none !important; }
   .ag-bar { position: fixed; z-index: 75; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: color-mix(in oklch, var(--paper) 90%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border-top: 1px solid var(--rule); box-shadow: 0 -20px 40px -26px oklch(0 0 0 / 0.6); transform: translateY(110%); transition: transform 550ms var(--ease); }
   .ag-bar.on { transform: none; }
   .ag-bar-txt { display: grid; gap: 3px; min-width: 0; }
-  .ag-bar-txt small { font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); }
-  .ag-bar-txt b { font: 700 16px/1.2 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ag-bar .btn { flex-shrink: 0; min-height: 48px; padding: 0 20px; font-size: 12.5px; }
+  .ag-bar-txt small { font: 600 11px/1.2 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-text); }
+  .ag-bar-txt b { font: 700 17px/1.2 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* o botão da barra em título pesado e caixa normal, como o Continuar do app */
+  .ag-bar .btn { flex-shrink: 0; min-height: 52px; padding: 0 26px; font: 400 17px/1 var(--serif); letter-spacing: 0; text-transform: none; }
   .ag-bar .btn.ready { background: var(--wa); color: oklch(0.16 0.02 152); }
   .ag-bar .btn.ready::before { background: oklch(0.97 0.004 85); }
 }
@@ -230,7 +254,7 @@
       <button class="look" id="lookBtn" type="button"><span class="lk-dot" aria-hidden="true"></span><span class="lk-txt" id="lookTxt">Versão clara</span></button>
       <div class="nav-cta">
         <a class="roll" href="entrar.html" data-int><span data-t="Área do aluno">Área do aluno</span></a>
-        <a class="btn btn-ink" data-magnetic href="agendamento.html" data-int>Aula grátis</a>
+        <a class="btn btn-ink" data-magnetic href="#stepProgram">Aula grátis</a>
       </div>
     </div>
   </div>
@@ -244,15 +268,15 @@
     <div class="wrap">
       <div class="phero-top" data-in><p class="label gold">Aula experimental gratuita</p><p class="phero-meta">Kimono emprestado · segunda a sexta</p></div>
       <h1 class="phero-title" id="t-ag">Agende seu <span class="o">primeiro</span> <em class="gl">treino.</em></h1>
-      <p class="lede" data-in>Escolha a turma, a data e o horário. O site monta a mensagem, você envia pelo WhatsApp e a gente responde confirmando a vaga.</p>
+      <p class="lede" data-in>Escolha a turma, a data e o horário. Você envia pelo WhatsApp e a gente confirma a vaga.</p>
       <div class="cin-row"><p class="pill-live" data-next><i aria-hidden="true"></i><span>Próxima aula</span><b>Adulto · 19h</b></p></div>
       <div class="ag-steps-wrap" data-in>
         <i class="fill" id="agFill" aria-hidden="true"></i>
         <ol class="ag-steps" id="agSteps" aria-label="Seu progresso">
-          <li data-s="program"><span class="n">01</span>Turma</li>
-          <li data-s="date"><span class="n">02</span>Data</li>
-          <li data-s="time"><span class="n">03</span>Horário</li>
-          <li data-s="dados"><span class="n">04</span>Seus dados</li>
+          <li data-s="program"><span class="n">1</span>Turma</li>
+          <li data-s="date"><span class="n">2</span>Data</li>
+          <li data-s="time"><span class="n">3</span>Horário</li>
+          <li data-s="dados"><span class="n">4</span>Seus dados</li>
         </ol>
       </div>
     </div>
@@ -266,22 +290,22 @@
           <div class="progs" role="group" aria-label="Turma">
             <button class="opt" type="button" data-prog="adulto" aria-pressed="false" data-cursor="Escolher" data-tilt3d="10" data-glare>
               <span class="ph"><img src="img/programa-adulto-real.jpg" alt="" style="object-position:62% 50%"></span>
-              <span class="ob" data-z="48"><b>Adulto</b><small>Para todos os níveis, do iniciante ao avançado.</small><span class="tms">Seg a sex · 08:00 · 11:00 · 19:00 · 20:30</span></span>
+              <span class="ob" data-z="48"><b>Adulto</b><small>Para todos os níveis<span class="mais">, do iniciante ao avançado</span>.</small><span class="tms">Seg a sex · 8h · 11h · 19h · 20h30</span></span>
               <span class="tz" data-z="86"><span class="tick" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></span>
             </button>
             <button class="opt" type="button" data-prog="kids1" aria-pressed="false" data-cursor="Escolher" data-tilt3d="10" data-glare>
-              <span class="ph"><img src="img/programa-kids-real.jpg" alt="" style="object-position:50% 70%"></span>
-              <span class="ob" data-z="48"><b>Kids 1</b><small>Terça e quinta. Crianças de 4 a 12 anos, com foco em disciplina e diversão.</small><span class="tms">Ter e qui · 09:00 · 18:00</span></span>
+              <span class="ph"><img src="img/aula-jiu-jitsu.webp" alt="" style="object-position:42% 60%"></span>
+              <span class="ob" data-z="48"><b>Kids 1</b><small>Crianças de 4 a 12 anos<span class="mais">, com foco em disciplina e diversão</span>.</small><span class="tms">Ter e qui · 9h · 18h</span></span>
               <span class="tz" data-z="86"><span class="tick" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></span>
             </button>
             <button class="opt" type="button" data-prog="kids2" aria-pressed="false" data-cursor="Escolher" data-tilt3d="10" data-glare>
-              <span class="ph"><img src="img/jiu-jitsu-kids.webp" alt="" style="object-position:50% 22%"></span>
-              <span class="ob" data-z="48"><b>Kids 2</b><small>Segunda e quarta. Crianças de 4 a 12 anos, com foco em disciplina e diversão.</small><span class="tms">Seg e qua · 09:00 · 18:00</span></span>
+              <span class="ph"><img src="img/jiu-jitsu-kids.webp" alt="" style="object-position:50% 30%"></span>
+              <span class="ob" data-z="48"><b>Kids 2</b><small>Crianças de 4 a 12 anos<span class="mais">, com foco em disciplina e diversão</span>.</small><span class="tms">Seg e qua · 9h · 18h</span></span>
               <span class="tz" data-z="86"><span class="tick" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></span>
             </button>
             <button class="opt" type="button" data-prog="feminino" aria-pressed="false" data-cursor="Escolher" data-tilt3d="10" data-glare>
               <span class="ph"><img src="img/programa-feminino-real.jpg" alt="" style="object-position:52% 60%"></span>
-              <span class="ob" data-z="48"><b>Feminino</b><small>Treina junto com as aulas de adulto, nos mesmos horários.</small><span class="tms">Seg a sex · 08:00 · 11:00 · 19:00 · 20:30</span></span>
+              <span class="ob" data-z="48"><b>Feminino</b><small>Junto com as aulas de adulto<span class="mais">, nos mesmos horários</span>.</small><span class="tms">Seg a sex · 8h · 11h · 19h · 20h30</span></span>
               <span class="tz" data-z="86"><span class="tick" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></span>
             </button>
           </div>
@@ -400,10 +424,11 @@
       l.forEach(function (c) { t[c.t] = 1; c.d.forEach(function (x) { d[x] = 1; }); });
       PROGRAMS[k].times = Object.keys(t).sort();
       PROGRAMS[k].days = Object.keys(d).map(Number).sort();
+      /* a linha dourada do cartão sai sempre da grade ("Seg a sex · 8h · 11h · 19h · 20h30"); o HTML é só o ponto de partida */
+      var tms = document.querySelector('.opt[data-prog="' + k + '"] .tms');
+      if (tms) tms.textContent = [Site.gradeDias(NA_GRADE[k])].concat(PROGRAMS[k].times.map(Site.hora)).join("\u00a0· "); /* se quebrar, o ponto fica no fim da linha */
       if (!mudou) return;
       PROGRAMS[k].when = Site.gradeLinha(NA_GRADE[k]) + (k === "feminino" ? ", junto com o Adulto" : "");
-      var tms = document.querySelector('.opt[data-prog="' + k + '"] .tms');
-      if (tms) tms.textContent = Site.gradeDias(NA_GRADE[k]) + " · " + PROGRAMS[k].times.join(" · ");
     });
   }
   daGrade();
@@ -557,8 +582,15 @@
     setRow("#sumFone", state.fone ? mascara(state.fone) : "Falta", !state.fone);
     var done = { program: !!p, date: !!d, time: !!state.time, dados: state.name.length >= 2 && !!state.fone };
     var n = (done.program ? 1 : 0) + (done.date ? 1 : 0) + (done.time ? 1 : 0) + (done.dados ? 1 : 0);
-    $$("#agSteps li").forEach(function (li) { li.classList.toggle("done", done[li.dataset.s]); });
-    $("#agFill").style.transform = "scaleX(" + n / 4 + ")";
+    /* o passo da vez acende em ouro (com o número); os já feitos ganham o visto; a linha vai até o passo da vez */
+    var ordem = ["program", "date", "time", "dados"], cur = ordem.filter(function (s) { return !done[s]; })[0];
+    $$("#agSteps li").forEach(function (li) {
+      var s = li.dataset.s;
+      li.classList.toggle("done", done[s]);
+      li.classList.toggle("vez", s === cur); /* "cur" já é o cursor do site (site.css) */
+      if (s === cur) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    $("#agFill").style.transform = "scaleX(" + (cur ? ordem.indexOf(cur) : 3) / 3 + ")";
     /* o código do ingresso nasce das escolhas: programa, dia e hora */
     var code = "EVO" + (p ? "-" + p.code : "") + (d ? "-" + pad(d.getDate()) + pad(d.getMonth() + 1) : "") + (state.time ? "-" + state.time.slice(0, 2) + "H" + (state.time.slice(3) !== "00" ? state.time.slice(3) : "") : "");
     var escolhas = (done.program ? 1 : 0) + (done.date ? 1 : 0) + (done.time ? 1 : 0);
