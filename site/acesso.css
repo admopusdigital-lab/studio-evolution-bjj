@@ -12,6 +12,17 @@
 .lg-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklch, var(--cine-bg) 70%, transparent) 0%, color-mix(in oklch, var(--cine-bg) 82%, transparent) 40%, var(--cine-bg) 100%); }
 .lg-ghost { position: absolute; z-index: 1; right: -6vw; top: 50%; translate: 0 -50%; font: 500 min(78vh, 60vw)/0.9 var(--mincho); color: transparent; -webkit-text-stroke: 1px oklch(0.83 0.13 84 / 0.16); pointer-events: none; user-select: none; }
 .lg-media-in { display: none; }
+/* celular e tablet: o take ocupa a tela toda, com o professor no alto à direita (acima do título), escurecido
+   à esquerda e embaixo, onde fica o texto; um brilho de ouro sobe de baixo, atrás do formulário. Sem o kanji:
+   por cima dos campos, ele só competia com eles */
+@media (max-width: 999px) {
+  .lg-media video, .lg-media img { object-position: 100% 0%; opacity: 0.6; }
+  .lg-media::after { background:
+    radial-gradient(ellipse 120% 42% at 50% 96%, color-mix(in oklch, var(--gold) 15%, transparent), transparent 72%),
+    linear-gradient(90deg, color-mix(in oklch, var(--cine-bg) 62%, transparent) 0%, transparent 72%),
+    linear-gradient(180deg, color-mix(in oklch, var(--cine-bg) 66%, transparent) 0%, color-mix(in oklch, var(--cine-bg) 22%, transparent) 15%, color-mix(in oklch, var(--cine-bg) 62%, transparent) 32%, color-mix(in oklch, var(--cine-bg) 90%, transparent) 50%, var(--cine-bg) 78%); }
+  .lg-ghost { display: none; }
+}
 @media (min-width: 1000px) {
   .lg-media { position: relative; inset: auto; z-index: 0; }
   .lg-media video, .lg-media img { opacity: 0.62; }
@@ -24,14 +35,25 @@
 
 /* o formulário */
 .lg-panel { position: relative; z-index: 1; display: grid; align-content: center; padding: calc(116px + env(safe-area-inset-top, 0px)) var(--gut-r) 64px var(--gut); }
-@media (min-width: 1000px) { .lg-panel { padding-left: clamp(32px, 4vw, 80px); } }
+@media (min-width: 1000px) {
+  .lg-panel { padding-left: clamp(32px, 4vw, 80px); padding-bottom: 48px; }
+  /* no computador, o mesmo brilho de ouro do celular sobe por trás do formulário */
+  .lg-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 72% 46% at 55% 100%, color-mix(in oklch, var(--gold) 12%, transparent), transparent 72%); }
+}
 .lg-card { width: 100%; max-width: 440px; justify-self: center; }
+.lg-card > .label { font-size: 12.5px; letter-spacing: 0.2em; }
 .lg-title { margin-top: 24px; font-size: clamp(42px, 4.4vw, 70px); line-height: 0.92; }
 .lg-sub { margin-top: 18px; color: var(--ink-2); font-size: 16.5px; max-width: 38ch; }
+@media (max-width: 999px) {
+  .lg-title { margin-top: 20px; font-size: min(12vw, 56px); line-height: 0.9; }
+  .lg-sub { margin-top: 16px; font-size: 16px; line-height: 1.45; }
+}
 
 /* aluno ou professor: duas pílulas, a escolhida em ouro */
-.role { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 30px 0 0; padding: 4px; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); }
-.role label { position: relative; display: grid; place-items: center; height: 46px; border-radius: 999px; font: 600 12px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; transition: color 300ms var(--ease), background-color 300ms var(--ease); }
+.role { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 30px 0 0; padding: 4px; border: 0; border-radius: 999px; background: color-mix(in oklch, var(--paper-2) 45%, transparent); box-shadow: inset 0 0 0 1px var(--rule); }
+.role label { position: relative; display: grid; place-items: center; height: 48px; border-radius: 999px; font: 700 13px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; transition: color 300ms var(--ease), background-color 300ms var(--ease); }
+@media (max-width: 999px) { .role { margin-top: 26px; } }
 .role input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .role label:has(input:checked) { background: var(--gold); color: oklch(0.13 0.005 70); }
 .role label:has(input:focus-visible) { outline: 2px solid var(--gold-text); outline-offset: 3px; }
@@ -65,6 +87,39 @@
 .lg-foot a { color: var(--gold-text); text-underline-offset: 4px; }
 .lg-note { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); }
 
+/* entrar.html: os campos num bloco de vidro sobre a foto (sublinhado claro, "Mostrar" em texto comum) */
+.lg-box { position: relative; margin-top: 16px; padding: 6px 22px 8px; border-radius: 18px;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--paper-2) 74%, transparent), color-mix(in oklch, var(--paper-2) 48%, transparent));
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--rule), inset 0 1px 0 oklch(1 0 0 / 0.07), 0 34px 60px -34px oklch(0 0 0 / 0.85); }
+.lg-box .field { margin-top: 8px; }
+.lg-box .field input { border-bottom: 1.5px solid color-mix(in oklch, var(--ink) 50%, transparent); }
+.lg-box .field input:focus { border-bottom-color: var(--gold); }
+.lg-box .field input[aria-invalid="true"] { border-bottom-color: var(--warn); }
+.lg-box .field label { color: var(--ink-2); }
+.lg-box .field input:focus + label, .lg-box .field input:not(:placeholder-shown) + label, .lg-box .field.up label { color: var(--gold-text); }
+.lg-box .pw-tg { right: -4px; min-width: 44px; height: 44px; bottom: 4px; padding: 0 4px; font: 500 15px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.lg-box .lg-row { margin-top: 10px; font-size: 15px; }
+.lg-box .lg-row a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-thickness: 1.5px; text-decoration-color: var(--gold); }
+.lg-box .chk { gap: 12px; }
+.lg-box .chk input { width: 24px; height: 24px; border-radius: 7px; }
+/* o aviso de erro só ocupa lugar quando tem texto: o botão fica perto dos campos, como no app */
+.lg-box ~ .lg-err:empty { min-height: 0; margin-top: 0; }
+/* o botão de entrar: grande, em título pesado e caixa normal, com a seta */
+.lg-card .btn.lg-go { min-height: 60px; margin-top: 20px; gap: 14px; font: 400 20px/1 var(--serif); letter-spacing: 0; text-transform: none;
+  box-shadow: var(--btn-glow), 0 22px 50px -18px color-mix(in oklch, var(--gold) 70%, transparent); }
+.lg-card .btn.lg-go svg { width: 22px; height: 22px; stroke-width: 2; }
+/* sem conta: a frase centrada e o convite em ouro na linha de baixo */
+#lgFoot { margin-top: 26px; padding-top: 0; border-top: 0; text-align: center; font-size: 16px; }
+#lgFoot a { display: table; margin: -3px auto -9px; padding: 9px 4px; font-weight: 600; text-decoration-thickness: 1.5px; } /* 44 px de toque */
+#lgFoot + .lg-note { margin-top: 14px; text-align: center; }
+/* celular estreito: "Manter conectado" e "Esqueci a senha" continuam na mesma linha */
+@media (max-width: 389px) {
+  .lg-box { padding-inline: 16px; }
+  .lg-box .lg-row { gap: 8px 12px; font-size: 14px; }
+  .lg-box .chk { gap: 10px; }
+}
+
 /* já conectado: um aviso no lugar do formulário, com continuar e sair */
 .lg-on { margin-top: 26px; padding: 18px 20px; border-radius: 6px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule), inset 0 2px 0 var(--gold); }
 .lg-on p { color: var(--ink-2); font-size: 15px; }
@@ -72,6 +127,10 @@
 .lg-on .ctas { margin-top: 14px; gap: 12px 24px; }
 .lg-on .btn { width: auto; margin: 0; min-height: 48px; }
 .lg-on button.link { border: 0; color: var(--ink); cursor: pointer; }
+
+/* abaixo de 390 px, logo, versão, "Aula grátis" e menu não cabem numa linha (o logo encostava na versão):
+   nestas telas o convite para a aula grátis já está embaixo do formulário */
+@media (max-width: 389px) { .nav-cta { display: none; } }
 
 .foot-slim { padding-top: 0; }
 .foot-slim .foot-bottom { border-top: 0; }
@@ -110,9 +169,8 @@ html.modo-app .login { min-height: 100vh; min-height: 100dvh; }
 html.modo-app .lg-panel { align-content: end; padding-top: calc(130px + env(safe-area-inset-top, 0px)); padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
 html.modo-app .lg-media img { opacity: 0.78; object-position: 55% 22%; }
 html.modo-app .lg-media::after { background: linear-gradient(180deg, color-mix(in oklch, var(--cine-bg) 35%, transparent) 0%, transparent 18%, color-mix(in oklch, var(--cine-bg) 55%, transparent) 34%, var(--cine-bg) 52%); }
-html.modo-app .lg-card .label { display: none; }
-html.modo-app .lg-title { margin-top: 0; font-size: 40px; }
-html.modo-app .lg-sub { margin-top: 10px; font-size: 14px; }
+html.modo-app .lg-title { margin-top: 16px; }
+html.modo-app .lg-sub { margin-top: 12px; font-size: 15px; }
 html.modo-app .role { margin-top: 20px; }
 html.modo-app .lg-note { margin-top: 10px; font-size: 12px; }
 html.modo-app .lg-app-foot { display: block; margin-top: 14px; font-size: 12px; text-align: center; color: var(--cine-fg-2, var(--ink-3)); }
