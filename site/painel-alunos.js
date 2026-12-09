@@ -716,7 +716,16 @@
             (P.pode("alunos") ? '<button class="mini-btn" type="button" data-edit>Editar dados</button>' : "") +
             (a.email && P.pode("alunos") ? '<button class="mini-btn ghost" type="button" data-acesso>' + (a.conta ? "Senha nova do app" : "Criar acesso ao app") + "</button>" : "") +
             (P.pode("alunos") ? '<button class="mini-btn ghost fp-perigo" type="button" data-ativo>' + (a.ativo ? "Desativar aluno" : "Reativar aluno") + "</button>" : "") +
-          "</div>");
+            /* excluir de vez: só o professor dono (a equipe não vê o botão, e o banco recusa) */
+            (P.ehDono() ? '<button class="mini-btn ghost fp-perigo" type="button" data-exclui>Excluir do sistema</button>' : "") +
+          "</div>" +
+          (P.ehDono() ? '<div class="cfg-panel ask exc-ask" id="excAsk" hidden role="group" aria-labelledby="excT">' +
+            '<p id="excT"><b>Excluir ' + esc(a.nome) + ' do sistema, de vez?</b></p>' +
+            "<p>Sai o cadastro e todo o histórico: presenças, mensalidades (inclusive as pagas, que somem do Financeiro), graduações, reservas, pedidos da loja, avisos e a foto." +
+            (a.conta ? " O acesso ao app também é apagado, a não ser que outra pessoa da família use o mesmo login." : "") +
+            " Não dá para desfazer. Se a ideia é só tirar das listas e guardar o histórico, use Desativar aluno.</p>" +
+            '<label class="crm-f"><span>Para confirmar, digite EXCLUIR</span><input class="crm-in" id="excIn" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+            '<div class="msg-acts"><button class="mini-btn fp-perigo-cheio" type="button" data-exclui-sim disabled>Excluir de vez</button><button class="mini-btn ghost" type="button" data-exclui-nao>Cancelar</button></div></div>' : ""));
       $(".dr-body", dr).innerHTML = html;
       ligaOutros(a, dr);
       ligaFoto(a, dr);
@@ -833,6 +842,35 @@
           b.classList.add("loading");
           if (a.conta) Acesso.conta({ acao: "nova-senha", email: a.email }).then(function (r) { if (r.ok) { r.reenvio = true; P.abrirAluno(a.id, r); } else { b.classList.remove("loading"); P.toast(r.msg); } });
           else criarAcesso(a, false);
+        } else if (b.hasAttribute("data-exclui")) {
+          var ask = $("#excAsk", dr), inp = $("#excIn", dr), sim = $("[data-exclui-sim]", dr);
+          ask.hidden = false; inp.value = ""; sim.disabled = true;
+          inp.oninput = function () { sim.disabled = inp.value.trim().toUpperCase() !== "EXCLUIR"; };
+          ask.scrollIntoView({ block: "center", behavior: Site.reduce ? "auto" : "smooth" }); P.focusSoft(inp);
+        } else if (b.hasAttribute("data-exclui-nao")) {
+          $("#excAsk", dr).hidden = true; P.focusSoft($("[data-exclui]", dr));
+        } else if (b.hasAttribute("data-exclui-sim")) {
+          var conf = $("#excIn", dr).value;
+          if (conf.trim().toUpperCase() !== "EXCLUIR") return;
+          b.classList.add("loading"); b.disabled = true;
+          P.q(function (sb) { return sb.rpc("excluir_aluno", { p_aluno: a.id, p_confirma: conf }); }).then(function (r) {
+            /* a foto mora no armazenamento (pasta com o id do aluno): o banco não apaga arquivo, então o painel apaga */
+            P.db.then(function (sb) {
+              return sb.storage.from("fotos").list(a.id).then(function (l) {
+                var arqs = ((l && l.data) || []).map(function (f) { return a.id + "/" + f.name; });
+                return arqs.length ? sb.storage.from("fotos").remove(arqs) : null;
+              });
+            }).catch(function () {});
+            P.fecharFicha();
+            return P.carregarAlunos().then(function () {
+              P.toast("O cadastro de " + P.first(a.nome) + " foi excluído do sistema." + (r && r.conta_apagada ? " O acesso ao app também." : r && r.tinha_conta ? " O login do app ficou, porque outra pessoa da família usa." : ""));
+            });
+          }).catch(function (er) {
+            b.classList.remove("loading"); b.disabled = false;
+            var m = (er && (er.message || "")) + " " + (er && er.code || "");
+            if (/excluir_aluno|PGRST202|42883/.test(m)) P.toast("Falta rodar no banco a atualização de 09/12 (supabase/atualizar-2026-12-09.sql). Depois, tente de novo.");
+            else P.erro(er, "Não deu para excluir");
+          });
         } else if (b.hasAttribute("data-ativo")) {
           /* desativar pede um segundo toque: tira o aluno das listas e da cobrança */
           if (a.ativo && b.dataset.certo !== "1") { b.dataset.certo = "1"; b.textContent = "Desativar mesmo?"; return; }

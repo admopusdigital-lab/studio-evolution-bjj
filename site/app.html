@@ -1223,15 +1223,15 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     }
     return null;
   }
-  /* todas as aulas da turma que ainda não acabaram e começam em até 48 h (o Adulto inclui o Open Mat de sábado).
-     O aluno pode marcar várias, inclusive no mesmo dia */
-  var AULAS = [], MINHAS = {};
+  /* todas as aulas da turma que ainda não acabaram e começam em até 48 h (o Adulto inclui o Open Mat de sábado;
+     Kids 1 e Kids 2 marcam um na aula do outro). O aluno pode marcar várias, inclusive no mesmo dia */
+  var AULAS = [], MINHAS = {}, KIDS = { "Kids 1": 1, "Kids 2": 1 };
   function aulas48(turma) {
     var nome = TURMA[turma] || "Adulto", d = new Date(), agora = d.getTime(), lim = agora + 48 * 36e5, l = [];
     for (var k = 0; k < 3; k++) {
       var dia = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
       Site.aulasDo(dia.getDay()).forEach(function (c) {
-        if (c.n !== nome && !(nome === "Adulto" && c.n === "Open Mat")) return;
+        if (c.n !== nome && !(nome === "Adulto" && c.n === "Open Mat") && !(KIDS[nome] && KIDS[c.n])) return;
         var ini0 = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), +c.t.slice(0, 2), +c.t.slice(3)).getTime();
         if (ini0 + 36e5 > agora && ini0 <= lim) l.push({ data: isoDia(dia), hora: c.t, turma: c.n, k: k, dia: dia });
       });

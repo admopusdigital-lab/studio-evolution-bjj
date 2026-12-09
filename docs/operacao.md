@@ -148,3 +148,15 @@ O ranking de frequência do Início do app mostra a lista inteira que o banco ma
 3. O que aparece de cada aluno não muda: primeiro nome, inicial do sobrenome, faixa, foto (se tiver) e número de aulas. Adulto e Feminino formam um ranking; Kids 1 e Kids 2, outro.
 4. No painel, Frequência → Ranking → "Este ano" faz a mesma conta, para o professor ver os mesmos números do app.
 5. O professor não entra no ranking do app, mesmo com cadastro de aluno para marcar presença: sai quem tem a conta de professor ligada ao cadastro ou o nome dele, a mesma regra que o painel já usava.
+
+## Kids 1 e Kids 2 nas duas turmas; excluir aluno de vez (09/12/2026)
+
+**Kids.** No app, quem é do Kids 1 vê e marca também as aulas do Kids 2, e vice-versa (no Início, em "Marcar aula", e na Agenda). A turma do cadastro continua sendo a do aluno; o banco já aceitava a reserva em qualquer horário, então isso não precisa de atualização no banco. Na chamada do painel, quem marcou numa aula da outra turma aparece como "confirmou".
+
+**Excluir aluno.** Na ficha do aluno, aba Dados, o professor dono vê "Excluir do sistema" (a equipe de gestão não vê). Ele pede para digitar EXCLUIR e apaga de vez:
+- o cadastro e todo o histórico: presenças, reservas, mensalidades (inclusive as pagas, que somem dos números do Financeiro), cobranças, graduações, pedidos da loja, técnicas, avisos e a foto;
+- o login do app, quando é só desse aluno. Se o login é de um responsável que cuida de outro aluno da família, ele fica.
+Um interessado que tinha virado esse aluno só perde o vínculo. Não dá para desfazer: para só tirar das listas e guardar o histórico, continua existindo "Desativar aluno".
+
+1. Banco: rodar `supabase/atualizar-2026-12-09.sql` no SQL Editor (pode rodar mais de uma vez). Ele traz de novo a parte de 03/12 (ranking) e acrescenta a função `excluir_aluno`. Sem ele, o botão avisa que falta a atualização e não apaga nada.
+

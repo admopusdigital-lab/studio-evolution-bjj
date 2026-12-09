@@ -1211,3 +1211,13 @@
   #pr .tt:not(:fullscreen) { max-width: calc((100vh / var(--pz, 1) - 176px) * 16 / 9); margin-inline: auto; }
 }
 #pr :fullscreen { zoom: calc(1 / var(--pz, 1)); }
+
+/* ---------- Excluir aluno de vez (ficha, aba Dados) ---------- */
+#pr .exc-ask { display: grid; gap: 10px; margin-top: 4px; padding: 16px; border-radius: 14px; border: 1px solid color-mix(in oklch, var(--warn) 45%, transparent); }
+#pr .exc-ask[hidden] { display: none; }
+#pr .exc-ask p { margin: 0; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
+#pr .exc-ask p b { color: var(--ink); }
+#pr .exc-ask .crm-f { max-width: 280px; }
+#pr .exc-ask .fp-perigo-cheio { background: var(--warn); color: #fff; border-color: transparent; }
+#pr .exc-ask .fp-perigo-cheio:disabled { opacity: 0.45; cursor: not-allowed; }
+
