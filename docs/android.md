@@ -211,19 +211,19 @@ REGRAS
 - Não envie nada para revisão e não publique nenhuma versão. Só preencha e salve.
 - Onde for pedido e-mail, telefone, endereço ou login de teste, pare e me peça para digitar. Não invente esses dados.
 - Os nomes dos menus podem estar um pouco diferentes. Se não achar um item, me descreva o que aparece.
-- As respostas estão neste documento: https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/android.md (seções "Ficha da loja" e "Respostas dos formulários"). Use exatamente o que está lá.
+- As respostas estão neste documento: https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/android.md (seções "Ficha da loja" e "Respostas dos formulários"). Use exatamente o que está lá.
 
 PASSOS
 1. Se o app ainda não existir, clique em "Criar app": nome "Studio Evolution BJJ", idioma padrão Português (Brasil), tipo App, Gratuito. Pare antes de aceitar as declarações e me chame.
 2. Baixe estas imagens para a pasta "Studio Evolution - Android" em Documentos:
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/icone-512.png
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/destaque-1024x500.png
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/captura-1-inicio.jpg
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/captura-2-presenca.jpg
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/captura-3-movimentos.jpg
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/captura-4-aula.jpg
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/captura-5-perfil.jpg
-   https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/docs/loja-android/captura-6-avisos.jpg
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/icone-512.png
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/destaque-1024x500.png
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/captura-1-inicio.jpg
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/captura-2-presenca.jpg
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/captura-3-movimentos.jpg
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/captura-4-aula.jpg
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/captura-5-perfil.jpg
+   https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/docs/loja-android/captura-6-avisos.jpg
 3. Na ficha principal da loja, preencha nome, descrição curta e descrição completa, e envie o ícone, a imagem de destaque e as seis capturas de telefone, na ordem do número.
 4. Nas configurações da loja, escolha a categoria Esportes e preencha o site. Pare e me peça o e-mail de contato.
 5. Em "Conteúdo do app", preencha cada formulário com as respostas do documento: política de privacidade, anúncios, classificação do conteúdo, público-alvo, segurança dos dados e exclusão de conta. Em "Acesso ao app", pare e me peça para digitar o login de teste.

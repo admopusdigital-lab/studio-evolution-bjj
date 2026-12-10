@@ -14,7 +14,7 @@
   var PADRAO = { instalada: false, nome: "Tatame 1", turmas: { kids1: true, kids2: true, adulto: false }, regras: { abre5: true, nome: true, gravar: false }, aviso: false, revisao: false, aceites: {} };
   var C = null, previa = "fechada", abertas = {}, salvaT = null;
   var ID = "tatame1", L = null, semTabela = false, ver = null, verT = null, verMsg = "", editando = false, pollT = null;
-  var SQL_CAMERA = "https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/supabase/atualizar-2026-11-28.sql";
+  var SQL_CAMERA = "https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/supabase/atualizar-2026-11-28.sql";
   var semPiloto = false;   /* o banco tem a tabela da câmera, mas ainda não a lista do piloto no app */
 
   function carregar() {

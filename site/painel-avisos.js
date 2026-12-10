@@ -9,7 +9,7 @@
   if (!box) return;
   if (!Acesso.real) { box.innerHTML = '<p class="rec-vazio">Os avisos funcionam com o sistema do Studio ligado.</p>'; return; }
 
-  var RAIZ = "https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/";
+  var RAIZ = "https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/";
   var SQL_AVISOS = RAIZ + "supabase/atualizar-2026-11-29.sql", FUNCAO = RAIZ + "supabase/functions/push/index.ts";
   var TURMAS = [["adulto", "Adulto"], ["feminino", "Feminino"], ["kids1", "Kids 1"], ["kids2", "Kids 2"]];
   var TELAS = [["inicio", "Início"], ["presenca", "Agendar"], ["movimentos", "Movimentos"], ["perfil", "Perfil"]];

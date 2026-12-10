@@ -1,10 +1,10 @@
-# Publica a pasta site/ no GitHub Pages a cada push nesta branch (ou à mão, em Actions → Publicar o site → Run workflow).
+# Publica a pasta site/ no GitHub Pages, só à mão (Actions → Publicar o site → Run workflow).
+# O site de verdade está no Cloudflare (evolutionbjj.com.br). Com o repositório privado, o Pages só funciona em plano pago
+# do GitHub; por isso esta cópia de teste deixou de rodar a cada push (10/12/2026).
 # Para funcionar, o Pages precisa estar ligado: Settings → Pages → Source: GitHub Actions.
 name: Publicar o site
 
 on:
-  push:
-    branches: [main-kr1apn]
   workflow_dispatch:
 
 permissions:

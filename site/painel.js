@@ -160,7 +160,8 @@
   };
   /* o SQL de 03/11 (faixas do Kids, aulas antes do app, reserva em 48 h e ranking no app) */
   /* o SQL mais novo que o painel precisa (o plano família); os anteriores já foram rodados */
-  P.SQL_ATUALIZA = "https://raw.githubusercontent.com/admopusdigital-lab/studio-evolution-bjj/main/supabase/migrations/20261124120000_equipe_gestao.sql";
+  /* o repositório é privado: os links do GitHub abrem para quem está logado na conta dona (o dono do sistema) */
+  P.SQL_ATUALIZA = "https://github.com/admopusdigital-lab/studio-evolution-bjj/blob/main/supabase/migrations/20261124120000_equipe_gestao.sql";
   P.faltaAtualizar = function (e) { var m = (e && (e.message || "")) + " " + (e && e.code || ""); return /aulas_antes|responsavel_conta|faixa_check|42703|42P01|PGRST205|ranking_frequencia|produtos|cobrancas|pedidos_loja|vender_produto|foto|tecnicas|vencimento_check|produtos_foto|Bucket not found|permissoes|perfis_papel_check/.test(m); };
   P.avisoBanco = function () {
     var el = $("#dbAviso");
