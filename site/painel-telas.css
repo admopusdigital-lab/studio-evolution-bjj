@@ -1221,3 +1221,9 @@
 #pr .exc-ask .fp-perigo-cheio { background: var(--warn); color: #fff; border-color: transparent; }
 #pr .exc-ask .fp-perigo-cheio:disabled { opacity: 0.45; cursor: not-allowed; }
 
+/* ---------- Financeiro: o que ficou em aberto de alunos desativados, fora da cobrança ---------- */
+#pr .fin-cob-inat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed var(--rule); font-size: 13.5px; color: var(--ink-3); }
+#pr .desat-ask { display: grid; gap: 10px; margin-top: 4px; padding: 16px; border-radius: 14px; }
+#pr .desat-ask p { margin: 0; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
+#pr .desat-ask p b { color: var(--ink); }
+

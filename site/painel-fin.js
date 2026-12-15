@@ -30,6 +30,8 @@
   function despMes(m) { return DESP.filter(function (x) { return P.mesIni(x.data) === m; }); }
   function soma(l, f) { return l.reduce(function (a, x) { return a + Number(f ? f(x) : x.valor); }, 0); }
   function atrasada(x) { return !x.pago_em && x.vencimento < P.hoje(); }
+  /* aluno desativado sai da cobrança: o que ele deixou em aberto fica guardado, mas fora de "Cobrar agora" e do "Em atraso" */
+  function deAtivo(x) { var a = P.porId[x.aluno]; return !a || a.ativo; }
   function ativosEm(fim) { return P.alunos.filter(function (a) { return a.inicio <= fim && (!a.saida || a.saida > fim) && (a.ativo || a.saida); }).length; }
   function nome(id) { var a = P.porId[id]; return a ? a.nome : "Aluno removido"; }
 
@@ -88,7 +90,7 @@
   function linhaM(x) {
     var a = P.porId[x.aluno];
     return '<tr data-id="' + x.id + '"><td><div class="nm"><span class="av"' + Fotos.attr((a || {}).foto) + '>' + P.ini(nome(x.aluno)) + '</span><div><button class="nm-btn" type="button" data-ficha="' + x.aluno + '">' + esc(nome(x.aluno)) + "</button><small>" +
-        (x._extra ? esc(x.descricao) : "Mensalidade") + " · " + P.mesNome(x.competencia) + "</small></div></div></td>" +
+        (x._extra ? esc(x.descricao) : "Mensalidade") + " · " + P.mesNome(x.competencia) + (a && !a.ativo ? ' · <span class="warn-tx">aluno desativado</span>' : "") + "</small></div></div></td>" +
       '<td class="num">' + P.brl(x.valor) + "</td><td>" + statusM(x) + '</td><td class="act"><div class="row-acts">' +
       (x.pago_em ? "" : '<select class="sel" data-forma aria-label="Forma de pagamento">' + Object.keys(FORMA).map(function (k) { return '<option value="' + k + '">' + FORMA[k] + "</option>"; }).join("") + '</select><button class="mini-btn p2-ouro" type="button" data-paga>Recebi</button>' +
         (a && a.whatsapp ? '<button class="ic-btn wa" type="button" data-cobra aria-label="Cobrar ' + esc(nome(x.aluno)) + ' pelo WhatsApp" title="Cobrar pelo WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></button>' : "")) +
@@ -250,7 +252,8 @@
     var lm = l.filter(function (x) { return !x._extra; }), pag = lm.length, tic = pag ? soma(lm) / pag : 0, res = rec - desp, meta = METAS[mes] || null, mNome = P.MESES[P.dia(mes).getMonth()];
     var g = $("#fpGeral");
     g.classList.add("viz");
-    var atrT = MENS.concat(EXTRA).filter(atrasada).sort(function (a, b) { return a.vencimento < b.vencimento ? -1 : 1; });
+    var atrTodas = MENS.concat(EXTRA).filter(atrasada).sort(function (a, b) { return a.vencimento < b.vencimento ? -1 : 1; });
+    var atrT = atrTodas.filter(deAtivo), atrInat = atrTodas.filter(function (x) { return !deAtivo(x); });
     /* em atraso: tudo o que venceu e não entrou até o mês escolhido (é o que o Studio tem a receber de quem atrasou) */
     var atrAte = atrT.filter(function (x) { return x.competencia <= mes; }), vAtr = soma(atrAte);
     var quemAtr = {}; atrAte.forEach(function (x) { quemAtr[x.aluno] = 1; });
@@ -278,6 +281,8 @@
           }).join("") + "</ul>" + (atrT.length > 8 ? '<button class="mini-btn ghost fin-cob-mais" type="button" id="finVerAtr">Ver as ' + atrT.length + " atrasadas</button>" : "") +
             (emDia ? '<p class="fin-cob-pe">' + (emDia === 1 ? "O outro aluno está em dia." : "Os outros " + emDia + " alunos estão em dia.") + "</p>" : "")
             : '<p class="fin-ok"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Ninguém em atraso. Tudo recebido até hoje.</p>') +
+          (atrInat.length ? '<p class="fin-cob-inat"><span>Fora da cobrança: ' + atrInat.length + (atrInat.length === 1 ? " em aberto de aluno desativado" : " em aberto de alunos desativados") + " (" + P.brl(soma(atrInat)) + ").</span>" +
+            '<button class="mini-btn ghost" type="button" id="finInatX">Cancelar essas cobranças</button></p>' : "") +
         "</section>" +
         /* a meta do mês e, embaixo, os indicadores que ficavam no extrato */
         '<section class="fin-meta" aria-label="Meta e indicadores do mês"><div class="bi-meta" id="biMeta"></div>' +
@@ -317,6 +322,15 @@
     if (!b) return;
     if (b.dataset.ficha) return P.abrirAluno(b.dataset.ficha);
     if (b.id === "finVerAtr") { mF = "atrasadas"; abrirParte("mens"); return; }
+    if (b.id === "finInatX") {
+      /* apagar o que ficou em aberto de quem foi desativado pede um segundo toque */
+      if (b.dataset.certo !== "1") { b.dataset.certo = "1"; b.textContent = "Cancelar mesmo? Toque de novo"; return; }
+      var l = MENS.concat(EXTRA).filter(function (x) { return !x.pago_em && !deAtivo(x); });
+      b.classList.add("loading");
+      return Promise.all(l.map(function (x) { return P.q(function (sb) { return sb.from(tabelaDe(x)).delete().eq("id", x.id); }); })).then(carregar)
+        .then(function () { P.toast(l.length + (l.length === 1 ? " cobrança de aluno desativado cancelada." : " cobranças de alunos desativados canceladas.")); })
+        .catch(function (er) { b.classList.remove("loading"); P.erro(er, "Não deu para cancelar"); });
+    }
     var li = b.closest("[data-id]"), xg = li && MENS.concat(EXTRA).filter(function (m) { return m.id === li.dataset.id; })[0];
     if (xg && b.hasAttribute("data-cob-g")) return cobrar(xg);
     if (xg && b.hasAttribute("data-rec-g")) return salvarM(xg, { pago_em: P.hoje(), forma: "pix" }, b, "Baixa feita: " + P.first(nome(xg.aluno)) + ", " + P.brl(xg.valor) + ". Ajuste a forma em Mensalidades, se não foi Pix.");

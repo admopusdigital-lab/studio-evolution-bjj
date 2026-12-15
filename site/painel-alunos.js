@@ -871,13 +871,49 @@
             if (/excluir_aluno|PGRST202|42883/.test(m)) P.toast("Falta rodar no banco a atualização de 09/12 (supabase/atualizar-2026-12-09.sql). Depois, tente de novo.");
             else P.erro(er, "Não deu para excluir");
           });
-        } else if (b.hasAttribute("data-ativo")) {
-          /* desativar pede um segundo toque: tira o aluno das listas e da cobrança */
-          if (a.ativo && b.dataset.certo !== "1") { b.dataset.certo = "1"; b.textContent = "Desativar mesmo?"; return; }
-          var ativo = !a.ativo;
-          P.q(function (sb) { return sb.from("alunos").update({ ativo: ativo, saida: ativo ? null : P.hoje() }).eq("id", a.id); })
-            .then(P.carregarAlunos).then(function () { P.toast(P.first(a.nome) + (ativo ? " voltou para os ativos." : " foi para os inativos. O histórico fica guardado.")); P.abrirAluno(a.id); })
-            .catch(function (e2) { P.erro(e2); });
+        } else if (b.hasAttribute("data-ativo") || b.hasAttribute("data-desat")) {
+          var ativo = !a.ativo, cancela = b.dataset.desat === "cancela";
+          var desativa = function (apagaAbertas) {
+            b.classList.add("loading");
+            var antes = apagaAbertas ? Promise.all([
+              P.q(function (sb) { return sb.from("mensalidades").delete().eq("aluno", a.id).is("pago_em", null); }),
+              P.q(function (sb) { return sb.from("cobrancas").delete().eq("aluno", a.id).is("pago_em", null); }).catch(function () {})
+            ]) : Promise.resolve();
+            antes.then(function () { return P.q(function (sb) { return sb.from("alunos").update({ ativo: ativo, saida: ativo ? null : P.hoje() }).eq("id", a.id); }); })
+              .then(P.carregarAlunos).then(function () {
+                P.toast(P.first(a.nome) + (ativo ? " voltou para os ativos." : " foi para os inativos e saiu da cobrança." + (apagaAbertas ? " O que estava em aberto foi cancelado." : " O histórico fica guardado.")));
+                P.abrirAluno(a.id);
+              })
+              .catch(function (e2) { b.classList.remove("loading"); P.erro(e2); });
+          };
+          /* desativar: antes, o painel olha o que o aluno tem em aberto (mensalidades e valores avulsos não pagos).
+             Sem nada em aberto, pede um segundo toque; com algo em aberto, pergunta se cancela ou guarda para cobrar depois */
+          if (a.ativo && !b.hasAttribute("data-desat")) {
+            if (b.dataset.certo === "1") return desativa(false);
+            b.classList.add("loading");
+            return Promise.all([
+              P.q(function (sb) { return sb.from("mensalidades").select("id, valor").eq("aluno", a.id).is("pago_em", null); }),
+              P.q(function (sb) { return sb.from("cobrancas").select("id, valor").eq("aluno", a.id).is("pago_em", null); }).catch(function () { return []; })
+            ]).then(function (r) {
+              b.classList.remove("loading");
+              var abertas = (r[0] || []).length + (r[1] || []).length, total = (r[0] || []).concat(r[1] || []).reduce(function (t, x) { return t + Number(x.valor || 0); }, 0);
+              if (!abertas) { b.dataset.certo = "1"; b.textContent = "Desativar mesmo?"; return; }
+              var box = document.createElement("div");
+              box.className = "cfg-panel ask desat-ask"; box.setAttribute("role", "group");
+              box.innerHTML = "<p><b>" + esc(P.first(a.nome)) + " tem " + abertas + (abertas === 1 ? " cobrança em aberto" : " cobranças em aberto") + " (" + P.brl(total) + ").</b> " +
+                "Desativado, ele sai das listas e da cobrança do Financeiro. O que fazer com o que está em aberto?</p>" +
+                '<div class="msg-acts"><button class="mini-btn" type="button" data-desat="cancela">Desativar e cancelar em aberto</button>' +
+                '<button class="mini-btn ghost" type="button" data-desat="mantem">Desativar e guardar para cobrar depois</button>' +
+                '<button class="mini-btn ghost" type="button" data-desat-nao>Voltar</button></div>';
+              var velho = $(".desat-ask", dr); if (velho) velho.remove();
+              b.closest(".msg-acts").insertAdjacentElement("afterend", box);
+              P.focusSoft($("[data-desat]", box));
+            }).catch(function (e2) { b.classList.remove("loading"); P.erro(e2, "Não deu para conferir as mensalidades"); });
+          }
+          return desativa(cancela);
+        } else if (b.hasAttribute("data-desat-nao")) {
+          var bx = $(".desat-ask", dr); if (bx) bx.remove();
+          P.focusSoft($("[data-ativo]", dr));
         }
       };
     }).catch(function (e) { if (minha === P.fichaN) P.erro(e, "Não deu para abrir a ficha"); });
