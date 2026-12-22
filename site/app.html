@@ -2138,6 +2138,10 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           return;
         }
         var meu = ok.indexOf(ALUNO) >= 0 ? rs[quem0.indexOf(ALUNO)] : rs[quem0.indexOf(ok[0])];
+        /* veio pelo QR de uma aula que já estava registrada: só mostra de novo, sem contar outro treino */
+        var rep = reaberta && meu.data && reaberta === meu.data.data + "|" + meu.data.hora;
+        reaberta = null;
+        if (rep) { registered = true; regAt = hhmm(meu.data.chegou_em); mostrarRegistro(false); return toast("Sua presença nesta aula já está registrada."); }
         /* o código era de outra aula de hoje (ex.: marcou 19h e treinou 20h30): o cartão passa para a aula do check-in */
         var md = meu.data || {};
         if (md.data && md.hora && (md.data !== AULA.data || md.hora !== AULA.hora)) {
@@ -2198,6 +2202,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   /* o check-in volta a aparecer para a aula escolhida: dá para registrar duas aulas no mesmo dia,
      cada uma com o código dela (cada aula conta uma presença) */
   /* o QR da TV abre app.html?presenca=TRU482: o app vai direto para a presença e registra com o código do link */
+  var reaberta = null;
   var doLink = (/[?&]presenca=([A-Za-z0-9 %-]{6,12})/.exec(location.search) || [])[1] || null;
   function presencaDoLink() {
     if (!doLink) return;
@@ -2206,7 +2211,12 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
     if (!/^[A-Z]{3}[0-9]{3}$/.test(c)) return;
     show("presenca");
-    if (registered) { toast("Sua presença nesta aula já está registrada."); return; }
+    /* já registrou uma aula hoje: o QR pode ser da próxima (o aluno faz quantas aulas quiser no dia).
+       O código vai para o banco, que diz de qual aula ele é */
+    if (registered) {
+      if (demo) { toast("Sua presença nesta aula já está registrada."); return; }
+      reaberta = chaveAula(AULA); registered = false; abrirCheckin();
+    }
     if ($("#apCodeWrap").hidden) abrirCheckin();
     inp.value = c;
     onCode();
