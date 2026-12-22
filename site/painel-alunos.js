@@ -459,11 +459,11 @@
         DS.map(function (nome, d) {
           return "<span class=\"f12-d\">" + nome + "</span>" + cols.map(function (col) {
             var c = col[d];
-            return '<i class="' + (c.n < 0 ? "fora" : c.n >= 2 ? "l2" : c.n === 1 ? "l1" : "") + (c.k === hoje ? " agora" : "") + '" title="' + nome + " " + P.dataBR(c.k) + (c.n < 0 ? "" : ": " + (c.n ? c.n + (c.n === 1 ? " aula" : " aulas") : "não veio")) + '"></i>';
+            return '<i class="' + (c.n < 0 ? "fora" : c.n ? "l" + Math.min(4, c.n) : "") + (c.k === hoje ? " agora" : "") + '" title="' + nome + " " + P.dataBR(c.k) + (c.n < 0 ? "" : ": " + (c.n ? c.n + (c.n === 1 ? " aula" : " aulas") : "não veio")) + '">' + (c.n > 1 ? "<em>" + c.n + "</em>" : "") + "</i>";
           }).join("");
         }).join("") +
       "</div>" +
-      '<div class="fq-leg"><span><i></i>sem treino</span><span><i class="l1"></i>1 aula</span><span><i class="l2"></i>2 aulas</span></div>';
+      '<div class="fq-leg"><span><i></i>sem treino</span><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4 aulas</span></div>';
   }
   /* semanas seguidas com pelo menos uma aula (a semana de agora conta quando já teve aula) */
   function seguidas(id) {

@@ -195,6 +195,9 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 .ap.app .ap-wk span { font-size: 9.5px; letter-spacing: 0.04em; }
 .ap.app .ap-wk b { font-size: 17px; }
 .ap.app .ap-wk i { bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; box-shadow: 0 0 0 3px color-mix(in oklch, var(--gold) 25%, transparent); }
+.ap.app .ap-wk .pts { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; }
+.ap.app .ap-wk .pts i { position: static; margin: 0; }
+.ap.app .ap-wk .pts:not(.n1) i { box-shadow: none; }
 .ap.app .ap-wkb { font-size: 11.5px; }
 /* linhas de lista: mesmo recuo em botões e links (o botão do navegador tinha recuo próprio) */
 .ap.app .ap-rowbtn { padding-inline: 0; }
@@ -565,17 +568,28 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
 .ap-cal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
 .ap-cal .h { text-align: center; font: 600 8.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 2px; }
 .ap-cal .d { position: relative; display: grid; place-items: center; height: 34px; border-radius: 9px; background: color-mix(in oklch, var(--ink) 6%, transparent); font: 600 11px/1 var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.ap-cal .d i { position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-.ap-cal .d i:first-of-type:not(:last-of-type) { margin-left: -7px; } .ap-cal .d i + i { margin-left: 7px; }
+.ap-cal .d .pts { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; }
+.ap-cal .d .pts i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .ap-cal .d.fora { background: none; color: color-mix(in oklch, var(--ink) 22%, transparent); }
 .ap-cal .d.l1 { background: color-mix(in oklch, var(--gold) 55%, transparent); color: var(--ink); }
 .ap-cal .d.l2 { background: linear-gradient(180deg, #fff1b3, #e2b65a 60%, #b98b35); color: oklch(0.18 0.02 70); box-shadow: 0 6px 12px -6px color-mix(in oklch, var(--gold) 80%, transparent); }
+.ap-cal .d.l3, .ap-cal .d.l4 { background: linear-gradient(180deg, #fff6cc, #f0c45e 55%, #a87a28); color: oklch(0.18 0.02 70); box-shadow: 0 0 14px -3px color-mix(in oklch, var(--gold) 95%, transparent); }
+.ap-cal .d.l4 { overflow: hidden; box-shadow: inset 0 0 0 1.5px oklch(0.25 0.04 70 / 0.6), 0 0 18px -2px var(--gold); }
+.ap-cal .d.l4::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.6) 50%, transparent 65%); transform: translateX(-130%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ap-cal .d.l3 { animation: evoL3 2.4s ease-in-out infinite; }
+  .ap-cal .d.l4::after { animation: evoL4 2.6s ease-in-out infinite; }
+}
+@keyframes evoL3 { 50% { box-shadow: 0 0 20px 0 color-mix(in oklch, var(--gold) 90%, transparent); } }
+@keyframes evoL4 { 0%, 50% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
 .ap-cal .d.hj { outline: 1.5px solid var(--gold); outline-offset: 1px; }
 :root:not([data-look="black"]) .ap-cal .d.l1 { background: color-mix(in oklch, var(--gold) 40%, transparent); }
-.ap-cal-leg { display: flex; gap: 12px; margin-top: 10px; padding: 0 2px; font-size: 10.5px; color: var(--ink-3); }
+.ap-cal-leg { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 2px; font-size: 10.5px; color: var(--ink-3); }
 .ap-cal-leg i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; background: color-mix(in oklch, var(--ink) 6%, transparent); }
 .ap-cal-leg i.l1 { background: color-mix(in oklch, var(--gold) 55%, transparent); }
 .ap-cal-leg i.l2 { background: linear-gradient(180deg, #fff1b3, #e2b65a 60%, #b98b35); }
+.ap-cal-leg i.l3, .ap-cal-leg i.l4 { background: linear-gradient(180deg, #fff6cc, #f0c45e 55%, #a87a28); box-shadow: 0 0 6px -1px var(--gold); }
+.ap-cal-leg i.l4 { box-shadow: inset 0 0 0 1.5px oklch(0.25 0.04 70 / 0.6), 0 0 6px -1px var(--gold); }
 /* plano família: quem vai treinar (o pai, a mãe e os filhos na mesma conta) */
 .ap-fam { display: flex; gap: 8px; margin: 14px -16px 0; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none; }
 .ap-fam::-webkit-scrollbar { display: none; }
@@ -714,6 +728,8 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
         <span class="logo ap-ok-logo" role="img" aria-label="Studio Evolution BJJ"></span>
         <span class="ap-ok-ck" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15.5 27l7 7 14-15"/></svg></span>
         <p class="ap-lb gold">Presença registrada</p>
+        <!-- 2ª, 3ª ou 4ª aula do dia: um ponto por aula -->
+        <p class="ap-ok-vez" id="apOkVez" hidden></p>
         <h2 class="ap-ok-t" id="apOkT">Bom treino!</h2>
         <p class="ap-ok-s" id="apOkS"></p>
         <div class="ap-ok-g">
@@ -951,12 +967,12 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
           <p class="ap-lb gold ap-lb-fio">Sua história no Studio</p>
           <ol class="ap-tl" id="apTl"></ol>
         </div>
-        <!-- os últimos 30 dias em calendário (segunda a sábado): dourado quando veio, dois pontos quando fez duas aulas -->
+        <!-- os últimos 30 dias em calendário (segunda a sábado): dourado quando veio, um ponto por aula do dia (até 4) -->
         <div class="ap-cal-w" id="apCalW" hidden>
           <div class="ap-cal-h"><p class="ap-lb gold">Últimos 30 dias</p><span id="apCalN"></span></div>
           <p class="ap-cal-p" id="apCalP"></p>
           <div class="ap-cal" id="apCal" role="img"></div>
-          <div class="ap-cal-leg"><span><i></i>não veio</span><span><i class="l1"></i>1 aula</span><span><i class="l2"></i>2 aulas</span></div>
+          <div class="ap-cal-leg"><span><i></i>não veio</span><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4 aulas</span></div>
         </div>
         <button class="ap-row pulse" type="button" id="apCompBtn" aria-expanded="false" aria-controls="apComp" style="width:100%;margin-top:12px;border-left:0;border-right:0;border-bottom:0;background:none;color:inherit;font:inherit;cursor:pointer"><span>Competências da faixa</span><span class="r">3 de 8<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></span></button>
         <!-- as 8 da faixa azul: 3 conquistadas e 5 a conquistar (as três últimas são exemplo) -->
@@ -2289,7 +2305,20 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     $("#apOkGrau").textContent = $(".ap-fx-c").textContent;
     $("#apOkBar").style.width = $(".ap-fx-bar i").style.width || "0%";
   }
+  /* a 2ª, a 3ª e a 4ª aula do dia ganham o selo próprio (conta os horários de hoje, com a presença de agora) */
+  function okVez() {
+    var h = {}, el = $("#apOkVez"), n;
+    if (AULA && !demo) {
+      h[AULA.hora] = 1;
+      if (MEUS.dono === ALUNO.id) MEUS.pres.forEach(function (x) { if (x.data === AULA.data) h[x.hora] = 1; });
+    }
+    n = Math.min(4, Object.keys(h).length);
+    el.hidden = n < 2;
+    el.className = "ap-ok-vez v" + n;
+    el.innerHTML = n < 2 ? "" : '<span class="pts" aria-hidden="true">' + new Array(n + 1).join("<i></i>") + "</span>" + ["Aula dupla hoje", "Aula tripla hoje", "4 aulas no mesmo dia"][n - 2];
+  }
   function celebrar(espera) {
+    okVez();
     var nome = ((ALUNO && ALUNO.nome) || (demo ? "Marina" : "")).split(" ")[0];
     $("#apOkT").textContent = nome ? "Bom treino, " + nome + "!" : "Bom treino!";
     $("#apOkS").textContent = (AULA ? AULA.turma + " " + Site.hora(AULA.hora) + " · " : "") + "registrada às " + regAt;
@@ -2298,7 +2327,7 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
     var falta = goal - trained;
     $("#apOkMetaT").textContent = falta <= 0 ? "Meta da semana batida!" : "Falta" + (falta === 1 ? " 1 treino" : "m " + falta + " treinos") + " para a meta";
     okGrau();
-    if (espera && espera.then) espera.then(okGrau, function () {});
+    if (espera && espera.then) espera.then(function () { okGrau(); okVez(); }, function () {});
     okVolta = document.activeElement;
     okEl.hidden = false;
     document.documentElement.classList.add("ap-ok-on");
@@ -3020,7 +3049,9 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
       if (x.getDay() === 0) continue;
       var k = isoDia(x), n = dias[k] || 0, fora = k < ini || k > hoje;
       if (!fora) { n30 += n; if (n) dd30++; }
-      h += '<span class="d' + (fora ? " fora" : n >= 2 ? " l2" : n ? " l1" : "") + (k === hoje ? " hj" : "") + '">' + x.getDate() + (fora ? "" : n >= 2 ? "<i></i><i></i>" : n ? "<i></i>" : "") + "</span>";
+      /* um ponto por aula do dia (até 4: o Adulto tem 4 aulas por dia); 3 e 4 aulas brilham mais */
+      var lv = Math.min(4, n);
+      h += '<span class="d' + (fora ? " fora" : lv ? " l" + lv : "") + (k === hoje ? " hj" : "") + '">' + x.getDate() + (fora || !lv ? "" : '<span class="pts">' + new Array(lv + 1).join("<i></i>") + "</span>") + "</span>";
     }
     $("#apCal").innerHTML = h;
     $("#apCal").setAttribute("aria-label", "Últimos 30 dias: " + n30 + (n30 === 1 ? " aula" : " aulas") + " em " + dd30 + (dd30 === 1 ? " dia" : " dias"));
@@ -3030,13 +3061,13 @@ body.app-body { overflow: hidden; overscroll-behavior: none; background: var(--c
   }
   function paintSemana() {
     var hoje = new Date(), seg = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - ((hoje.getDay() + 6) % 7)), dias = {}, n = 0, html = "";
-    /* a meta conta aulas (dá para treinar mais de uma vez no dia); o ponto do dia marca que treinou */
+    /* a meta conta aulas (dá para treinar mais de uma vez no dia); um ponto por aula do dia (até 4) */
     MEUS.pres.forEach(function (x) { dias[x.data] = (dias[x.data] || 0) + 1; });
     ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(function (nm, i) {
       var d = new Date(seg); d.setDate(seg.getDate() + i);
       var k = isoDia(d), t = k === isoDia(hoje), v = dias[k];
       if (v) n += v;
-      html += "<div" + (t ? ' class="today"' : "") + "><span>" + nm + "</span><b>" + d.getDate() + "</b>" + (t ? '<span class="sr-only">, hoje</span>' : "") + (v ? '<i><span class="sr-only">, treinou</span></i>' : "") + "</div>";
+      html += "<div" + (t ? ' class="today"' : "") + "><span>" + nm + "</span><b>" + d.getDate() + "</b>" + (t ? '<span class="sr-only">, hoje</span>' : "") + (v ? '<span class="pts n' + Math.min(4, v) + '">' + new Array(Math.min(4, v) + 1).join("<i></i>") + '<span class="sr-only">, ' + (v === 1 ? "treinou" : v + " aulas") + "</span></span>" : "") + "</div>";
     });
     var wk = $(".ap-wk", screenOf("inicio"));
     wk.innerHTML = html;

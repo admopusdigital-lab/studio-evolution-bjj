@@ -363,18 +363,20 @@ async function pagina(b, opcoes, papel) {
     await c.close();
   }
 
-  /* 4b) várias aulas no mesmo dia: já registrou as 19h e o QR das 20h30 registra a segunda (dia de semana) */
+  /* 4c) várias aulas no mesmo dia: já fez 8h, 11h e 19h, e o QR das 20h30 registra a quarta (dia de semana) */
   if ([1, 2, 3, 4, 5].indexOf(new Date(hoje + 'T12:00:00-03:00').getDay()) >= 0) {
-    simula.T.presencas.push({ id: 'p19', aluno: 'a0', data: hoje, hora: '19:00', turma: 'adulto', como: 'app', chegou_em: hoje + 'T18:55:00-03:00' });
+    ['08:00', '11:00', '19:00'].forEach(h => simula.T.presencas.push({ id: 'p4b' + h, aluno: 'a0', data: hoje, hora: h, turma: 'adulto', como: 'app', chegou_em: hoje + 'T' + h + ':00-03:00' }));
     const { c, p, erros } = await pagina(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'aluno');
     await p.clock.install({ time: new Date(hoje + 'T19:50:00-03:00') });
     let reg = 0;
-    await p.route('https://nkscqdhczfeykrtexyzs.supabase.co/rest/v1/rpc/registrar_presenca', r => { reg++; simula.T.presencas.push({ id: 'p2030', aluno: 'a0', data: hoje, hora: '20:30', turma: 'adulto', como: 'app', chegou_em: hoje + 'T19:51:00-03:00' }); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: hoje, hora: '20:30', turma: 'adulto', chegou_em: hoje + 'T19:51:00-03:00' }) }); });
+    await p.route('https://nkscqdhczfeykrtexyzs.supabase.co/rest/v1/rpc/registrar_presenca', r => { reg++; simula.T.presencas.push({ id: 'p4b20:30', aluno: 'a0', data: hoje, hora: '20:30', turma: 'adulto', como: 'app', chegou_em: hoje + 'T19:51:00-03:00' }); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: hoje, hora: '20:30', turma: 'adulto', chegou_em: hoje + 'T19:51:00-03:00' }) }); });
     await p.goto(BASE + '/app?presenca=KTR482', { waitUntil: 'load' });
     await p.clock.runFor(5000); await p.waitForTimeout(1500);
-    confere('app: com as 19h registradas, o QR das 20h30 registra a segunda aula do dia', reg === 1 && /20h30/.test(await p.textContent('#apVagas')), await p.textContent('#apVagas'));
-    confere('app com duas aulas no dia sem erro de script', !erros.length, erros.join(' | '));
-    ['p19', 'p2030'].forEach(id => { const i = simula.T.presencas.findIndex(x => x.id === id); if (i >= 0) simula.T.presencas.splice(i, 1); });
+    confere('app: com outras aulas registradas hoje, o QR das 20h30 registra mais uma', reg === 1 && /20h30/.test(await p.textContent('#apVagas')), await p.textContent('#apVagas'));
+    confere('app: a presença comemora as 4 aulas do dia', /4 aulas no mesmo dia/.test(await p.textContent('#apOkVez')) && (await p.$$('#apOkVez .pts i')).length === 4, await p.textContent('#apOkVez'));
+    confere('app: a semana e o calendário mostram 4 pontos no dia', (await p.$$('.ap-wk .today .pts i')).length === 4 && (await p.$$('#apCal .d.l4.hj .pts i')).length === 4);
+    confere('app com várias aulas no dia sem erro de script', !erros.length, erros.join(' | '));
+    ['p4b08:00', 'p4b11:00', 'p4b19:00', 'p4b20:30'].forEach(id => { const i = simula.T.presencas.findIndex(x => x.id === id); if (i >= 0) simula.T.presencas.splice(i, 1); });
     await c.close();
   }
 

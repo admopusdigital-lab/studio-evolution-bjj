@@ -504,6 +504,8 @@ td .rk-bar { height: 6px; width: 100%; min-width: 80px; border-radius: 3px; back
 .fq-leg i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; background: color-mix(in oklch, var(--ink) 7%, transparent); }
 .fq-leg i.l1 { background: color-mix(in oklch, var(--gold) 55%, transparent); }
 .fq-leg i.l2 { background: linear-gradient(180deg, #fff1b3, #e2b65a 60%, #b98b35); }
+.fq-leg i.l3, .fq-leg i.l4 { background: linear-gradient(180deg, #fff6cc, #f0c45e 55%, #a87a28); box-shadow: 0 0 6px -1px var(--gold); }
+.fq-leg i.l4 { box-shadow: inset 0 0 0 1.5px oklch(0.25 0.04 70 / 0.6), 0 0 6px -1px var(--gold); }
 .fq-leg i.hj { background: transparent; outline: 1.5px solid var(--gold); outline-offset: -1px; }
 .fq-tot { margin-left: auto; color: var(--ink-2); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { .drawer.on .fq-g > i:not(.f) { animation: pop 0.45s var(--ease) both; } .drawer.on .fq-b i { animation: fqUp 0.7s var(--ease) both 0.2s; transform-origin: bottom; } }
@@ -814,9 +816,12 @@ td .rk-bar { height: 6px; width: 100%; min-width: 80px; border-radius: 3px; back
 /* Resumo: as últimas 12 semanas (dia × semana), as mensalidades, a linha do tempo e a família */
 .f12 { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 5px; margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule); }
 .f12-d { align-self: center; font: 600 10px/1 var(--mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
-.f12 i { display: block; aspect-ratio: 1.6; border-radius: 4px; background: color-mix(in oklch, var(--ink) 8%, transparent); }
+.f12 i { display: grid; place-items: center; aspect-ratio: 1.6; border-radius: 4px; background: color-mix(in oklch, var(--ink) 8%, transparent); }
 .f12 i.l1 { background: color-mix(in oklch, var(--gold) 55%, var(--paper-2)); }
 .f12 i.l2 { background: var(--gold); }
+.f12 i.l3, .f12 i.l4 { background: linear-gradient(180deg, #fff6cc, #f0c45e 55%, #a87a28); box-shadow: 0 0 8px -2px var(--gold); }
+.f12 i.l4 { box-shadow: inset 0 0 0 1.5px oklch(0.25 0.04 70 / 0.6), 0 0 10px -1px var(--gold); }
+.f12 i em { font: 700 10px/1 var(--sans); font-style: normal; color: oklch(0.18 0.02 70); font-variant-numeric: tabular-nums; }
 .f12 i.fora { background: none; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 8%, transparent); }
 .f12 i.agora { outline: 2px solid var(--ink); outline-offset: 1px; }
 .fp-mini { margin: 0 0 10px; padding: 0; list-style: none; }
