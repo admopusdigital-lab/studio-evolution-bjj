@@ -105,6 +105,18 @@ async function pagina(b, opcoes, papel) {
     await p.click('#roster li .tog.pres[aria-checked="false"] >> nth=0');
     await p.clock.runFor(800); await p.waitForTimeout(600);
     confere('painel chamada marca a presença', global.__w.some(x => /^POST presencas/.test(x)), global.__w.join(' | '));
+    /* a chamada de um dia que já passou: abre ontem (ou o último dia com aula), marca e volta para hoje */
+    const dAnt = await p.evaluate(() => { let d = P.somaDias(P.hoje(), -1); while (P.dia(d).getDay() % 6 === 0) d = P.somaDias(d, -1); return d; });
+    await p.click('#diaAntes'); await p.clock.runFor(800); await p.waitForTimeout(500);
+    await p.fill('#diaIn', dAnt); await p.clock.runFor(800); await p.waitForTimeout(500);
+    await p.click('#classes button:has-text("19h")'); await p.waitForTimeout(200);
+    confere('painel: a chamada abre um dia que já passou, sem código', /^Aulas do dia/.test(await p.textContent('#hjAulasT')) && !(await p.$('#genBtn')) && (await p.$$('#classes button')).length >= 1);
+    global.__w = [];
+    await p.click('#roster li .tog.pres[aria-checked="false"] >> nth=0'); await p.clock.runFor(800); await p.waitForTimeout(600);
+    confere('painel: marca a presença no dia certo, com a chegada no horário da aula', global.__w.some(x => /^POST presencas/.test(x) && x.includes('"data":"' + dAnt + '"') && x.includes('"chegou_em":"' + dAnt + 'T')), global.__w.join(' | '));
+    if (process.env.FOTO_DIA) await p.screenshot({ path: process.env.FOTO_DIA });
+    await p.click('#diaHoje'); await p.clock.runFor(500); await p.waitForTimeout(300);
+    confere('painel: volta para a chamada de hoje', (await p.textContent('#hjAulasT')) === 'Aulas de hoje' && !!(await p.$('#genBtn')));
     for (const aba of ['tatame', 'alunos', 'grad', 'rank', 'mov', 'leads', 'fin', 'estoque', 'config', 'equipe']) {
       await p.evaluate(a => P.go(a), aba);
       await p.clock.runFor(1500); await p.waitForTimeout(500);

@@ -202,7 +202,15 @@ body.pr { background: var(--paper); }
         <div class="hj">
           <div class="room" id="room"></div>
           <aside class="hj-lado">
-            <section class="hj-box" aria-labelledby="hjAulasT"><h4 class="hj-t" id="hjAulasT">Aulas de hoje</h4><div class="classes" id="classes" role="group" aria-label="Aulas de hoje"></div></section>
+            <section class="hj-box" aria-labelledby="hjAulasT"><h4 class="hj-t" id="hjAulasT">Aulas de hoje</h4>
+              <!-- o dia da chamada: as setas ou o calendário abrem um dia que já passou -->
+              <div class="hj-dia" role="group" aria-label="Dia da chamada">
+                <button type="button" id="diaAntes" aria-label="Dia anterior"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></button>
+                <label class="hj-dia-c"><span id="diaTx" aria-live="polite">Hoje</span><input type="date" id="diaIn" aria-label="Escolher o dia da chamada"></label>
+                <button type="button" id="diaDepois" aria-label="Dia seguinte" disabled><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></button>
+              </div>
+              <button class="mini-btn ghost hj-volta" type="button" id="diaHoje" hidden>Voltar para hoje</button>
+              <div class="classes" id="classes" role="group" aria-label="Aulas de hoje"></div></section>
             <section class="hj-box" aria-labelledby="hjFilaT"><h4 class="hj-t" id="hjFilaT">Precisa de você</h4><ul class="fila" id="hFila"></ul></section>
           </aside>
         </div>

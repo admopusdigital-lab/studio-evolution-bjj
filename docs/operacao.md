@@ -160,3 +160,4 @@ Um interessado que tinha virado esse aluno só perde o vínculo. Não dá para d
 
 1. Banco: rodar `supabase/atualizar-2026-12-09.sql` no SQL Editor (pode rodar mais de uma vez). Ele traz de novo a parte de 03/12 (ranking) e acrescenta a função `excluir_aluno`. Sem ele, o botão avisa que falta a atualização e não apaga nada.
 
+**Presença de um dia que já passou.** No painel, em Hoje, o seletor acima das aulas (setas ou calendário) abre a chamada de qualquer dia do último ano. É só marcar quem veio; a presença entra na data da aula e conta no ranking, na meta e no grau. O código e a TV são só para as aulas de hoje. O aluno não marca dia passado pelo app: o código vence no dia, e quem confirma depois é o professor.

@@ -95,6 +95,20 @@
 #pr .hj-lado { gap: 20px; }
 #pr .hj .hj-box { padding: 20px 20px 16px; border-radius: 18px; }
 #pr .hj .hj-t { margin-bottom: 12px; }
+/* o dia da chamada: setas e calendário */
+#pr .hj-dia { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; margin: 0 0 10px; }
+#pr .hj-dia button { display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink); cursor: pointer; }
+#pr .hj-dia button:disabled { opacity: 0.35; cursor: default; }
+#pr .hj-dia button .ic { width: 18px; height: 18px; }
+#pr .hj-dia #diaAntes .ic { transform: rotate(180deg); }
+#pr .hj-dia-c { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--ink) 16%, transparent); font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+/* o campo de data cobre o rótulo inteiro: um toque em qualquer ponto abre o calendário */
+#pr .hj-dia-c input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+#pr .hj-dia-c input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+#pr .hj-dia-c:focus-within { box-shadow: inset 0 0 0 2px var(--gold); }
+#pr .hj-volta { width: 100%; margin: 0 0 10px; }
+#pr .hj-volta[hidden] { display: none; }
+#pr .rm-passou { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 #pr .hj .classes { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 /* o fio da linha do tempo passa atrás dos pontos */
 #pr .hj .classes::before { content: ""; position: absolute; left: 20px; top: 22px; bottom: 22px; width: 1.5px; border-radius: 1px; background: color-mix(in oklch, var(--ink) 18%, transparent); }
@@ -127,7 +141,14 @@
   #pr .rm-hero { padding: 18px 16px; }
   #pr .rm-cham { padding: 18px 14px; }
   #pr .roster.cham { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  #pr .hj .classes button { min-height: 46px; }
+  /* no celular, o dia e as aulas vêm antes da chamada, em grade compacta de três em três */
+  #pr .hj-lado { display: contents; }
+  #pr .hj-lado > .hj-box:first-child { order: -1; padding: 14px 14px 12px; }
+  #pr .hj .classes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #pr .hj .classes > .muted { grid-column: 1 / -1; }
+  #pr .hj .classes::before, #pr .hj .classes .cl-pt { display: none; }
+  #pr .hj .classes button { display: flex; min-height: 46px; padding: 0 2px; background: color-mix(in oklch, var(--ink) 4%, transparent); }
+  #pr .hj .classes button b { font-size: 18px; }
 }
 @media (pointer: coarse) {
   #pr .hj .fila li .mini-btn, #pr .rm-val .sel { min-height: 44px; }

@@ -3,9 +3,16 @@
 (function () {
   var $ = P.$, $$ = P.$$, esc = P.esc;
   var hoje = P.hoje(), aulas = [], sel = null, reservas = [], presHoje = [], chamadas = [], timer = null, leadsN = 0, tecSemana = [];
+  /* a chamada pode abrir um dia que já passou (quem veio e não marcou). "passado" é esse dia, ou null para hoje.
+     Os números do topo, o código e a TV continuam sempre em hoje; só a lista de aulas e a chamada mudam de dia */
+  var passado = null, aulasP = [], reservasP = [], presP = [];
+  function aulasDia() { return passado ? aulasP : aulas; }
+  function resDia() { return passado ? reservasP : reservas; }
+  function presDia() { return passado ? presP : presHoje; }
 
   function fimAula(c) { return P.mins(c.t) + 60; }
   function estado(c) {
+    if (passado && c.dia === passado) return "past";
     var m = P.agoraMin(), ini = P.mins(c.t);
     return m >= fimAula(c) ? "past" : m >= ini - 15 ? "now" : "next";
   }
@@ -27,6 +34,58 @@
       reservas = r[0] || []; presHoje = r[1] || []; chamadas = r[2] || []; leadsN = (r[3] || []).length; tecSemana = r[4] || [];
     });
   }
+
+  /* o dia passado: as aulas da grade naquele dia da semana, mais as que têm presença num horário que já saiu da grade */
+  function carregarPassado() {
+    var d = passado;
+    if (d && d >= P.hoje()) d = passado = null;
+    if (!d) return Promise.resolve(true);
+    return Promise.all([
+      P.q(function (sb) { return sb.from("reservas").select("id, aluno, hora, criado_em").eq("data", d).order("criado_em"); }),
+      P.q(function (sb) { return sb.from("presencas").select("id, aluno, hora, turma, como, chegou_em").eq("data", d).order("chegou_em"); })
+    ]).then(function (r) {
+      if (passado !== d) return false; /* trocou de dia enquanto carregava */
+      reservasP = r[0] || []; presP = r[1] || [];
+      aulasP = Site.aulasDo(P.dia(d).getDay()).map(function (c) { return { t: c.t, n: c.n, dia: d }; });
+      var NOME = { adulto: "Adulto", kids1: "Kids 1", kids2: "Kids 2", openmat: "Open Mat" };
+      presP.forEach(function (p) {
+        if (!aulasP.some(function (c) { return c.t === p.hora && P.turmaAula(c.n) === p.turma; })) aulasP.push({ t: p.hora, n: NOME[p.turma] || "Adulto", dia: d });
+      });
+      aulasP.sort(function (a, b) { return P.mins(a.t) - P.mins(b.t); });
+      return true;
+    });
+  }
+  function diaTx(d) {
+    var tx = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(P.dia(d));
+    return d === P.somaDias(P.hoje(), -1) ? "Ontem, " + P.dataBR(d) : tx.charAt(0).toUpperCase() + tx.slice(1);
+  }
+  function paintDia() {
+    var h = P.hoje(), d = passado || h, i = $("#diaIn");
+    $("#hjAulasT").textContent = passado ? "Aulas do dia " + P.dataBR(d) : "Aulas de hoje";
+    $("#classes").setAttribute("aria-label", $("#hjAulasT").textContent);
+    $("#diaTx").textContent = passado ? diaTx(d) : "Hoje";
+    i.max = h; i.min = P.somaDias(h, -365);
+    if (document.activeElement !== i) i.value = d;
+    $("#diaDepois").disabled = !passado;
+    $("#diaAntes").disabled = d <= i.min;
+    $("#diaHoje").hidden = !passado;
+  }
+  function irDia(d) {
+    var h = P.hoje(), min = P.somaDias(h, -365);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || "")) return paintDia();
+    passado = d >= h ? null : d < min ? min : d;
+    sel = null; aulasP = []; reservasP = []; presP = [];
+    paintDia();
+    if (!passado) { paintAulas(); paintSala(); return; }
+    $("#classes").innerHTML = '<p class="muted">Carregando…</p>';
+    $("#room").innerHTML = "";
+    carregarPassado().then(function (ok) { if (ok) { paintAulas(); paintSala(); } })
+      .catch(function (e) { P.erro(e, "Não deu para carregar esse dia"); });
+  }
+  $("#diaAntes").addEventListener("click", function () { irDia(P.somaDias(passado || P.hoje(), -1)); });
+  $("#diaDepois").addEventListener("click", function () { irDia(P.somaDias(passado || P.hoje(), 1)); });
+  $("#diaHoje").addEventListener("click", function () { irDia(P.hoje()); $("#diaIn").focus(); });
+  $("#diaIn").addEventListener("change", function () { if (this.value) irDia(this.value); });
 
   /* ---------- cabeçalho e números ---------- */
   function paintTopo() {
@@ -108,14 +167,15 @@
 
   /* ---------- as aulas do dia ---------- */
   function paintAulas() {
-    var box = $("#classes");
-    if (!aulas.length) { box.innerHTML = '<p class="muted">Domingo não tem aula.</p>'; return; }
-    if (!sel || !aulas.some(function (c) { return c.t === sel.t && c.n === sel.n; })) {
+    var box = $("#classes"), aulas = aulasDia();
+    paintDia();
+    if (!aulas.length) { sel = null; box.innerHTML = '<p class="muted">' + (P.dia(passado || hoje).getDay() === 0 ? "Domingo não tem aula." : "Sem aula neste dia.") + "</p>"; return; }
+    if (!sel || !aulas.some(function (c) { return c.t === sel.t && c.n === sel.n && c.dia === sel.dia; })) {
       sel = aulas.filter(function (c) { return estado(c) === "now"; })[0] || aulas.filter(function (c) { return estado(c) === "next"; })[0] || aulas[aulas.length - 1];
     }
     /* uma linha do tempo: o ponto marca a aula (cheio na de agora), o horário grande e "turma · quantos" */
     box.innerHTML = aulas.map(function (c, i) {
-      var st = estado(c), conf = daAula(reservas, c).length, veio = daAula(presHoje, c).length, on = c === sel || (c.t === sel.t && c.n === sel.n);
+      var st = estado(c), conf = daAula(resDia(), c).length, veio = daAula(presDia(), c).length, on = c === sel || (c.t === sel.t && c.n === sel.n);
       var info = st === "now" ? "agora" : st === "past" ? (veio === 1 ? "1 veio" : veio + " vieram") : (conf === 1 ? "1 confirmou" : conf + " confirmados");
       return '<button type="button" data-i="' + i + '" class="' + (st === "past" ? "past" : st === "now" ? "now" : "") + '" aria-pressed="' + on + '"><i class="cl-pt" aria-hidden="true"></i><b>' + Site.hora(c.t) + "</b> <span>" + c.n +
         (st === "now" ? "</span> <small>" + info + "</small>" : '<small><span aria-hidden="true"> · </span><span class="sr-only">, </span>' + info + "</small></span>") + "</button>";
@@ -124,7 +184,7 @@
   $("#classes").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-i]");
     if (!b) return;
-    sel = aulas[+b.dataset.i];
+    sel = aulasDia()[+b.dataset.i];
     paintAulas();
     paintSala();
   });
@@ -137,7 +197,7 @@
     return a.horario === c.t && (t === "adulto" ? a.turma === "adulto" || a.turma === "feminino" : a.turma === t);
   }
   function linhas() {
-    var conf = daAula(reservas, sel), veio = daAula(presHoje, sel), m = {};
+    var conf = daAula(resDia(), sel), veio = daAula(presDia(), sel), m = {};
     function pega(id) { return m[id] || (m[id] = { id: id, conf: null, pres: null, reg: false }); }
     conf.forEach(function (r) { pega(r.aluno).conf = r.criado_em; });
     veio.forEach(function (p) { pega(p.aluno).pres = p; });
@@ -149,15 +209,17 @@
   }
   function paintSala() {
     var room = $("#room");
+    if (!sel && passado) { room.className = "room"; room.innerHTML = '<section class="rm-hero rm-vazio"><div class="rm-aula"><p class="rm-k">' + diaTx(passado) + "</p><h4>Sem aula neste dia</h4></div></section>"; return; }
     if (!sel) { room.innerHTML = '<section class="rm-hero rm-vazio"><div class="rm-aula"><p class="rm-k">Hoje</p><h4>Sem aula hoje</h4><p class="room-n">Aproveite o domingo.</p></div></section>'; return; }
-    var l = linhas(), conf = daAula(reservas, sel).length, veio = daAula(presHoje, sel).length, ch = chamadaDe(sel), st = estado(sel);
+    var l = linhas(), conf = daAula(resDia(), sel).length, veio = daAula(presDia(), sel).length, ch = passado ? null : chamadaDe(sel), st = estado(sel);
     var vale = ch && new Date(ch.valido_ate) > new Date(), nome = esc(sel.n) + " · " + Site.hora(sel.t);
     /* dois blocos: a aula (quantos chegaram, o código e a TV) e a chamada em cartões de três em três */
     room.className = "room" + (st === "now" ? " agora" : "");
     room.innerHTML =
       '<section class="rm-hero" aria-labelledby="rmT"><div class="room-h">' +
-        '<div class="rm-aula"><p class="rm-k">' + (st === "past" ? "Aula encerrada" : st === "now" ? "Agora no tatame" : "Próxima aula") + '</p><h4 id="rmT" style="--n:' + Math.max(10, (sel.n + " · " + Site.hora(sel.t)).length) + '">' + nome + '</h4>' +
+        '<div class="rm-aula"><p class="rm-k">' + (passado ? diaTx(passado) : st === "past" ? "Aula encerrada" : st === "now" ? "Agora no tatame" : "Próxima aula") + '</p><h4 id="rmT" style="--n:' + Math.max(10, (sel.n + " · " + Site.hora(sel.t)).length) + '">' + nome + '</h4>' +
         '<p class="room-n"><b>' + veio + '</b><span>de 10 ' + (veio === 1 ? "chegou" : "chegaram") + " · " + (conf === 1 ? "1 confirmou" : conf + " confirmaram") + "</span></p></div>" +
+        (passado ? '<p class="rm-passou">Marque abaixo quem veio. O código e a TV são só para as aulas de hoje.</p></div></section>' :
         '<div class="codebox"><div><small class="cb-k">Código da aula</small><span class="cd' + (ch ? "" : " hold") + '">' + (ch ? ch.codigo.slice(0, 3) + " " + ch.codigo.slice(3) : "O código aparece aqui") + "</span><small>" +
           (ch ? (vale ? "vale até " + P.hm(ch.valido_ate) : "Venceu às " + P.hm(ch.valido_ate) + ". Gere um novo se ainda tiver gente chegando.") : "3 letras e 3 números. Vale só para esta aula.") +
         "</small></div></div>" +
@@ -165,12 +227,12 @@
           '<button class="ap-btn' + (vale ? "" : " ghost") + '" type="button" id="tvBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-tv"/></svg><span>Abrir na TV</span></button>' +
           '<button class="ap-btn' + (vale ? " ghost" : "") + '" type="button" id="genBtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-code"/></svg><span>' + (ch ? "Gerar novo código" : "Gerar código da aula") + "</span></button>" +
           '<span class="rm-val"><label for="valSel">Vale por</label><select class="sel" id="valSel"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hora</option><option value="90">1h30</option></select></span>' +
-        "</div></div></section>" +
+        "</div></div></section>") +
       '<section class="rm-cham" aria-labelledby="chamT">' +
       '<div class="cham-h"><div><h5 id="chamT">Chamada · ' + nome + "</h5><small>" + (l.length ? "Toque para marcar quem veio" : "") + '</small></div><b class="cham-n">' + veio + " de 10</b></div>" +
       '<ul class="roster cham" id="roster">' + (l.length ? l.map(function (x) {
         var a = P.porId[x.id] || { nome: "Aluno removido", faixa: "branca", graus: 0 };
-        var sub = x.pres ? "chegou " + P.hm(x.pres.chegou_em) + (x.pres.como === "professor" ? ", marcado aqui" : "") : x.conf ? "confirmou" : '<span title="Costuma vir neste horário">costuma vir</span>';
+        var sub = x.pres ? (passado && x.pres.como === "professor" ? "veio, marcado aqui" : "chegou " + P.hm(x.pres.chegou_em) + (x.pres.como === "professor" ? ", marcado aqui" : "")) : x.conf ? "confirmou" : '<span title="Costuma vir neste horário">costuma vir</span>';
         var cor = Site.COR_FAIXA[Site.faixaBase(a.faixa)] || Site.COR_FAIXA.branca, kid = P.kid(a.turma);
         /* o aro do rosto na cor da faixa; a faixa pequena mostra os graus e o leitor de tela ouve o texto inteiro */
         return '<li data-id="' + x.id + '"' + (x.pres ? ' class="on"' : "") + '><span class="av" style="--anel:' + cor + '"' + Fotos.attr(a.foto) + '>' + P.ini(a.nome) + '</span><div><button class="nm-btn" type="button" data-ficha="' + x.id + '">' + esc(a.nome) + "</button>" +
@@ -228,10 +290,13 @@
   function marcar(id, b) {
     b.classList.add("loading");
     if (b.getAttribute("role") === "switch") b.setAttribute("aria-checked", "true");
-    P.q(function (sb) { return sb.from("presencas").insert({ aluno: id, data: hoje, hora: sel.t, turma: P.turmaAula(sel.n), como: "professor" }); })
+    /* num dia que já passou, a chegada fica no horário da aula (e não no momento em que o professor marcou) */
+    var quando = passado, linha = { aluno: id, data: quando || hoje, hora: sel.t, turma: P.turmaAula(sel.n), como: "professor" }, hora = sel.t;
+    if (quando) linha.chegou_em = quando + "T" + sel.t + ":00-03:00";
+    P.q(function (sb) { return sb.from("presencas").insert(linha); })
       .then(atualizarTudo).then(function () {
         var a = P.porId[id];
-        P.toast((a ? P.first(a.nome) : "Aluno") + " marcado na aula das " + Site.hora(sel.t) + ".");
+        P.toast((a ? P.first(a.nome) : "Aluno") + " marcado na aula das " + Site.hora(hora) + (quando ? " de " + P.dataBR(quando) : "") + ".");
         var w = $("#walkQ"); if (w && w.value) { w.value = ""; paintWalk(); }
       })
       .catch(function (e) { b.classList.remove("loading"); if (b.getAttribute("role") === "switch") b.setAttribute("aria-checked", "false"); P.erro(e, /duplicate|unique/i.test(e && e.message) ? "Essa presença já estava marcada" : "Não deu para marcar a presença"); });
@@ -247,7 +312,9 @@
   function aulaTV() {
     var vivas = chamadas.filter(function (c) { return new Date(c.valido_ate) > new Date(); }).sort(function (a, b) { return a.valido_ate < b.valido_ate ? 1 : -1; });
     if (vivas.length) { var ch = vivas[0]; return { ch: ch, c: aulas.filter(function (x) { return x.t === ch.hora && P.turmaAula(x.n) === ch.turma; })[0] || { t: ch.hora, n: ch.turma } }; }
-    return sel ? { ch: chamadaDe(sel), c: sel } : null;
+    /* com a chamada num dia passado, a TV segue na aula de hoje */
+    var c = passado ? aulas.filter(function (x) { return estado(x) !== "past"; })[0] || aulas[aulas.length - 1] : sel;
+    return c ? { ch: chamadaDe(c), c: c } : null;
   }
   /* o QR leva ao app com o código: o celular abre a presença já preenchida */
   var qrFeito = "";
@@ -305,7 +372,7 @@
 
   /* ---------- atualização: ao abrir a aba e a cada 15 s com Hoje ou o Modo tatame na tela ---------- */
   function atualizarTudo() {
-    return Promise.all([carregarDia(), P.carregarPresencas()]).then(function () {
+    return Promise.all([carregarDia(), P.carregarPresencas(), carregarPassado()]).then(function () {
       paintTopo(); paintAulas(); paintSala(); paintTV();
       if (P.paintGrauAviso) P.paintGrauAviso();
     });
@@ -315,7 +382,7 @@
     timer = setInterval(function () {
       if (document.hidden || (P.atual() !== "hoje" && P.atual() !== "tatame")) return;
       var foco = document.activeElement && document.activeElement.id;
-      Promise.all([carregarDia(), P.carregarPresencas()]).then(function () {
+      Promise.all([carregarDia(), P.carregarPresencas(), carregarPassado()]).then(function () {
         paintTopo(); paintAulas();
         if (foco !== "walkQ" && foco !== "valSel") paintSala();
         paintTV();
